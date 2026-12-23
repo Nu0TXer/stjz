@@ -17,13 +17,23 @@ for i,mesh in enumerate(meta['meshes']):
  p=v.reshape(-1,3)*4.8+np.array([320,0,185])
  hulls[int(mesh['name'][:2])]=np.array([p.min(0),p.max(0)])
  print(mesh['name'],len(n),'faces')
-# Check placement against the orientation of the old illustrated map only.
+# Local drawing coordinates, cross-checked against community map landmarks.
 # Do not infer metric or compass accuracy from this regression test.
 def centre(k):return hulls[k].mean(0)
-assert centre(8)[2]>centre(6)[2]>centre(3)[2]
+assert centre(8)[2]>centre(6)[2]>centre(11)[2]
 assert centre(4)[0]<centre(6)[0]<centre(5)[0]<centre(2)[0]
 assert centre(8)[0]<centre(12)[0] and centre(8)[2]<centre(12)[2]
 assert centre(5)[0]<centre(7)[0]<centre(2)[0]
 assert centre(4)[1]>centre(6)[1]>centre(2)[1]
+assert hulls[6][1,1]>29 and hulls[6][0,1]<23
+# Read the upper ridge from the sports hall to the platform and the courts.
+assert centre(20)[0]<centre(21)[0]<centre(22)[0]<centre(4)[0]
+assert centre(20)[2]<centre(21)[2]<centre(22)[2]
+assert centre(3)[0]<centre(22)[0]<centre(10)[0]<centre(11)[0]
+assert centre(3)[2]>centre(20)[2] and centre(6)[0]<centre(11)[0]<centre(5)[0]
+assert hulls[20][1,1]<hulls[21][1,1]
+assert centre(23)[0]<centre(8)[0] and centre(23)[2]<centre(18)[2]
+assert centre(11)[0]<centre(24)[0] and centre(24)[2]<centre(5)[2]
+assert centre(14)[0]<centre(21)[0] and centre(14)[2]>centre(10)[2]
 print('Area, finiteness and campus layout regression checks passed.')
 

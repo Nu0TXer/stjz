@@ -1,16 +1,24 @@
 # 山上见 · 汕头市金山中学
 
-[离线打开](dist/index.html) · [同机位修订对照](previews/compare/index.html) · [实景来源与局限](docs/取景与证据.md) · [测试记录](docs/验收记录.md)
+[离线打开](dist/index.html) · [同机位修订对照](previews/compare/index.html) · [实拍复核与位置判断](docs/实拍复核.md) · [逐项出处](docs/取景与证据.md) · [测试记录](docs/验收记录.md)
 
 ![礐石本部与西校区](previews/desktop.png)
 
-这是基于山地台地、校园照片和航拍片段创作的**校园艺术示意**。保留本部的入门方向，补入已建成状态的西校区和山海背景。16 个机位可自由接管，15 站导览最后返回全景。没有测量底图，不能用于导航。西区立面、二三教与食堂的准确占地、天梯走向和各处高度仍含推定。
+这是基于山地台地、校园照片和航拍片段创作的**校园艺术示意**。保留本部的入门方向，补入已建成状态的西校区和山海背景。22 个机位可自由接管，21 站导览最后返回全景。没有测量底图，不能用于导航。西区的天井、实验楼的立面、食堂的分界、天梯走向和各处高度仍含推定。
+
+## 这一版改了什么
+
+- 沿着[近期航拍](docs/近期航拍.md)从临水红顶小楼看到高层宿舍，重建了[西校区](docs/西校区与山海.md)临水弯道和折翼外廊。
+- 用主球场、礼堂、前阶和帆形雕塑辨认出三教。把一教移到体艺馆一侧的独立球场，补了二教后翼、实验楼、守素亭和两处食堂。详见[教学楼与食堂](docs/教学楼.md)。
+- 从[观海平台](previews/17.webp)看红色镂空雕塑、白色弧顶和内海湾。打开[临湾鸟瞰](previews/21.webp)，从相反方向看整座校园。
+
+![从观海平台看向内海湾](previews/17.webp)
 
 ## 直接浏览
 
-双击 `dist/index.html`，不用安装依赖。当前版本把模型、环境遮蔽数据、图标、脚本与 16 张回退图都放在这一个文件里。有 WebGL 2 和 DecompressionStream 时显示三维画面，缺少支持时显示可切换的预渲染图。通过 localhost 或 HTTPS 打开并成功缓存后，支持断网刷新。
+双击 `dist/index.html`，不用安装依赖。当前版本把模型、环境遮蔽数据、图标、脚本与 22 张回退图都放在这一个文件里。有 WebGL 2 和 DecompressionStream 时显示三维画面，缺少支持时显示可切换的预渲染图。通过 localhost 或 HTTPS 打开并成功缓存后，支持断网刷新。
 
-- 单指或鼠标左键拖动环绕，双指或滚轮缩放，双指同向拖动、右键或 Shift 拖动平移。点击楼体、地标或“全部机位”可聚焦。地标只在全景、远眺和俯视出现。
+- 单指或鼠标左键拖动环绕，双指或滚轮缩放，双指同向拖动、右键或 Shift 拖动平移。点击楼体、地标或“全部机位”可聚焦。地标只在全景、临湾鸟瞰、远眺和俯视出现。
 - “上山导览”可暂停、前后跳站、继续或退出，拖动或缩放直接接管。跟随系统减少动态效果的偏好。点击右侧复位按钮或按 0 回到全景。1–9 切换常用视角，方向键旋转，M 打开俯视，空格在画布模式控制播放。
 - 俯视可叠合 2017 年图集中的手绘轮廓。只用于比较相对位置。入口朝图幅下方，方向没有经过地理校准。
 - 相机导出不含界面与标注的画面。在线分享复制带 `#v3/` 的视角链接，本地文件显示可粘贴到地址末尾的视角代码。沿用第二版编号 0–10 并接受 `#v2/`，渲染透视已经改变。旧版没有后端，链接不会自动上传文件。
@@ -42,6 +50,7 @@ $env:PYTHONUTF8 = '1'
 python -m pip install -r requirements.txt
 python src/model.py 'C:\Windows\Fonts\NotoSerifSC-VF.ttf'
 python tests/mesh.py
+python tests/landmarks.py
 python src/build.py
 python tests/capture.py
 python src/build.py
@@ -49,11 +58,13 @@ python src/check.py
 node tests/frames.cjs
 node tests/render.cjs
 python tests/browser.py
+python tests/views.py
 python tests/tour.py
+python tests/catalog.py
 python src/package.py
 ```
 
-原包在本地时可另跑 `python tests/compare.py`。其他机器可用 `python tests/compare.py 'D:\models\v2.glb'` 指向自有的第二版模型。对照输出与正式网页分离。回归缓存和截图写入 work，不对外发布。
+重拍修订对照时，在运行 catalog.py 前执行 `python tests/compare.py`。脚本校验本地缓存，找不到时从本地 Git 历史读取 `9bd7d30:stjz.glb`。只有工程压缩包时，可以保留已附的对照图，或运行 `python tests/compare.py D:\models\previous.glb` 指定对照模型。对照输出与正式网页分离。回归缓存和截图写入 work，不对外发布。
 
 ### Blender
 
@@ -73,11 +84,12 @@ $env:BLENDER_USER_RESOURCES = Join-Path (Resolve-Path .) 'work/bpy-profile'
 | 路径 | 用途 |
 |---|---|
 | src/model.py、academy.py、upper.py | 地形、校门、天梯、图书馆、广场、七一楼、三教群和礼堂 |
+| src/ridge.py | 体艺馆、观海平台、实验楼、守素亭与连接步道 |
 | src/courts.py、sports.py、context.py | 桥与球场、田径场、西区宿舍、教师公寓、山海与城市 |
 | src/renderer.js、control.js、site.css、template.html | WebGL 2、机位、拾取、导览、手势和页面 |
 | src/shade.cjs、build.py、worker.js | 离线计算环境遮蔽、GZip 合包、同路径缓存 |
 | tests、src/check.py | 结构、相机净空、资源、桌面及移动端交互测试 |
-| previews | 16 个无控件机位、四时光线、移动端截图与前后对照 |
+| previews | 22 个无控件机位、四时光线、移动端截图与前后对照 |
 | docs | 取景证据、分项判断、模型限制及实测记录 |
 
 ## GitHub Pages

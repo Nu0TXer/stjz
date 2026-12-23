@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>山上见 · 同机位复拍</title>
+<title>山上见 · 2025–2026 实拍精修对照</title>
 <style>
 *{box-sizing:border-box}
 body{background:#f4f1e8;margin:0 auto;padding:clamp(16px,4vw,55px);max-width:1400px;font:15px/1.8 "Microsoft YaHei",sans-serif;color:#23473c}
@@ -11,38 +11,46 @@ h1{font-size:clamp(24px,4vw,38px)}a{color:#9a4324;text-underline-offset:4px}
 nav{margin:20px 0;gap:7px}button{background:transparent;color:inherit;font:inherit;border:1px solid #b8c3b8;border-radius:22px;padding:5px 14px;cursor:pointer}
 button[aria-pressed=true]{color:white;background:#1a483b;border-color:#1a483b}
 figure{margin:0;aspect-ratio:1.6;background:#e2e9df;position:relative;overflow:hidden;border-radius:14px}
-img{height:100%;width:100%;position:absolute;object-fit:contain}#left{clip-path:inset(0 50% 0 0)}
+img{height:100%;width:100%;position:absolute;inset:0;object-fit:contain}#left{clip-path:inset(0 50% 0 0)}
 #bar{position:absolute;top:0;bottom:0;left:50%;background:white;width:2px}
 #bar:after{display:grid;place-items:center;position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);width:41px;height:41px;background:white;border-radius:100%;content:"↔";font-size:24px}
-input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:ew-resize;touch-action:pan-y}
+input{opacity:0;width:100%;height:100%;position:absolute;inset:0;margin:0;cursor:ew-resize;touch-action:pan-y}
 figure:focus-within{outline:3px solid #c45839}
 b{position:absolute;top:14px;left:14px;border-radius:7px;background:#18392ed9;color:#fffdf7;padding:3px 10px;font-size:13px}
 b+b{left:auto;right:14px}p{margin:.2em 0}small{display:block;color:#5e726b;margin:12px 0 18px}
+@media(max-width:600px){nav{gap:5px;margin:14px 0}button{font-size:13px;padding:5px 10px}b{left:8px;top:8px;font-size:11px;padding:2px 6px}b+b{right:8px}}
 </style>
 <header><h1>山上见 · 同机位复拍</h1><a href="../../dist/index.html">回到三维校园 ↗</a></header>
+<p>左侧为 <a href="https://github.com/Nu0TXer/stjz/commit/9bd7d30285b821c21c5d545ac53221bb42017feb" target="_blank" rel="noreferrer">GitHub 上一版 9bd7d30</a>，右侧为参考 2025、2026 年实拍与早期图文精修的校园模型。</p>
 <nav aria-label="对照对象"></nav>
 <figure>
- <img id="right" alt="第三版模型"><img id="left" alt="第二版模型">
- <b>第二版</b><b>第三版</b><div id="bar"></div><input aria-label="拖动分界线" type="range" min="0" max="100" value="50">
+ <img id="right" alt="本轮精修模型"><img id="left" alt="上一版模型">
+ <b>上版 · 9bd7d30</b><b>本轮精修</b><div id="bar"></div><input aria-label="上一版模型显示比例" type="range" min="0" max="100" value="50">
 </figure>
 <small>左右拖动或用方向键移动分界线。两侧均为模型渲染，使用同一镜头和午后光线。</small>
-<section><h2></h2><a id="source" target="_blank" rel="noreferrer">查看取景依据 ↗</a></section><p></p>
+<section><h2 aria-live="polite"></h2><a id="source" target="_blank" rel="noreferrer">查看取景依据 ↗</a></section><p id="note"></p>
 <script>
 const find=s=>document.querySelector(s)
-const album='https://www.sohu.com/a/132832655_671140'
-const air='https://www.bilibili.com/video/BV1YR4y177HL/?t='
+const air='https://www.bilibili.com/video/BV1p4xt6UEmx/?t='
+const waterside='https://blog.realpics.cn/archives/109'
 const data=[
- ['15','山海远眺','官网全景的左后方是海湾和对岸，右边山脊高出楼群。新模型延续山坡，压缩了城市距离，前景林带仍比原照稀疏。','https://www.stjszx.net/WebUpload/SectionItem/202404/7c876ed94043404bb207fbb1691a391f.jpg'],
- ['01','正门','2026 年 9 月报道中能看到左侧深色题石、金色题字、右邻铭牌石和黄色网格。题字按入门正视方向读作“广东金中”。','https://www.sohu.com/a/1078312493_121106875'],
- ['04','第一教学楼','图集“美景”第 4 张。按 U 形两翼的竖窗和方孔调整端墙，让架空通道的后壁退入阴影。',album],
- ['11','第二教学楼','图集第 5 张。把平直的窗墙改成错落的外廊、斜梯及前翼，清理遮挡的树冠。旧图足迹与现名对应仍属推定。',album],
- ['12','第三教学楼','图集第 6 张及 2023 年讲解片。将弧廊和端墙移至礼堂后方的候选台地，补上宽阶和雕塑。这处移位仍有不确定性。','https://www.bilibili.com/video/BV1Wm4y1775Z/?t=12'],
- ['08','运动场','航拍开头的跑道近乎横贯画面，两端内区呈红色。保留旧图斜轴，改变机位即可核对两岸关系。',air+1],
- ['16','看台反向','竣工报道的正面图显示黄座、三跨白色篷顶和两端的浅色附房。调整过长的平板顶，移开穿过座区的树冠。','https://www.sohu.com/a/473761957_120574100'],
- ['07','景观天桥','2024 年校友图文的水面机位看到深灰石面和路缘。修订桥墩、转折和靠礼堂的平台，衔接高度为估计。','https://blog.realpics.cn/archives/109'],
- ['13','人行天梯','校方 rg14 的石阶夹在块石和深色金属扶手之间。新增独立折段，复拍后移开转折处的树和石。所在坡位为示意。','https://www.stjszx.net/a/qgwmxy/images/rg14.jpg'],
- ['02','图书馆','航拍 00:23 的斜框之间能看到青绿色雨篷和竖排楼名。补充侧墙开窗、栏杆和檐下层次。',air+23],
- ['14','西校区','按已建成状态处理。公示说明拟建宿舍主体六层。楼群边界、立面和主校地之间的距离仍属推定，公示不是竣工照片。','https://www.stjszx.net/Content/Details/584']
+ ['14','西校区','航拍片头标注 2025 年 2 月 26 日。00:47 左侧的临水弯道旁，红顶矮房背后已可见浅墙高楼。本轮补出折翼、深廊和隔开楼群的林坡。楼间距与校界仍待核实。',air+47],
+ ['22','临湾鸟瞰','跟随 00:47 至 00:51 的横摇，从西区望向白色椭圆顶，再到图书馆、球场和 U 形教学楼。拖动分界线，比较各层屋顶在山坡上的遮挡关系。',air+47],
+ ['17','体艺馆','航拍里，白色椭圆屋顶位于灰色长楼一侧，檐下有一圈暗窗。模型用弧形屋面、细肋和内退柱廊表现这个轮廓，屋面曲率为目测估计。',air+48],
+ ['18','观海平台','2025 年 4 月的报道记录了平台上的红色剪纸雕塑。模型以双线“金中”字样重新设计雕塑，配以六角铺地。平台边界与高度为估计。','https://www.sohu.com/a/883629912_121123887'],
+ ['19','实验楼','地图标注的实验楼位于一教和二教之间，靠近天象厅。修正了原先把二教后翼当成实验楼的判断，按错位的两端补齐楼体。窗格、层高和色彩仍待近照核对。','https://www.openstreetmap.org/way/527044104'],
+ ['04','第一教学楼','一教照片中，两翼的窄竖窗和架空门楣正对独立球场。结合体艺馆和实验楼的位置，把它从主球场移至北侧。左图显示上版在该位置的景象。','https://www.openstreetmap.org/way/527044105'],
+ ['11','第二教学楼','2026 年 4 月校方活动报道的棋桌照里，白色栏墙上的两道细线沿转角延续。模型补出双线、粉色内墙和端面红字，题字被遮挡的部分为推定。','https://mp.weixin.qq.com/s/Cn3_Yql3sqF4C66CsBhWFA'],
+ ['12','第三教学楼','上一版把一教放在了这里。校方照片和地图都把帆形雕塑、大阶、左侧球场和右侧礼堂连在一起。本轮改为三教的内凹弧廊，并补右侧回梯。','https://www.openstreetmap.org/node/5130269737'],
+ ['21','食堂组团','2024 年校友照片从左到右标为第一食堂、三教、第二食堂。可对照粉白横窗、凸出的楼梯间和圆弧挑台。树冠挡住了楼体交接处，各楼分界仍为推测。',waterside],
+ ['13','人行天梯','校方近照中，灰石阶在岩块和树荫间转折，深色扶手随坡抬升。照片没有拍到两端接入的道路，模型暂用门左山坡示意。','https://www.stjszx.net/a/qgwmxy/images/rg14.jpg'],
+ ['20','守素亭','2026 年校方创造节照片里，弧形围栏下有石砌高台，右边有石阶。模型补入翘檐、浅色立柱和球灯。亭基和石阶高差仍属推定。','https://mp.weixin.qq.com/s/Cn3_Yql3sqF4C66CsBhWFA'],
+ ['02','图书馆','2026 年 10 月发布的景区短片开头，图书馆的绿色雨篷、棕榈和山坡校舍同时入镜。用扇形外墙作参照，可以辨认它与西区之间的林带。','https://www.bilibili.com/video/BV1Mkp266Ey4/'],
+ ['01','正门','2026 年 9 月的报道拍到了深色题石、金色题字、右侧铭牌石和地面黄网格。沿入校方向正看题石，可读到“广东金中”。','https://www.sohu.com/a/1078312493_121106875'],
+ ['07','景观天桥','从水面一侧能看到深灰桥面和路缘。对照桥墩、桥身转折和靠礼堂一侧的平台，衔接高度为估计。',waterside],
+ ['08','运动场','航拍开头，跑道几乎横贯画面，两端内区呈红色。保留这个远景机位，便于对照跑道、临水一侧与背后山坡的方向。','https://www.bilibili.com/video/BV1YR4y177HL/?t=1'],
+ ['16','看台反向','从跑道一侧回看。竣工报道的正面照中，三跨白色篷顶罩着黄色座席，两端各有浅色附房。','https://www.sohu.com/a/473761957_120574100'],
+ ['15','山海远眺','2025 年发布的塔山航拍把山脊、海湾与对岸高楼收进同一幅画面。以远岸为参照观察校园轮廓，模型压缩了城市与海湾之间的距离。','https://www.bilibili.com/video/BV15sCdBdEWf/?t=8']
 ]
 const buttons=data.map(([id,title,note,url])=>{
  const button=document.createElement('button')
@@ -51,7 +59,9 @@ const buttons=data.map(([id,title,note,url])=>{
   buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
   find('#right').src='after-'+id+'.webp'
   find('#left').src='before-'+id+'.webp'
-  find('h2').textContent=title;find('p').textContent=note;find('#source').href=url
+  find('#right').alt=title+'，本轮精修模型'
+  find('#left').alt=title+'，上一版模型 9bd7d30'
+  find('h2').textContent=title;find('#note').textContent=note;find('#source').href=url
   find('input').value=50;slide()
  }
  find('nav').append(button)

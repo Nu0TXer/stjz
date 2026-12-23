@@ -20,11 +20,12 @@ out = (folder/'template.html').read_text(encoding='utf8')
 for key, filename in [('CSS','site.css'),('RENDERER','renderer.js'),('CONTROL','control.js')]:
     out = out.replace('/*'+key+'*/',(folder/filename).read_text(encoding='utf8'))
 images = []
-for i in range(16):
+count = (folder/'renderer.js').read_text(encoding='utf8').count("scene('")
+for i in range(count):
     path = root/'previews'/'fallback'/f'{i:02}.webp'
     if path.exists():
         images.append('data:image/webp;base64,'+pack(path.read_bytes()))
-if len(images) != 16:
+if len(images) != count:
     print('Preview bootstrap only. Run tests/capture.py then rebuild.')
 out = out.replace('/*FALLBACK*/',json.dumps(images,separators=(',',':')))
 out = out.replace('/*PAYLOAD*/',pack(gzip.compress(data+shade,compresslevel=6,mtime=0)))

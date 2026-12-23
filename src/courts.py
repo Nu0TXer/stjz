@@ -5,7 +5,18 @@ from random import Random
 
 def build(m):
     m.group('06 - Basketball courts')
-    with m.at(327, 22, 173.5):
+    # Raised courts beside the sail sculpture. Their retaining wall is
+    # visible above the approach to the hall in the school photographs.
+    with m.at(320.4, 29.35, 173.5):
+        m.box(0,-3.74,-.24,43.35,7.52,39.74,'#BFB5A6')
+        for sign in (-1,1):
+            with m.at(sign*21.67,0,-.24,sign*pi/2):
+                for j in range(6):
+                    m.box(0,-.64-j*1.17,.032,39.73,.09,.075,'#A69E95')
+                for j in range(9):
+                    m.box((j-4)*4.79,-3.6,.15,.52,7.25,.4,'#B7AEA2')
+                m.box(0,-.16,.12,39.96,.38,.44,'#E2D9CB')
+        m.box(0,-.16,19.72,43.56,.4,.33,'#E1DCD1')
         # Court margins are set back from the surrounding roads.
         m.box(0, .068, 0, 42.60, .136, 38.80, '#A35648')
         m.box(0, .146, 0, 42.43, .052, 38.62, '#C4544A')
@@ -21,6 +32,23 @@ def build(m):
                 for dz in (-10.4, 10.4):
                     with m.at(dz, 0, 0):
                         _fence(m, 17.25, 4, 1 if dz < 0 else -1)
+    # Lower playing surfaces facing the curved library. The two pitches
+    # on the community map do not have the same dimensions.
+    for x,width in ((242,1.24),(277,1.59)):
+        with m.at(x,22.4,177):
+            with m.scaled(width,1.4,1.31):
+                m.box(0,.074,0,21.73,.134,18.55,'#BB5B4C')
+                _court(m)
+    # The separate court belongs to the approach to the first teaching block.
+    m.group('03 - First teaching block')
+    with m.at(18,18,156,-2.93):
+        with m.at(0,0,39.6):
+            with m.scaled(1.8,1.56,1.52):
+                m.box(0,.061,0,21.8,.14,18.6,'#C4544A')
+                _court(m)
+                for side in (-1,1):
+                    with m.at(10.81*side,0,0,pi/2):
+                        _fence(m,18.38,6)
     m.group('07 - Footbridge')
     with m.at(393, 0, 220, pi/4):
         _bridge(m)

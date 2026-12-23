@@ -9,24 +9,30 @@ const ModelViewer=(()=>{
  const vec=(x,y,z)=>[(x-320)/4.8,y/4.8,(z-185)/4.8]
  const scene=(name,id,x,y,z,a,e,w,h)=>({name,id,x:(x-320)/4.8,y:y/4.8,z:(z-185)/4.8,a,e,w,h})
  const scenes=[
-  scene('校园全景',0,311,21,185,-.145,.473,141,74),
-  scene('正门',12,321,13,279,-.046,.129,17,10.6),
+  scene('校园全景',0,271,23,185,-.133,.485,163,86),
+  scene('正门',12,319,14,279,-.046,.126,17,10.6),
   scene('图书馆',8,286,33,233,.44,.366,23,15),
   scene('七一楼',4,252,46,109,.216,.235,17,11),
-  scene('第一教学楼',3,344,36,128,.01,.17,22,13),
-  scene('篮球场',6,326,23,176,-.19,.867,20,15),
+  scene('第一教学楼',3,15,32,144,-2.93,.248,17,11),
+  scene('篮球场',6,319,29,176,-.19,.867,20,15),
   scene('大礼堂',5,379,30,187,-.68,.397,20,14),
   scene('景观天桥',7,410,13,235,-.51,.55,26,16),
   scene('运动场',2,512,15,235,.89,.56,66,40),
   scene('日月之歌',9,276,26,201,-3.235,.245,9,6),
-  scene('俯视对照',-1,319,16,185,0,1.5707963,149,92),
+  scene('俯视对照',-1,293,16,185,0,1.5707963,157,95),
   scene('第二教学楼',10,166,36,174,.36,.26,20,13),
-  scene('第三教学楼',11,412,44,102,-.33,.56,17,13),
-  scene('人行天梯',18,249,10,277,-.056,.40,8.4,6.1),
+  scene('第三教学楼',11,352,39,141,-.018,.205,16.7,11.95),
+  scene('人行天梯',18,251,10,277,-.135,.352,9.1,6.1),
   scene('西校区',14,0,25,269,-.49,.62,38,25),
-  scene('山海远眺',-2,320,29,183,-.18,.275,153,78)
+  scene('山海远眺',-2,320,29,183,-.18,.275,153,78),
+  scene('体艺馆',20,24,27,63,-.82,.56,22,15),
+  scene('观海平台',21,79,44.3,98,1.137,.124,5.1,3.25),
+  scene('实验楼',22,93,29,177,.36,.47,18,11),
+  scene('守素亭',23,205,25,227,.09,.36,8.5,5.7),
+  scene('食堂组团',24,413,31,125,1.37,.362,27,16),
+  scene('临湾鸟瞰',-3,210,32,172,.87,.34,128,72)
  ]
- const tags=[[1,320,16,280],[4,343,58,106],[8,518,5,249],[14,0,45,246],[3,251,57,110],[2,285,51,231],[11,160,53,159],[12,411,63,96],[6,380,38,197],[13,247,19,270],[7,412,18,234],[5,325,23,172],[9,276,30,201]].map(([i,...v])=>[i,vec(...v)])
+ const tags=[[1,320,16,280],[4,18,55,155],[8,518,5,249],[14,2,45,268],[17,83,49,100],[16,23,40,63],[20,426,42,146],[18,93,46,175],[19,203,35,227],[3,251,57,110],[2,285,51,231],[11,160,53,159],[12,352,63,129],[6,380,38,197],[13,247,19,270],[7,412,18,234],[5,325,23,172],[9,276,30,201]].map(([i,...v])=>[i,vec(...v)])
  const basis=(a,e)=>{
   const s=Math.sin(a),c=Math.cos(a),u=Math.sin(e),v=Math.cos(e)
   return [[c,0,-s],[-s*u,v,-c*u],[s*v,u,c*v]]
@@ -88,11 +94,22 @@ const ModelViewer=(()=>{
   shadow=mix(shadow,1.,smoothstep(.84,.996,max(abs(S.x),abs(S.y))));
   float ao=.86+.14*N.y-.056*N.x+.035*N.z;
   vec3 col=C*(ambient*ao+(sun-ambient*.81)*pow(lambert,.68)*shadow);
+  // Pale shaded facades receive diffuse bounce from the court and sky.
+  if(group==3 || group==10 || group==11 || group==22 || group==24)
+   col+=C*ambient*.205*smoothstep(.42,.9,C.r)*(1.-lambert*shadow)*(1.-abs(N.y));
   float grain=noise(gl_FragCoord.xy)-.5;
-  if(group==13 || group==15 || group==1 || group==18){
+  if(group==13 || group==15 || group==1 || group==18 || group==12 || group==21){
    float green=smoothstep(.025,.17,C.g-C.r);
-   col*=mix(vec3(1.),vec3(.86,1.,1.015),green);
-   col+=green*.015*sin(P.x*1.7+sin(P.z))*cos(P.z*2.);
+   col*=mix(vec3(1.),vec3(.91,.98,1.015),green);
+   vec2 v=P.xz+P.y*vec2(.64,-.78);
+   float fine=1.-smoothstep(.015,.11,length(fwidth(v)));
+   float leaves=noise(floor(v*32.))-.5;
+   float crowns=sin(P.x*5.7+sin(P.z*6.))*cos(P.z*4.+P.y*5.);
+   col+=green*sun*(.017*crowns+.035*leaves*fine+.015*sin(P.x*1.7+sin(P.z))*cos(P.z*2.));
+   col+=green*.038*sun*(1.-lambert)*max(0.,N.y+.18);
+  }
+  if(group==21 && C.r>C.g*2.5){
+   col=max(col,C*sun*.8);
   }
   if(group==1 || group==16){
    if(C.b>C.r+.14 && C.g>C.r+.12 && N.y>.8){
@@ -115,6 +132,10 @@ const ModelViewer=(()=>{
   if(group==16){
    haze=min(haze,P.y>0.?.50:.65);
    vec2 wp=vec2(P.x+P.z,P.y)*vec2(1.7,1.35);
+   if(mode!=3 && P.y>0. && abs(N.y)<.2){
+    float near=1.-smoothstep(.22,1.1,fwidth(wp.y));
+    col*=1.-.17*near*step(.36,fract(wp.y))*step(.23,fract(wp.x));
+   }
    if(mode==3 && abs(N.y)<.2 && fract(wp.x)<.48 && fract(wp.y)<.4 && noise(floor(wp))>.48)
     col=vec3(1.,.83,.51);
   }
@@ -157,7 +178,7 @@ const ModelViewer=(()=>{
     const ax=p[i+3]-p[i],ay=p[i+4]-p[i+1],az=p[i+5]-p[i+2]
     const bx=p[i+6]-p[i],by=p[i+7]-p[i+1],bz=p[i+8]-p[i+2]
     const area2=(ay*bz-az*by)**2+(az*bx-ax*bz)**2+(ax*by-ay*bx)**2
-    if(area2>.00044 || id===2 || id===6 || id===7 || id===18) index.push(k,k+1,k+2)
+    if(area2>.00044 || id===2 || id===6 || id===7 || id===18 || id===21) index.push(k,k+1,k+2)
    }
   }
   return {pos,color,index:new Uint32Array(index),n}
@@ -240,7 +261,7 @@ const ModelViewer=(()=>{
   }
   return {draw,stats,gl}
  }
- const route=[1,13,2,9,3,11,14,4,12,5,6,7,8,15,0]
+ const route=[1,13,19,2,9,3,11,18,4,16,17,14,21,12,20,5,6,7,8,15,0]
  function flight(prev,dest,fields,f){
   const o={}
   const turn=Math.atan2(Math.sin(dest.a-prev.a),Math.cos(dest.a-prev.a))

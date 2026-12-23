@@ -91,9 +91,13 @@ def _school(m):
             y = floor*k
             for i in range(bays):
                 x = (i+.5)*pitch - length/2
-                _window(m, x, y+2.6, pitch*.79, 3.35, 3, i+k)
+                # An open gallery reads as several dark planes, with
+                # daylight visible on the floor slab and a slim transom.
+                _window(m, x, y+2.6, pitch*.79, 3.35, 3, i+k,
+                        glass=('#41626D','#365660','#4E717B'))
             # A recessed window wall behind a solid balustrade and fine rail.
             box(0, y, 1.03, length, .42, 2.34, TRIM)
+            box(0, y-.29, 1.16, length, .18, 2.13, '#A0ABA9')
             box(0, y+.81, 1.9, length, 1.28, .36, WHITE)
             box(0, y+1.48, 1.9, length, .125, .46, '#9BA9A7')
             box(0, y+1.74, 1.9, length, .095, .13, '#4C6B71')
@@ -121,13 +125,17 @@ def _school(m):
         outer(73, 16)
     # A recessed, shadowed rear screen against the slope. The open front
     # and side bays remain walk-through instead of exposing bare hillside.
-    box(0, 2.63, 97.63, 49.42, 5.24, .69, '#84918D')
+    box(0, 2.63, 97.63, 49.42, 5.24, .69, '#3A5053')
     with m.at(0, 0, 97.975):
         for i in range(-3,4):
             _window(m, 6.35*i, 2.41, 5.51, 3.65, 3, i,
                     frame='#283F43', glass=('#3B565D','#42616A'))
         box(0, 4.58, .32, 44.85, .21, .81, SHADE)
-    box(0, .207, 102.12, 48.52, .16, 8.27, '#BDBBAD')
+    box(0, .207, 102.12, 48.52, .16, 8.27, '#96A19D')
+    for z in (101.95,107.25):
+        box(0,4.7,z,48.34,.44,.64,'#A7B4B0')
+        for x in (-20,-6.65,6.65,20):
+            box(x,2.47,z,.83,4.92,1.08,'#ABB7B2')
     # Low lintel, four columns and shadowed entrance passage. The paired
     # towers sit on broad plinths rather than interrupting this passage.
     box(0, 5.34, 142.05, 74.87, 1.51, 2.34, STONE)
@@ -136,9 +144,13 @@ def _school(m):
     for x in (-20, -6.65, 6.65, 20):
         box(x, 2.4, 142.03, .89, 4.8, 1.64, WHITE)
         box(x, .44, 142.04, 1.03, .72, 1.88, SHADE)
+        box(x,4.34,142.04,1.2,.37,1.98,TRIM)
+    # Recessed floor across the undercroft, with a red threshold on the
+    # court side. Do not extend the basketball surface under the building.
+    box(0,.255,141.29,42.91,.065,2.34,'#D4CBBF')
     for k in range(3):
-        box(0, .12+.065*k, 143.86-.62*k, 40.3, .155, .65,
-            ('#C2B7A7','#D9D2BF','#EDE1CE')[k])
+        box(0, .12+.065*k, 143.86-.62*k, 42.92, .155, .65,
+            ('#B9594D','#CB7360','#D88470')[k])
     # The enclosed stairwells visually anchor the open undercroft.
     for side in (-1, 1):
         box(side*30.5, 2.63, 101.2, 10.7, 5.25, 10.9, SHADE)
@@ -170,10 +182,17 @@ def _school(m):
                     _panel(m, 0, y, .104, 9.89, .08, '#C5C7C1')
             for k in range(1, 6):
                 x = -side*5.01
-                _panel(m, x, k*floor+2.9, .06, 2.88, 4.49, '#475A62')
+                _panel(m, x, k*floor+2.9, .06, 2.88, 4.49, '#354E56')
+                _panel(m, x-side*.94, k*floor+2.9, .108, .31, 4.15, '#657D80')
                 box(x, k*floor+.71, .39, 2.86, 1.32, .66, WHITE)
+                box(x,k*floor+1.47,.39,2.81,.18,.72,'#B5C0BD')
             for sign in (3.7, 6.42):
                 box(-sign*side, 19.3, .4, .39, 26.51, .73, WHITE)
+            # Return plinths are tiled below the slit windows.
+            for h in (1.47,2.72,3.97):
+                _panel(m,0,h,1.17,12.89,.081,'#BABCB8')
+            for x in (-3.22,0,3.22):
+                _panel(m,x,2.62,1.19,.061,3.95,'#C0C3BB')
             box(0, 32.32, -6.2, 13.4, .62, 13.93, WHITE)
     # The aerial view shows a flat roof framed by narrow pitched tile
     # strips. Leave the centre exposed, including the setback service cores.
@@ -182,10 +201,11 @@ def _school(m):
         def line(x1,x2,dy,col):
             m.quad((x1,32.75+dy,2), (x2,32.75+dy,2),
                    (x2,34.53+dy,-.88), (x1,34.53+dy,-.88), col)
-        line(-length/2, length/2, 0, '#69777E')
+        line(-length/2, length/2, 0, '#606C78')
         for i in range(-int(length*.56), int(length*.56)+1):
             line(i*.86, i*.86+.086, .043, '#8F9A9A')
         box(0, 33.27, -.88, length, 2.51, .32, TRIM)
+        box(0,32.08,1.68,length,.19,.59,'#849393')
         box(0, 34.6, -.88, length, .24, .51, '#8C9796')
         for x in (-length/2,length/2):
             m.tri((x,32.75,2), (x,32.75,-.88), (x,34.53,-.88), '#818C90')
@@ -198,8 +218,20 @@ def _school(m):
             roof_edge(44.95)
         with m.at(side*24, 0, 124.73, -side*pi/2):
             roof_edge(32.54)
-        box(side*30.5, 33.16, 101.6, 7.91, 2.12, 6.24, STONE)
-        box(side*30.5, 34.29, 101.6, 8.37, .37, 6.77, '#9CABA9')
+        # Roof detail behind the pitched edge is inferred.
+        x=side*30.5
+        box(x,32.22,118.87,10.79,.18,42.74,'#909F9F')
+        box(x,32.66,135.8,10.79,.16,9.18,'#909F9F')
+        box(x,33.16,101.6,7.91,2.12,6.24,STONE)
+        box(x,34.29,101.6,8.37,.37,6.77,'#9CABA9')
+        for j in (-1,0,1):
+            _panel(m,x,32.98+j*.34,104.79,5.51,.19,'#55686F')
+        # Fine expansion joints and the raised maintenance curb on the
+        # flat roof remain below the tile crest in a court-level view.
+        for j in range(4):
+            box(x,32.34,108.9+6.05*j,10.72,.06,.13,'#798789')
+        box(x,32.5,130.73,10.9,.52,.29,TRIM)
+    box(0,32.22,101.93,50.19,.18,10.78,'#98A4A3')
     box(0, 32.84, 108.52, 44.24, 1.32, .58, STONE)
     box(0, 33.57, 108.52, 44.41, .22, .76, WHITE)
 
@@ -377,8 +409,12 @@ def _auditorium(m):
 
 def build(m):
     m.group('03 - First teaching block')
-    with m.at(344, 22, 0):
-        _school(m)
+    # The single court is on the opposite side of this block from the bay
+    # of four courts by the auditorium. Keep the two U-plans distinct.
+    with m.at(18, 18, 156, -2.93):
+        with m.scaled(.77,1.035,.86):
+            with m.at(0,0,-118.5):
+                _school(m)
     m.group('04 - Qiyi building')
     with m.at(251, 38, 108, .215):
         _qiyi(m)

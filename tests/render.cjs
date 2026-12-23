@@ -1,7 +1,13 @@
 // Check the render set and the before/after catalogue without a browser.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const src=fs.readFileSync('src/renderer.js','utf8')
-const {scenes}=vm.runInNewContext(src+'\nModelViewer')
+const {scenes,route,tags}=vm.runInNewContext(src+'\nModelViewer')
+assert.equal(scenes.length,22)
+assert.equal(new Set(route).size,21)
+assert.equal(route.at(-1),0)
+assert.ok(route.every(i=>i!==10 && scenes[i]))
+assert.ok(tags.every(([i])=>scenes[i].id>0))
+assert.equal(new Set(scenes.map(s=>s.id)).size,scenes.length)
 const cameras=JSON.parse(fs.readFileSync('previews/cameras.json','utf8'))
 assert.equal(JSON.stringify(cameras),JSON.stringify(scenes),'Run tests/capture.py again')
 const image=f=>{
@@ -11,7 +17,7 @@ const image=f=>{
 }
 const gallery=fs.readFileSync('previews/compare/index.html','utf8')
 const ids=Array.from(gallery.matchAll(/\['(\d\d)','/g),m=>m[1])
-assert.equal(new Set(ids).size,11)
+assert.equal(new Set(ids).size,17)
 for(const id of ids){
  for(const sign of ['before','after'])image('compare/'+sign+'-'+id+'.webp')
 }
@@ -20,4 +26,4 @@ for(let i=0;i<scenes.length;i++){
  image(name);image('fallback/'+name)
 }
 for(let i=0;i<4;i++)image('light-'+i+'.webp')
-console.log('16 view pairs, 4 light studies, 11 comparison pairs checked.')
+console.log(`${scenes.length} view pairs, 4 light studies, ${ids.length} comparison pairs checked.`)

@@ -53,13 +53,13 @@ button('zoom','俯视与旧图对照',()=>go(loc===10?0:10),'map','plan')
 button('zoom','地标名称',()=>{markers=!markers;sync();draw()},'mark','marks')
 button('zoom','放大',()=>{cancel();zoom(.79)},'plus','plus')
 button('zoom','缩小',()=>{cancel();zoom(1.2658)},'minus','minus')
-const symbols=['hill','gate','book','school','school','track','school','map','track','mark','map','school','school','hill','school','hill']
+const symbols=['hill','gate','book','school','school','track','school','map','track','mark','map','school','school','hill','school','sun','school','sun','school','gate','school','hill']
 const choices=[]
 for(const k of [0,1,2,4,8,14]){
  const label=({0:'全景',1:'校门',4:'一教'})[k]||scenes[k].name
  choices.push([k,button('locs',label,()=>go(k),symbols[k])])
 }
-for(const k of [0,1,13,2,9,3,4,11,12,5,6,7,8,14,15,10])
+for(const k of [0,1,13,19,2,9,3,4,11,12,18,20,5,6,7,8,16,17,14,21,15,10])
  choices.push([k,button('menu',scenes[k].name,()=>go(k),symbols[k])])
 const pins=viewer.tags.map(([k])=>{const b=button('pins',scenes[k].name,()=>go(k));b.className='pin';return b})
 function menu(show=false){
@@ -82,10 +82,12 @@ function sync(){
  el('compare').hidden=loc!==10||flat
  el('caption').hidden=!loc||loc===10
  el('caption').textContent=scenes[loc].name
+ const note=({4:'楼高推定',11:'楼高推定',12:'侧翼推定',13:'路径推定',14:'楼间距推定',16:'轮廓推定',17:'雕塑为意绘',18:'立面推定',19:'亭址推定',20:'分界推定'})[loc]
+ el('credit').textContent='校园艺术示意'+(note?' · '+note:'')
  el('route').hidden=station<0;el('prev').disabled=station<=0
  el('step').textContent=String(station+1).padStart(2,'0')+' / '+route.length
  el('tour').innerHTML=icon(playing?'pause':'play')+(playing?'暂停导览':station>=0?'继续导览':'上山导览')
- el('marks').hidden=![0,10,15].includes(loc)||overlay
+ el('marks').hidden=![0,10,15,21].includes(loc)||overlay
  document.body.classList.toggle('touring',station>=0)
  check(el('marks'),markers);check(el('plan'),loc===10);check(el('trace'),overlay)
  el('trace').textContent=overlay?'隐藏旧图轮廓':'叠合旧图轮廓'
@@ -130,7 +132,7 @@ function paintPins(cam,fast){
  let count=0
  pins.forEach((b,i)=>{
   const [k,p]=viewer.tags[i], [x,y0,d]=viewer.project(cam,p), y=y0-15
-  b.hidden=!!(fast||!markers||overlay||![0,10,15].includes(loc)||x<44||x>W-(small?60:82)||d<.2||y<topClearance||y>H-(small?138:113)||count>=(small?3:loc===10?10:5)||occupied.some(([u,v])=>Math.abs(u-x)<(small?78:96)&&Math.abs(v-y)<52))
+  b.hidden=!!(fast||!markers||overlay||![0,10,15,21].includes(loc)||x<44||x>W-(small?60:82)||d<.2||y<topClearance||y>H-(small?138:113)||count>=(small?3:loc===10?13:loc===21?7:5)||occupied.some(([u,v])=>Math.abs(u-x)<(small?78:96)&&Math.abs(v-y)<52))
   if(!b.hidden){b.style.left=x+'px';b.style.top=y+'px';occupied.push([x,y]);count++}
  })
 }

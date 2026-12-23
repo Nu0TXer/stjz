@@ -4,15 +4,15 @@
     {
       "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
       "initial": {
-        "triangles": 143847,
-        "lod": 120373,
+        "triangles": 201931,
+        "lod": 157302,
         "size": 3072,
         "draws": 3,
         "frames": 1,
         "coarse": false
       },
-      "bodyBytes": 3342062,
-      "transfer": 3342362,
+      "bodyBytes": 4693555,
+      "transfer": 4693855,
       "screen": [
         1440,
         900,
@@ -24,9 +24,9 @@
         1278
       ],
       "perf": {
-        "fps": 79,
+        "fps": 83.3,
         "intervals": 56,
-        "elapsedMs": 709,
+        "elapsedMs": 673,
         "moving": [
           1043,
           652
@@ -49,15 +49,15 @@
     {
       "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
       "initial": {
-        "triangles": 143847,
-        "lod": 120373,
+        "triangles": 201931,
+        "lod": 157302,
         "size": 1024,
         "draws": 3,
         "frames": 1,
         "coarse": false
       },
-      "bodyBytes": 3342062,
-      "transfer": 3342362,
+      "bodyBytes": 4693555,
+      "transfer": 4693855,
       "screen": [
         390,
         844,
@@ -69,9 +69,9 @@
         1350
       ],
       "perf": {
-        "fps": 165,
+        "fps": 156.6,
         "intervals": 56,
-        "elapsedMs": 339,
+        "elapsedMs": 358,
         "moving": [
           360,
           778

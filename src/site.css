@@ -46,7 +46,7 @@ nav{gap:10px}#locs{padding:6px;gap:2px}
 #route button:disabled{opacity:.36;cursor:default}
 #route button:hover{background:#ffffff21;color:white}
 #menu{position:absolute;right:0;bottom:72px;display:grid;grid-template-columns:repeat(3,1fr);width:414px;padding:12px;gap:4px;max-height:calc(100dvh - 185px);overflow:auto}
-#menu button{font-size:13px;justify-content:flex-start;min-height:44px}
+#menu button{font-size:13px;justify-content:flex-start;min-height:44px;padding:0 8px}
 #credit{position:absolute;bottom:15px;left:var(--edge);color:#fffdf0;font-size:11px;text-shadow:0 1px 5px #17302a;letter-spacing:.14em;pointer-events:none}
 #compare,#notice,#start,#toast{position:absolute;left:50%;transform:translate(-50%,0);white-space:nowrap}
 #compare{top:calc(var(--top) + 80px);font-size:13px}
@@ -75,7 +75,8 @@ dialog .quiet{font-size:12px;color:#577063;margin-bottom:0;border-top:1px solid 
  #locs{display:none}#tour,#all{height:50px;padding:0 17px}
  nav{width:100%;justify-content:center;gap:8px}
  #menu{left:50%;transform:translateX(-50%);width:min(94vw,370px);bottom:63px;padding:8px}
- #menu button{padding:0 5px;font-size:12px;gap:4px;min-height:40px}
+ #menu button{padding:0 4px;font-size:12px;gap:4px;min-height:40px}
+ @media(max-width:365px){#menu{grid-template-columns:repeat(2,1fr)}}
  #caption{font-size:17px}#status{gap:7px}
  #credit{left:50%;transform:translateX(-50%);bottom:5px;white-space:nowrap}
  #compare{top:calc(var(--top) + 58px)}#toast{top:27%}

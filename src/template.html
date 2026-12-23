@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f3e7">
+<title>山上见 · 汕头市金山中学</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='20' cy='10' r='8' fill='%23ef7745'/%3E%3Cpath fill='%23184740' d='M0 28L12 7l7 12 5-6 8 15Z'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<main aria-label="校园三维漫游">
+ <canvas id="land" aria-label="校园模型，可拖动环绕、滚轮缩放，点击楼宇聚焦"></canvas>
+ <img id="flat" hidden alt="校园预渲染视图">
+ <canvas id="outline" hidden></canvas>
+ <div class="veil"></div>
+ <div id="pins"></div>
+ <header>
+  <button id="brand" title="回到全景" aria-label="山上见 · 回到全景">
+   <svg viewBox="0 0 74 59" class="logo" aria-hidden="true">
+    <circle cx="47" cy="17" r="13" fill="#dd633b"/>
+    <g stroke="#153f39" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" fill="none">
+     <path d="M3 42q8-1 16-13l11-16 17 25m-9-15 7 8 8-9 8 10 10 5M10 42q10 0 19-14l5-8m-13 22 13-12 6 8m5 2 9-10 8 6M7 47h41m5 0h13M20 52h34"/>
+    </g>
+   </svg><span>山上见<small>汕头市金山中学</small></span>
+  </button>
+  <div class="right"><div id="time" class="glass" role="group" aria-label="光线"></div><div class="glass" id="tools"></div></div>
+ </header>
+ <aside id="zoom" class="glass" aria-label="调整视角"></aside>
+ <div id="compare" hidden class="glass"><button id="trace">叠合旧图轮廓</button><a href="https://www.sohu.com/a/132832655_671140" target="_blank" rel="noreferrer">2017 图集 ↗</a></div>
+ <div id="notice" hidden role="status">当前设备无法启用 WebGL 2，正在浏览预渲染图片</div>
+ <div id="toast" hidden role="status"></div>
+ <div id="start">正在铺开山海…</div>
+ <footer>
+  <div id="status"><span id="caption" hidden></span><div id="route" hidden><button id="prev" aria-label="上一站"></button><span id="step"></span><button id="next" aria-label="下一站"></button><button id="end" aria-label="结束导览"></button></div></div>
+  <nav>
+   <button id="tour"></button>
+   <div class="glass" id="locs" aria-label="常用机位"></div>
+   <button class="glass" id="all" aria-expanded="false" aria-controls="menu"></button>
+   <div class="glass" id="menu" hidden aria-label="全部机位"></div>
+  </nav>
+ </footer>
+ <div id="credit">校园艺术示意</div>
+</main>
+<dialog id="info">
+ <form method="dialog"><button class="close" aria-label="关闭">×</button></form>
+ <h2>漫游指南</h2>
+ <p>单指或鼠标拖动环绕，双指或滚轮缩放。双指同向拖动、右键拖动或按住 Shift 拖动可平移。</p>
+ <p>轻触建筑就能走近。播放导览时可以暂停、前后跳站，随时拖动画面即可接管。</p>
+ <p>用方向键环绕，按 0 回到全景，1 至 9 切换机位，M 切换俯视对照。空格控制导览。</p>
+ <p class="quiet">汕头市金山中学 · 礐石<br>校园艺术示意。按多时期公开影像创作，建筑位置与高差含推定，不能用于导航。</p>
+</dialog>
+<dialog id="export">
+ <form method="dialog"><button class="close" aria-label="关闭">×</button></form>
+ <h2 id="et"></h2><p id="em"></p>
+ <img id="photo" alt="无控件校园画面"><input id="linkbox" aria-label="当前视角" readonly><button id="copy">复制</button>
+</dialog>
+<script id="fallback" type="application/json">/*FALLBACK*/</script>
+<script id="data" type="text/plain">/*PAYLOAD*/</script>
+<script>
+/*RENDERER*/
+/*CONTROL*/
+</script>
+</body>
+</html>

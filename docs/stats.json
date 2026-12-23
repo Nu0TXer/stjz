@@ -1,0 +1,98 @@
+{
+  "system": "Windows-11-10.0.26300-SP0",
+  "runs": [
+    {
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "initial": {
+        "triangles": 143847,
+        "lod": 120373,
+        "size": 3072,
+        "draws": 3,
+        "frames": 1,
+        "coarse": false
+      },
+      "bodyBytes": 3342062,
+      "transfer": 3342362,
+      "screen": [
+        1440,
+        900,
+        1
+      ],
+      "error": 0,
+      "canvas": [
+        2045,
+        1278
+      ],
+      "perf": {
+        "fps": 79,
+        "intervals": 56,
+        "elapsedMs": 709,
+        "moving": [
+          1043,
+          652
+        ],
+        "movingDraws": 2,
+        "coarse": true,
+        "glError": 0
+      },
+      "requests": [
+        "",
+        "sw.js",
+        "index.html",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "errors": []
+    },
+    {
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "initial": {
+        "triangles": 143847,
+        "lod": 120373,
+        "size": 1024,
+        "draws": 3,
+        "frames": 1,
+        "coarse": false
+      },
+      "bodyBytes": 3342062,
+      "transfer": 3342362,
+      "screen": [
+        390,
+        844,
+        2
+      ],
+      "error": 0,
+      "canvas": [
+        624,
+        1350
+      ],
+      "perf": {
+        "fps": 165,
+        "intervals": 56,
+        "elapsedMs": 339,
+        "moving": [
+          360,
+          778
+        ],
+        "movingDraws": 2,
+        "coarse": true,
+        "glError": 0
+      },
+      "requests": [
+        "",
+        "sw.js",
+        "index.html",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "errors": []
+    }
+  ],
+  "chrome": "159.0.8154.113",
+  "offlineFile": true,
+  "noWebGL": true
+}

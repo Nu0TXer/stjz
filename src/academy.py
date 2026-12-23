@@ -1,0 +1,387 @@
+"""Three hillside landmarks in the 2017 illustration's coordinate system.
+
+The image establishes the composition. Heights, bay spacing, the back elevations
+and roof detailing are artistic estimates. All elevations are local to a terrace.
+"""
+from math import pi
+
+WHITE = '#FFF8E9'
+STONE = '#EAE6D9'
+SHADE = '#C3C5BC'
+TRIM = '#F5F0DF'
+DARK = '#304953'
+PANES = ('#517982', '#557E89', '#70959B', '#5E858D', '#658990')
+
+
+def _panel(m, x, y, z, w, h, color):
+    """Flat detail on an elevation facing local +Z."""
+    a, b = x-w*.5, x+w*.5
+    lo, hi = y-h*.5, y+h*.5
+    m.quad((a, lo, z), (b, lo, z), (b, hi, z), (a, hi, z), color)
+
+
+def _window(m, x, y, w, h, n, seed=0, frame=DARK, glass=PANES):
+    """A shadow reveal, divided panes and a transom, relative to the wall."""
+    _panel(m, x, y, .04, w, h, frame)
+    span = (w-.17) / n
+    for i in range(n):
+        dx = (i-(n-1)*.5)*span
+        _panel(m, x+dx, y-.09, .077, span-.115, h-.44,
+               glass[(i+seed) % len(glass)])
+    _panel(m, x, y+h*.23, .104, w, .105, frame)
+
+
+def _stairs(m, z, w, top, depth, count):
+    tread = depth/count
+    for i in range(count):
+        height = top*(count-i)/count
+        m.box(0, height*.5, z+(i+.5)*tread, w, height, tread,
+              ('#D7CEC0', '#E6DDCB')[i % 2])
+
+
+def _hip(m, x, y, z, w, d, rise, color):
+    """Slate hip with distinct eave, ridge caps and thin parallel tile courses."""
+    with m.at(x, y, z, pi/2 if d > w else 0):
+        a, b = max(w, d)/2, min(w, d)/2
+        k = a-b*.74
+        m.box(0, -.19, 0, a*2, .38, b*2, '#55666C')
+        m.box(0, -.505, 0, a*2-.5, .25, b*2-.5, WHITE)
+        m.beam((-k, rise, 0), (k, rise, 0), .19, '#94A29D', n=5)
+        for s in (-1, 1):
+            left, right = (-s*a, 0, s*b), (s*a, 0, s*b)
+            hi, lo = (s*k, rise, 0), (-s*k, rise, 0)
+            m.quad(left, right, hi, lo, color)
+            m.tri(right, (s*a, 0, -s*b), hi, '#667B82')
+            for corner, peak in ((right, hi), (left, lo)):
+                m.beam(corner, peak, .14, '#99AAA8', n=4)
+            for i in range(-int(k/1.36), int(k/1.36)+1):
+                p, q = i*1.36, i*1.36+s*.108
+                m.quad((p, .03, s*b), (q, .03, s*b),
+                       (q, rise+.03, 0), (p, rise+.03, 0), '#899A9B')
+
+
+def _school(m):
+    # U-plan with a shaded through-passage below the central gallery.
+    box = m.box
+    floor = 5.3
+    box(0, .09, 118.5, 74.6, .18, 47.8, '#E3D5B9')
+    box(0, .208, 125, 44.3, .065, 34.7, '#F1E4CE')
+    for s in (-1, 1):
+        for x in (5, 20.6):
+            box(s*x, .256, 126, .29, .05, 32.4, '#BCA987')
+        # Low planting remains inside the court, behind the front beam.
+        for z in (116.8, 133.6):
+            box(s*14, .58, z, 12.5, .71, 7.35, '#D4C5A9')
+            box(s*14, .98, z, 11.88, .31, 6.73, '#84AC62')
+            box(s*14, 1.26, z-1.9, 10.6, .49, 1.48, '#689853')
+            box(s*14, 1.11, z+3.53, 10.8, .31, .95, TRIM)
+    for z in (111, 122, 128.5, 140.4):
+        box(0, .254, z, 41.2, .052, .28, '#C1AE96')
+
+    # Back bar and two side bars, with their gallery fronts facing the courtyard.
+    for x, z, w, d in [(0, 101.2, 74, 12.4), (-30.5, 124.7, 13, 34.6),
+                       (30.5, 124.7, 13, 34.6)]:
+        box(x, 3.5*floor, z, w, floor*5, d, STONE)
+        box(x, floor-.16, z, w, .46, d, '#ADB3AC')
+        box(x, 31.88, z, w, .54, d, WHITE)
+
+    def gallery(length, bays):
+        pitch = length/bays
+        for k in range(1, 6):
+            y = floor*k
+            for i in range(bays):
+                x = (i+.5)*pitch - length/2
+                _window(m, x, y+2.6, pitch*.79, 3.35, 3, i+k)
+            # A recessed window wall behind a solid balustrade and fine rail.
+            box(0, y, 1.03, length, .42, 2.34, TRIM)
+            box(0, y+.81, 1.9, length, 1.28, .36, WHITE)
+            box(0, y+1.48, 1.9, length, .125, .46, '#9BA9A7')
+            box(0, y+1.74, 1.9, length, .095, .13, '#4C6B71')
+        box(0, 31.92, 1, length, .6, 2.38, WHITE)
+        for i in range(bays+1):
+            x = i*pitch-length/2
+            box(x, 16.06, 1.82, .54, 32.12, .69, WHITE)
+            box(x, 2.6, .11, .86, 5.2, .94, STONE)
+            box(x, .8, 1.82, .82, 1.29, .95, SHADE)
+
+    def outer(length, bays):
+        pitch = length/bays
+        for i in range(bays+1):
+            x = i*pitch-length/2
+            box(x, 2.65, -.55, .9, floor, .92, STONE)
+            if i < bays:
+                for k in range(1, 6):
+                    _window(m, x+.5*pitch, k*floor+2.79, pitch*.74, 2.95, 3, i+2*k)
+        for k in range(1, 6):
+            box(0, k*floor+.81, .095, length, .26, .38, WHITE)
+
+    with m.at(0, 0, 107.4):
+        gallery(44.2, 7)
+    with m.at(0, 0, 95, pi):
+        outer(73, 16)
+    # A recessed, shadowed rear screen against the slope. The open front
+    # and side bays remain walk-through instead of exposing bare hillside.
+    box(0, 2.63, 97.63, 49.42, 5.24, .69, '#84918D')
+    with m.at(0, 0, 97.975):
+        for i in range(-3,4):
+            _window(m, 6.35*i, 2.41, 5.51, 3.65, 3, i,
+                    frame='#283F43', glass=('#3B565D','#42616A'))
+        box(0, 4.58, .32, 44.85, .21, .81, SHADE)
+    box(0, .207, 102.12, 48.52, .16, 8.27, '#BDBBAD')
+    # Low lintel, four columns and shadowed entrance passage. The paired
+    # towers sit on broad plinths rather than interrupting this passage.
+    box(0, 5.34, 142.05, 74.87, 1.51, 2.34, STONE)
+    box(0, 6.15, 142.22, 75.21, .19, 2.41, WHITE)
+    box(0, 4.61, 142.06, 74.95, .27, 2.42, SHADE)
+    for x in (-20, -6.65, 6.65, 20):
+        box(x, 2.4, 142.03, .89, 4.8, 1.64, WHITE)
+        box(x, .44, 142.04, 1.03, .72, 1.88, SHADE)
+    for k in range(3):
+        box(0, .12+.065*k, 143.86-.62*k, 40.3, .155, .65,
+            ('#C2B7A7','#D9D2BF','#EDE1CE')[k])
+    # The enclosed stairwells visually anchor the open undercroft.
+    for side in (-1, 1):
+        box(side*30.5, 2.63, 101.2, 10.7, 5.25, 10.9, SHADE)
+        with m.at(side*30.5, 0, 106.65):
+            _window(m, 0, 2.32, 6.94, 4.29, 4, frame='#4A6264')
+            box(0, 4.61, .24, 7.34, .18, .71, WHITE)
+        with m.at(side*24, 0, 124.7, -side*pi/2):
+            gallery(34.6, 7)
+        with m.at(side*37, 0, 118.5, side*pi/2):
+            outer(46, 10)
+        with m.at(side*30.5, 0, 142):
+            # End walls: three tall slit windows, the small square vents
+            # above them and one deeply recessed bay on the court side.
+            box(0, 2.55, -.81, 12.95, 5.1, 3.91, '#D5D4C9')
+            box(0, .52, -.77, 13, .85, 4.04, '#B6B8B1')
+            box(side*1.45, 19.4, .3, 9.94, 26.8, .77, STONE)
+            with m.at(side*1.45, 0, .685):
+                for i in (-1, 0, 1):
+                    x = 1.95*i
+                    _panel(m, x, 12.37, .045, .99, 12.39, '#304D58')
+                    for j in range(6):
+                        _panel(m, x, 7.25+j*2.01, .079, .86, 1.88,
+                               PANES[(i+j) % len(PANES)])
+                    for h in (21.69, 25.63, 29.57):
+                        for y in (h, h+1.48):
+                            _panel(m, x, y, .049, .93, .83, '#465D63')
+                            _panel(m, x, y-.32, .085, .96, .17, '#788F93')
+                for y in (10.52, 14.69, 18.84, 23.76, 27.78):
+                    _panel(m, 0, y, .104, 9.89, .08, '#C5C7C1')
+            for k in range(1, 6):
+                x = -side*5.01
+                _panel(m, x, k*floor+2.9, .06, 2.88, 4.49, '#475A62')
+                box(x, k*floor+.71, .39, 2.86, 1.32, .66, WHITE)
+            for sign in (3.7, 6.42):
+                box(-sign*side, 19.3, .4, .39, 26.51, .73, WHITE)
+            box(0, 32.32, -6.2, 13.4, .62, 13.93, WHITE)
+    # The aerial view shows a flat roof framed by narrow pitched tile
+    # strips. Leave the centre exposed, including the setback service cores.
+    def roof_edge(length):
+        box(0, 32.46, .6, length, .57, 2.66, WHITE)
+        def line(x1,x2,dy,col):
+            m.quad((x1,32.75+dy,2), (x2,32.75+dy,2),
+                   (x2,34.53+dy,-.88), (x1,34.53+dy,-.88), col)
+        line(-length/2, length/2, 0, '#69777E')
+        for i in range(-int(length*.56), int(length*.56)+1):
+            line(i*.86, i*.86+.086, .043, '#8F9A9A')
+        box(0, 33.27, -.88, length, 2.51, .32, TRIM)
+        box(0, 34.6, -.88, length, .24, .51, '#8C9796')
+        for x in (-length/2,length/2):
+            m.tri((x,32.75,2), (x,32.75,-.88), (x,34.53,-.88), '#818C90')
+    with m.at(0, 0, 95, pi):
+        roof_edge(74.21)
+    for side in (-1,1):
+        with m.at(side*30.5,0,142):
+            roof_edge(16.75)
+        with m.at(side*37, 0, 118.63, side*pi/2):
+            roof_edge(44.95)
+        with m.at(side*24, 0, 124.73, -side*pi/2):
+            roof_edge(32.54)
+        box(side*30.5, 33.16, 101.6, 7.91, 2.12, 6.24, STONE)
+        box(side*30.5, 34.29, 101.6, 8.37, .37, 6.77, '#9CABA9')
+    box(0, 32.84, 108.52, 44.24, 1.32, .58, STONE)
+    box(0, 33.57, 108.52, 44.41, .22, .76, WHITE)
+
+
+def _qiyi(m):
+    """Three storeys of pale masonry, turquoise quoins, and a taller central bay."""
+    box = m.box
+    accent, cornice = '#579FA9', '#40858F'
+    glass = ('#435C62', '#54696B', '#334F59', '#5E7273')
+    box(0, .9, 0, 28.7, 1.8, 23.46, SHADE)
+    box(0, 9.08, 0, 28, 14.77, 23, '#F1F1E9')
+    box(0, 9.68, 12.45, 12.72, 16.05, 3.12, WHITE)
+    box(0, .88, 12.75, 13.08, 1.76, 4.42, '#D7D2BE')
+    box(0, 1.69, 14.76, 13.96, .27, 4.58, STONE)
+    _stairs(m, 17.05, 14.45, 1.795, 6.1, 7)
+
+    def parapet(width, depth, top):
+        box(0, top-.93, 0, width+.75, .46, depth+.75, cornice)
+        box(0, top-.6, 0, width+.41, .27, depth+.42, accent)
+        box(0, top-.13, 0, width+.14, .74, depth+.14, WHITE)
+        box(0, top+.28, 0, width+.43, .16, depth+.43, accent)
+        box(0, top+.38, 0, width-1.08, .1, depth-1.08, '#A4B6B4')
+        for side in (-1, 1):
+            n = round(width/1.86)
+            for i in range(n):
+                x = (i+.5-n/2)*width/n
+                box(x, top+.61, side*(depth/2-.19), 1.12, .53, .62, accent)
+            for i in range(1, round(depth/2)):
+                z = i*depth/round(depth/2)-depth/2
+                box(side*(width/2-.19), top+.61, z, .62, .53, 1.05, accent)
+
+    parapet(28, 23, 16.49)
+    # A raised return behind the taller front parapet, visible from above.
+    box(0, 16.66, 8.7, 12.72, 2.46, 10.58, WHITE)
+    with m.at(0, 0, 8.7):
+        parapet(12.72, 10.58, 18.02)
+    for side in (-1, 1):
+        for z in (-11.28, 11.28):
+            box(side*13.78, 8.56, z, .76, 14.96, .76, accent)
+            for j in range(10):
+                y = 1.99+j*1.45
+                box(side*13.52, y, z, 1.29, .72, .84, accent)
+        box(side*6.14, 9.55, 13.79, .82, 15.97, .81, accent)
+        for j in range(11):
+            box(side*5.89, 2.36+j*1.39, 13.8, 1.41, .68, .87, accent)
+        with m.at(14*side, 0, 0, side*pi/2):
+            for i in range(-2, 3):
+                for k in range(3):
+                    _window(m, i*4.03, 4.19+4.65*k, 2.15, 2.78, 2, k+i, DARK, glass)
+    with m.at(0, 0, -11.5, pi):
+        for i in range(6):
+            for k in range(3):
+                _window(m, (i-2.5)*4.27, 4.19+k*4.65, 2.39, 2.8, 2, i+k, DARK, glass)
+    for k in range(3):
+        y = 4.19+4.65*k
+        with m.at(0, 0, 11.5):
+            for side in (-1, 1):
+                for i in (8.55, 11.12):
+                    _window(m, i*side, y, 1.85, 2.91, 2, k, DARK, glass)
+                box(9.85*side, y-1.53, .115, 5.18, .18, .33, STONE)
+        with m.at(0, 0, 14.01):
+            if k:
+                for side in (-1, 1):
+                    _window(m, 4.24*side, y+.27, 1.41, 2.73, 2, k, DARK, glass)
+                _window(m, 0, y-.11, 4.49, 2.56, 4, k, DARK, glass)
+
+    # Recessed timber doors and balcony on two square columns.
+    _panel(m, 0, 4.01, 14.065, 6.43, 4.38, '#3F4444')
+    for side in (-1, 1):
+        _panel(m, side*1.14, 3.63, 14.116, 2.19, 3.54, '#875644')
+        _panel(m, side*1.14, 4.11, 14.15, 1.82, 1.93, '#594639')
+        box(3.39*side, 4.2, 16.18, .86, 4.78, .82, TRIM)
+        box(3.39*side, 2.21, 16.18, 1.14, .8, 1.14, STONE)
+        box(3.39*side, 6.05, 16.18, 1.18, .54, 1.18, STONE)
+        box(3.98*side, 7.16, 15.44, .35, 1.24, 3.25, STONE)
+    box(0, 6.39, 15.47, 8.48, .51, 3.44, WHITE)
+    box(0, 7.08, 16.92, 8.42, 1.18, .42, STONE)
+    box(0, 7.77, 16.95, 8.6, .23, .51, accent)
+    box(0, 10.95, 15.04, 6.15, .55, 2.76, WHITE)
+    box(0, 11.51, 16.2, 6.12, .78, .4, STONE)
+    box(0, 11.98, 16.17, 6.22, .16, .5, accent)
+
+
+def _auditorium(m):
+    """Shallow pitched hall, clerestory vents and a lower side aisle."""
+    box = m.box
+    ash, ivory, ledge = '#DFDFD7', '#F5F0DF', '#D0CEC5'
+    dark = ('#325260', '#426068', '#47666E', '#556F76')
+    box(0, .46, 0, 24.36, .92, 49.51, ledge)
+    box(2, 7.04, 0, 19.7, 12.88, 48.4, ash)
+    box(-9.47, 4.8, -1.5, 5.29, 8.1, 45.56, ivory)
+    box(-9.47, 8.86, -1.5, 5.92, .5, 46.32, ledge)
+    box(-9.47, 9.18, -1.5, 6.12, .27, 46.47, ivory)
+    box(-9.47, 9.35, -1.5, 5.28, .15, 45.63, '#ADBBB9')
+    box(2, 13.18, 0, 20.32, .55, 49, ivory)
+    box(2, 13.64, 0, 20.92, .41, 49.68, '#88999E')
+    box(2, 16.35, 0, .58, .35, 49.97, '#C9C9C2')
+    for s in (-1, 1):
+        # Gabled ends, deep framing and a raised verge on each rake.
+        with m.at(2, 0, 24.2*s, 0 if s > 0 else pi):
+            m.tri((-9.85, 13.38, 0), (9.85, 13.38, 0), (0, 16.29, 0), ash)
+            m.tri((-9.81, 13.89, .872), (9.81, 13.89, .872), (0, 16.3, .872), ivory)
+            for e in (-1, 1):
+                m.beam((0, 16.36, .9), (e*10.46, 13.85, .9), .26, ledge, n=4)
+                for j in range(3):
+                    _panel(m, e*(j+.5)*.86, 14.54, .92, .58, .32, '#9A9F9A')
+            for i in range(-2, 3):
+                x = i*3.61
+                _window(m, x, 8.68, 2.26, 3.41, 3, i, DARK, dark)
+                box(x, 6.95, .15, 2.62, .22, .47, ivory)
+                for u in (-1, 0, 1):
+                    for v in (0, 1):
+                        p, q = x+.64*u, 11.3+v*.64
+                        m.quad((p-.24, q, .06), (p, q-.25, .06),
+                               (p+.24, q, .06), (p, q+.25, .06), '#88948F')
+            for i in range(6):
+                box((i-2.5)*3.61, 6.99, .14, .55, 12.11, .46, WHITE)
+            if s > 0:
+                for i in (-1, 0, 1):
+                    x = i*3.61
+                    _panel(m, x, 3.08, .06, 2.88, 4.34, '#513E35')
+                    for e in (-1, 1):
+                        _panel(m, x+.66*e, 2.91, .09, 1.22, 3.98, '#9C6248')
+                        _panel(m, x+.66*e, 3.57, .12, .97, 1.85, '#6F4639')
+                box(0, 5.52, 1.23, 12.2, .44, 3.15, ivory)
+                box(0, 5.79, 1.23, 12.42, .18, 3.27, ledge)
+                box(0, .45, 1.1, 12.55, .9, 2, ledge)
+                _stairs(m, 2.1, 12.48, .88, 1.6, 4)
+                for e in (-1, 1):
+                    box(5.41*e, 3.08, 1.69, .58, 4.57, .65, ivory)
+            else:
+                for i in (-1, 1):
+                    _window(m, i*7.22, 3.45, 2.37, 2.39, 3, 1, DARK, dark)
+
+        x = 2+s*10.46
+        z = s*25.08
+        m.quad((x, 13.84, z), (x, 13.84, -z), (2, 16.36, -z), (2, 16.36, z), '#A0ABAF')
+        for i in range(-13, 14):
+            z1 = 1.81*i
+            m.quad((x, 13.884, z1), (x, 13.884, z1-s*.112),
+                   (2, 16.404, z1-s*.112), (2, 16.404, z1), '#C4C9C9')
+        with m.at(2+9.85*s, 0, 0, s*pi/2):
+            for i in range(-4, 5):
+                x = i*5.09
+                for j in range(-2, 3):
+                    for k in (0, 1):
+                        _panel(m, x+j*.63, 11.37+k*.53, .064, .42, .31, '#879796')
+                if s > 0:
+                    _window(m, x, 5.84, 3.86, 7.63, 4, 4-i, DARK, dark)
+                    for j in (-1, 0, 1):
+                        _panel(m, x, 5.1+j*1.59, .167, 3.85, .157, '#243F48')
+                    box(x, 1.98, .14, 4.16, .32, .55, ivory)
+            for i in range(10):
+                box((i-4.5)*5.09, 6.94, .175, .59, 12.33, .44, ivory)
+
+    # Side entrance and large dark metal casements facing the basketball courts.
+    with m.at(-12.115, 0, -1.5, -pi/2):
+        for i in range(-3, 4):
+            x = i*6.24
+            if abs(i) == 2:
+                _panel(m, x, 3.45, .07, 3.44, 5.09, '#4C4139')
+                for e in (-1, 1):
+                    _panel(m, x+e*.75, 3.32, .1, 1.4, 4.81, '#92583E')
+                box(x, 6.17, .27, 4.13, .31, .78, WHITE)
+            else:
+                _window(m, x, 4.5, 4.81, 5.52, 4, i+4, '#253E49', dark)
+                for j in (-1, 0, 1):
+                    _panel(m, x, 4.12+1.16*j, .148, 4.81, .14, '#263F48')
+                box(x, 1.69, .15, 5.02, .29, .48, ivory)
+        for i in range(8):
+            box((i-3.5)*6.24, 4.85, .15, .51, 7.97, .47, WHITE)
+    with m.at(-9.64, 0, 21.28):
+        _window(m, 0, 5.61, 3.42, 1.31, 3, 0, DARK, dark)
+
+
+def build(m):
+    m.group('03 - First teaching block')
+    with m.at(344, 22, 0):
+        _school(m)
+    m.group('04 - Qiyi building')
+    with m.at(251, 38, 108, .215):
+        _qiyi(m)
+    m.group('05 - Auditorium')
+    with m.at(379, 22, 182):
+        _auditorium(m)

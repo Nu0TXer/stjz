@@ -54,6 +54,12 @@ def exercise(b,url,mobile):
     assert metrics['error']==0
     print(label,'loaded',metrics,flush=True)
     tab.screenshot(path=out/(label+'.png'))
+    assert tab.evaluate("""()=>{
+      const time=document.querySelector('#time').getBoundingClientRect()
+      const tools=document.querySelector('#tools').getBoundingClientRect()
+      return time.left>=0 && time.right<tools.left && tools.right<=innerWidth
+        && Math.abs(time.top-tools.top)<=2 && document.querySelector('header').childElementCount===2
+    }"""),'The lighting and utility controls should share one row'
     original=state(tab)['o']
     tab.locator('#marks').click()
     assert tab.locator('.pin:visible').count()==0
@@ -81,6 +87,8 @@ def exercise(b,url,mobile):
         tab.locator('#menu button',has_text=name).click()
     settle(tab)
     assert state(tab)['loc']==2
+    tab.keyboard.press('0');settle(tab)
+    assert state(tab)['loc']==0 and state(tab)['o']==original
     tab.locator('#tour').click();tab.wait_for_timeout(440)
     assert state(tab)['playing']
     tab.locator('#tour').click();a=state(tab);tab.wait_for_timeout(190)

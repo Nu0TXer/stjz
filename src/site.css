@@ -14,16 +14,10 @@ button{border:0;cursor:pointer;background:none;display:inline-flex;gap:7px;align
 button:active{transform:scale(.96)}
 :focus-visible{outline:3px solid #e27d44;outline-offset:3px}
 svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
-header,.right,.glass,nav,footer,#status,#route{display:flex;align-items:center}
-header{position:absolute;top:var(--top);left:var(--edge);right:var(--edge);justify-content:space-between;pointer-events:none;align-items:flex-start}
+header,.glass,nav,footer,#status,#route{display:flex;align-items:center}
+header{position:absolute;top:var(--top);left:var(--edge);right:var(--edge);justify-content:flex-end;gap:14px;pointer-events:none}
 header>*,.pin{pointer-events:auto}
-#brand{gap:10px;padding:0;letter-spacing:.16em;font:bold clamp(31px,3vw,44px)/1.03 'STKaiti','KaiTi','Noto Serif SC','SimSun',serif;text-shadow:0 1px 9px #fff9dc99;background:none;text-align:left}
-#brand small{font:600 12px/1.2 'Noto Serif SC','SimSun',serif;display:block;margin-top:9px;letter-spacing:.24em}
-.logo{width:72px;height:58px;stroke:none}
-.night #brand,.off #brand{color:#fff7df;text-shadow:0 2px 6px #0a2526}
-.night .logo g,.off .logo g{stroke:#fff7df}
 .glass,dialog{background:var(--paper);border:1px solid #fff9;box-shadow:0 5px 24px #10282022,0 1px 3px #152f2220;border-radius:16px;padding:5px}
-.right{gap:14px}
 #time button{font-size:13px;min-height:38px;font-weight:600}
 button.sel,button[aria-pressed=true],#all[aria-expanded=true]{background:var(--ink);color:#fffaf0}
 #time .sel{background:#f3e4c8;color:#963d21}
@@ -69,11 +63,10 @@ dialog .quiet{font-size:12px;color:#577063;margin-bottom:0;border-top:1px solid 
 #copy{background:var(--ink);color:white;margin-top:12px}
 .off :is(#zoom,#time,#tour,#share,#pins){display:none}
 @media(max-width:1120px){#locs button{padding:0 11px}#locs button:nth-child(5){display:none}#tour,#all{padding:0 15px}#credit{bottom:6px;font-size:10px}}
-@media(max-width:940px){.logo{width:51px;height:46px}#brand{font-size:30px}#brand small{font-size:10px;margin-top:6px}#locs button:nth-child(4),#locs button:nth-child(6){display:none}#time button{padding:0 7px}.right{gap:7px}}
+@media(max-width:940px){#locs button:nth-child(4),#locs button:nth-child(6){display:none}#time button{padding:0 7px}header{gap:7px}}
 @media(max-width:740px),(max-height:520px){
  :root{--edge:14px;--bottom:max(26px,env(safe-area-inset-bottom))}
- #time{position:fixed;top:calc(var(--top) + 60px);left:var(--edge);padding:4px}
- #time button{min-height:34px;font-size:12px;padding:0 9px;gap:5px}#time svg{width:17px;height:17px}
+ #time button{min-height:36px;font-size:12px;padding:0 9px;gap:5px}#time svg{width:17px;height:17px}
  #tools button,#zoom button{width:35px;min-height:36px}
  #tools svg,#zoom button svg{width:18px;height:18px}
  .glass,#tour,#all{border-radius:13px;padding:4px}
@@ -85,18 +78,22 @@ dialog .quiet{font-size:12px;color:#577063;margin-bottom:0;border-top:1px solid 
  #menu button{padding:0 5px;font-size:12px;gap:4px;min-height:40px}
  #caption{font-size:17px}#status{gap:7px}
  #credit{left:50%;transform:translateX(-50%);bottom:5px;white-space:nowrap}
- #compare{top:calc(var(--top) + 115px)}#toast{top:27%}
+ #compare{top:calc(var(--top) + 58px)}#toast{top:27%}
  .pin{font-size:11px;padding:3px 8px;min-height:24px}
  .veil{background:linear-gradient(#fff9ecca,transparent 32%,transparent 66%,#142e2580)}
 }
 @media(max-height:520px){
  :root{--bottom:12px;--edge:10px}
- #time{position:static}#zoom{bottom:12px}#zoom button{min-height:31px}
+ #zoom{bottom:12px}#zoom button{min-height:31px}
  #compare{left:12px;top:70px;transform:none}
  #tour,#all{height:42px}#credit{left:12px;transform:none}
  #menu{bottom:51px;max-height:calc(100dvh - 130px)}
 }
-@media(max-width:365px){.logo{display:none}#time button{padding:0 7px}}
+@media(max-width:440px){
+ #time{flex:1;max-width:240px}
+ #time button{flex:1;padding:0}
+ #time svg{display:none}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .off .veil{display:none}.off #caption{background:#143e36cc;padding:5px 18px;border-radius:28px;font-size:16px}.off #notice{pointer-events:none}

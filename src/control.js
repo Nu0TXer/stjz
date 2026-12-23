@@ -68,7 +68,6 @@ function menu(show=false){
 el('all').innerHTML=icon('list')+'全部机位'
 el('all').onclick=()=>{if(playing){pause();draw()}menu(el('menu').hidden)}
 el('flat').onclick=()=>menu()
-el('brand').onclick=()=>go(0)
 for(const k of ['prev','next','end'])el(k).innerHTML=icon(k)
 el('prev').onclick=()=>jump(-1);el('next').onclick=()=>jump(1);el('end').onclick=()=>{cancel();draw()}
 el('tour').onclick=()=>{
@@ -127,10 +126,11 @@ el('trace').onclick=()=>{
 }
 function paintPins(cam,fast){
  const W=innerWidth,H=innerHeight,small=W<750,occupied=[]
+ const topClearance=small?(loc===10?146:100):126
  let count=0
  pins.forEach((b,i)=>{
   const [k,p]=viewer.tags[i], [x,y0,d]=viewer.project(cam,p), y=y0-15
-  b.hidden=!!(fast||!markers||overlay||![0,10,15].includes(loc)||x<44||x>W-(small?60:82)||d<.2||y<(small?155:126)||y>H-(small?138:113)||count>=(small?3:loc===10?10:5)||occupied.some(([u,v])=>Math.abs(u-x)<(small?78:96)&&Math.abs(v-y)<52))
+  b.hidden=!!(fast||!markers||overlay||![0,10,15].includes(loc)||x<44||x>W-(small?60:82)||d<.2||y<topClearance||y>H-(small?138:113)||count>=(small?3:loc===10?10:5)||occupied.some(([u,v])=>Math.abs(u-x)<(small?78:96)&&Math.abs(v-y)<52))
   if(!b.hidden){b.style.left=x+'px';b.style.top=y+'px';occupied.push([x,y]);count++}
  })
 }

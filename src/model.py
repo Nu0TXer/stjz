@@ -230,14 +230,16 @@ def palm(x,y,z,h):
 # +X right, +Z down on that page. Height +Y is inferred. Metres are not implied.
 import courts,academy
 sky='#ede5cc';rock='#a69984';grass='#8eb361';jade='#518764';pave='#e3d6b9'
-def plate(poly,y,lo,body,wall):
+def plate(poly,y,lo,body,wall,*,shade_edges=None):
  # Ear-clipped flat contour. Keep corners along the stream and hill terraces.
  def orient(a,b,c):return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
  if sum(orient((0,0),p,poly[i-1]) for i,p in enumerate(poly))>0:poly=poly[::-1]
  pts=list(poly)
  def v(pt,t=y):return (pt[0],t,pt[1])
  for i,p in enumerate(pts):
-  a=pts[i-1];q(v(a),v(p),v(p,lo),v(a,lo),tint(wall,R(.94,1.03)))
+  # Keep distant procedural trees fixed when insetting extra stair corners.
+  shade=R(.94,1.03) if shade_edges is None or i<shade_edges else 1
+  a=pts[i-1];q(v(a),v(p),v(p,lo),v(a,lo),tint(wall,shade))
  while len(pts)>2:
   for i,a in enumerate(pts):
    c=pts[i-2];d=pts[i-1]
@@ -282,8 +284,8 @@ plate([(123,152),(153,107),(263,82),(340,73),(391,51),(418,65),
 # The library entrance is lower than the hall forecourt. The library
 # stairs on the opposite side climb to the campus square.
 plate([(242,220),(268,202),(318,202),(328,210),(342,220),(339,237),
-       (327,244),(322,248),(313,257),(304,265),(288,265),(277,259),
-       (268,252),(249,241)],19.1,3.71,'#92AF64','#9D927D')
+       (327,244),(322,248),(313,257),(304,265),(294.5,265.5),(281.5,268.65),(277,259),
+       (268,252),(249,241)],19.1,3.71,'#92AF64','#9D927D',shade_edges=14)
 plate([(85,86),(104,42),(206,41),(236,70),(244,90),(263,111),
        (263,130),(231,137),(226,144),(208,144),(164,145),(130,148),
        (111,147),(108,142),(104,131),(99,125),(81,124),(75,116)],
@@ -309,7 +311,7 @@ for i in range(52):
  t=R(.1,.94);strip(350+130*t+R(-5,5),2.1,305-122*t+R(-5,5),R(1.6,6),.27,'#84c2b1')
 way(relief.CREEK,13,4.27,'#9d9f94')
 way(relief.CREEK,10.5,4.52,'#8a9291')
-relief.lane(m,[(229,292,4.32),(248,280,4.35),(266,274,4.38),(277,273,4.47)],4.06,base=2.41)
+relief.lane(m,[(229,292,4.32),(231.45,291.21,4.32),(248,280,4.35),(266,274,4.38),(277,273,4.47)],4.06,base=2.41)
 m.group('02 - Running track')
 sport=Model();sports.build(sport)
 with m.at(523,3.11,247,pi+pi/4):
@@ -326,6 +328,18 @@ for x in range(372,398,7):
  b(x,13,218,1.4,20,1.4,'#b6b19c')
 edge((371,24.41,220),(389,24.41,220),1.58,'#84928c')
 edge((398,24.41,220),(398,24.41,211),1.58,'#84928c')
+# Short returns from the court lane to the two doors of the lower aisle.
+# Openings and plinth determine both ends. The intervening steps are inferred.
+for door_z in (168.02,192.98):
+ # Keep the northern branch beside the main stairs instead of cutting through them.
+ path=([(352.5,180,22.47),(359.86,178.5,22.49),(361.21,174.9,22.53),(361.21,168.02,22.58)]
+       if door_z<180 else [(352,door_z,22.50),(356.35,door_z,22.51),(360.42,door_z,22.58)])
+ relief.lane(m,path,3.29 if door_z<180 else 4.68,'#D3C6AD',base=21.72,side=.65,curb=False)
+ b(360.48,22.27,door_z,2.18,.62,4.59,'#D3C6AD')
+ steps(361.55,door_z,22.54,365.16,door_z,24.91,4.58)
+ b(366.02,23.46,door_z,1.76,2.98,4.6,'#CCC1B1')
+ for sign in (-1,1):
+  edge((365.16,24.95,door_z+2*sign),(366.7,24.95,door_z+2*sign),1.49)
 m.group('08 - Library')
 # convex arc toward the square; shorter rear with cyan glass porch toward the gate
 def band(pts,y,h,col):
@@ -397,7 +411,15 @@ def library():
   for i in range(5):b(0,.23*i+.13,24.15-i*.98,25-i,.25,8.8-i,ivory)
   for sign in (-1,1):
    with m.at(18.4*sign,0,-13.55,.28*sign):
-    steps(0,-8,.1,0,0,6.31,5.8)
+    # Link the two different square elevations instead of dropping both
+    # flights to the lower entrance level. Keep a landing before the rail.
+    start,level=(-14.5,3.12) if sign<0 else (-11.5,3.32)
+    b(0,level/2-.1,(start-8)/2,6.08,level+.2,-start-8.02,'#BBAC96')
+    b(0,level-.055,(start-8)/2,6.12,.11,-start-7.98,'#DED4BE')
+    for v in (-2.63,2.63):
+     edge((v,level,start+.3),(v,level,-8),1.48,'#586861')
+    b(0,level/2,-4,5.8,level,8.03,'#C3B6A5')
+    steps(0,-8,level,0,0,6.31,5.8)
     b(0,5.92,.31,6,.67,2.8,'#bcbdb7')
 library()
 m.group('09 - Square and Sun and Moon')
@@ -442,19 +464,23 @@ with m.at(202,33.18,121,.144):
    b(12.06*sx,.6,16.39*sz,10.01,1.31,1.02,'#689043')
 way([(179,125),(185,123),(219,119),(230,115)],8.15,33.22)
 way([(227,136),(221,104),(220,98)],3.8,33.22)
-steps(226,115,33.25,239.15,112.55,38.13,18.31,False)
+# The portico axis is normal to the facade. Centre and width match the
+# seven small risers in the rotated, scaled Qiyi building at their outer edge.
+with m.at(223.69,33.29,110.54,.1848):
+ b(-1.12,-.38,0,2.42,.77,21.25,'#D6C7AE')
+steps(223.69,110.54,33.31,236.59,108.13,38.00,21.2,False)
 for side in (-1,1):
- ln((226+side*1.76,33.55,115+side*9.12),(239.15+side*1.76,38.41,112.55+side*9.12),.51,'#E9DDC9',4)
-for x,z in ((237.6,97.36),(243.4,128.32)):
+ ln((223.69+side*1.95,33.63,110.54+side*10.45),(236.59+side*1.95,38.23,108.13+side*10.45),.51,'#E9DDC9',4)
+for x,z in ((236.17,92.04),(242.4,124.32)):
  with m.at(x,38,z,.19):
   b(2,-2.61,0,6.5,5.33,11.21,'#95AD64')
   b(-1,.45,0,1,.95,10.92,'#628841')
   b(1.96,.45,5.15,6,.97,1.02,'#678C3D')
 m.group('13 - Green terraces')
-for x,z in [(187,109),(191,137),(216,105),(219,131),(231,98),(235,130)]:
+for x,z in [(187,109),(191,137),(216,105),(219,131),(229,95),(235,130)]:
  tree(x,33,z,10.35)
 m.group('01 - Terrain')
-for x,z in ((232,102),(235.7,123),(181.6,118.85),(183.6,131.6)):
+for x,z in ((230.6,96.63),(235.7,123),(181.6,118.85),(183.6,131.6)):
  y=33.23
  ln((x,y,z),(x,y+5.17,z),.106,'#475F56',5)
  for off in (-1,0,1):
@@ -471,7 +497,7 @@ plate([(301,142),(316,136),(317,143),(339,145),(343,147),(343,151),
        (301,151)],29.34,21.93,'#C9BFB0','#A99F91')
 steps(299.1,162.7,22.37,299.1,148.2,29.51,4.57)
 b(300.2,25.91,146.83,6.17,7.21,3.68,'#C9BFB0')
-way([(302,147),(313,147),(338,148)],3.3,29.48)
+way([(302,148.55),(313,148.55),(338,149.20)],1.98,29.48)
 steps(220,98,33.29,222,91.48,42.31,3.89)
 # School blocks. Most window counts, offsets and floor heights are inferred.
 def block(x,z,y,w,d,n,ang=0,crown='#dbb065',body=ivory,wrap=True):
@@ -642,8 +668,8 @@ for args in [(111,198,119,201,18,5,9,14),(58,174,63,191,18,3,8,13),(198,198,209,
 for x,z in [(220,150),(237,146),(271,145),(282,138),(294,155)]:
  tree(x,22 if x in (220,294) else 27,z,R(10,14))
 for x in range(216,303,13):
- if x not in (268,281):tree(x,22.07,208 if x>=250 else 202,R(9,14))
-for z in range(158,204,12):
+ if x not in (268,281):tree(x if x!=294 else 304,22.07,208 if x>=250 else 202,R(9,14))
+for z in (158,175,184,200):
  tree(363,22,z,R(6,9))
 for x,z in [(353,266),(355,252),(377,236),(405,198),(414,191),(465,152)]:
  tree(x,4,z,R(13,22))
@@ -652,8 +678,9 @@ for x,z in [(224,139),(239,139),(266,135),(274,133),(284,135),(402,169),(402,175
  blob(x,24,z,4,4,3,C(['#7ba651','#668f43','#a6b34c']),6)
 # Pavilion location suggested by the historic garden plan and way 527767779.
 m.group('01 - Terrain')
-plate([(371,51),(380,30),(405,22),(414,35),(398,49),(384,61)],
-      40.3,2,'#87A860','#8E9272')
+plate([(371,51),(380,30),(405,22),(414,35),(398,49),(384,61),
+       (375.19,54.22),(379.43,50.75),(376.57,47.25),(371.51,51.39)],
+      40.3,2,'#87A860','#8E9272',shade_edges=6)
 steps(367,58,35.1,378,49,40.46,4.15)
 way([(378,49),(389,40),(399,34)],3.7,40.46)
 for x,z in [(379,37),(387,30),(392,27),(405,26),(410,33),(403,42),(394,44)]:
@@ -683,11 +710,13 @@ def planting(x,z,X,Z,y,n,r,kind=0):
   t=j/max(n-1,1)
   color=C((['#668e42','#88ae46','#608f48','#72a744'],['#c65242','#b9525b','#cf8144','#d56f55'])[kind])
   blob(x*(1-t)+X*t,y+r*.31,z*(1-t)+Z*t,r,R(.6,1.03)*r,r*.95,color,5)
+m.group('01 - Terrain')
 relief.lane(m,[(322,209.5,22.38),(346,209,22.44),(352,200,22.5)],3.87,base=18.1)
 relief.lane(m,[(219,204,22.19),(240,212,22.22),(250,222,20.55),(253,227,19.51)],4.8,base=18.1)
 way([(308,202),(301,197),(300,159),(298,145)],3,22.19)
 
 way([(301,80),(311,78),(315,69),(317,51),(322,37),(343,34),(353,38),(348,61)],3.56,35.08)
+m.group('13 - Green terraces')
 for x,z,h in [(311,59,9),(312,49,11),(351,50,10),(353,63,9),(311,69,8)]:
  tree(x,35,z,h)
 for cx,cz,a in [(310.5,51,.12),(351,59,.12)]:
@@ -703,20 +732,49 @@ for x in (247,274):
   z=143+j*1.69
   y=33-(z-136)*.45
   blob(x,y,z,1.61,1.76,1.52,C(['#7A9858','#879E54','#77964B']),6)
-for z in (-1,1):
- for k in range(2):
-  xx=230+40*k
-  planting(xx,171+z*16,xx+16,171+z*16,22.23,7,1.56)
+# Plant the court margins, keeping both playing surfaces clear.
+for x,z in [(231.3,158.59),(264.6,157.4)]:
+ planting(x,z,x+16,z-.58,27.76,7,1.13)
+for x in (231,272):
+ planting(x,189.98,x+15,189.98,22.32,7,.96)
+state=random.getstate()
+random.seed(414)
+for j in range(36):
+ x=231.3+j*1.43
+ z=158.1-.036*(x-256.35)
+ r=R(.59,1.42)
+ blob(x,27.97-r*.46,z,R(.86,1.32),r,.61,C(['#607F42','#819D4F','#5F843E','#648B49']),5)
+# At the library court, a mature tree with a whitewashed, branching
+# trunk and clipped hedge is visible in the 2026 festival photographs.
+with m.at(278.55,22.18,202.93,-.08):
+ b(0,.21,0,6.94,.45,4.09,'#B6A998')
+ b(0,.46,0,6.5,.12,3.82,'#857359')
+ for sign in (-1,1):
+  planting(-2.8,1.59*sign,2.8,1.59*sign,.59,6,.81)
+  planting(2.93*sign,-.57,2.93*sign,.57,.59,2,.8)
+ for j in range(6):
+  a=j*D/6
+  dx,dz=cos(a),sin(a)
+  elbow=(.45*dx,2.54,.44*dz)
+  fork=(dx*1.16,5.73+R(-.6,.9),dz*1.16)
+  crown=(dx*3.58,R(8.73,11.29),dz*3.23)
+  ln((dx*.78,.31,dz*.67),elbow,.49,'#E1DBCA',6,r2=.38)
+  ln(elbow,fork,.39,'#796447',6,r2=.34)
+  ln(fork,crown,.34,'#685739',5,r2=.18)
+  blob(*crown,R(3.42,4.32),R(3,4.16),3.16,C(['#4D753B','#5A843C','#709D4B']),7,.18)
+ blob(0,11.76,0,4.61,4.1,4.37,'#6E984B',8,.135)
+random.setstate(state)
 for x in (296,):
- for z in (162,180,192):
+ for z in (167,180,191):
   b(x,22.77,z,5,1.1,1.36,'#a8794b')
   for j in (-1.9,1.9):b(x+j,22.53,z,.34,1.14,1.4,ink)
 for x,z,X,Z in [(249,231,266,247),(322,221,321,236),(331,238,338,226),
-                (326,204,346,204),(294,162,294,182),(363,224,371,221),
+                (326,204,346,204),(295,168,295,188),(363,224,371,221),
                 (381,150,384,152),(392.48,181,392.48,160)]:
  planting(x,z,X,Z,19.16 if x==249 else 20.31 if x in (322,331) else 22.17,round(hypot(X-x,Z-z)*.35)+1,1.37)
 for x,z,X,Z in [(267,297,277,293),(289,278,302,277),(359,262,364,257),(395,217,397,213)]:
  planting(x,z,X,Z,4.15,round(hypot(X-x,Z-z)*.44)+1,1.8,1)
+m.group('01 - Terrain')
 # Bridge apron
 with m.at(475.4,3.36,207.9,pi/4):
  b(0,-.27,0,10.5,.84,8.8,pave)
@@ -724,6 +782,7 @@ with m.at(475.4,3.36,207.9,pi/4):
 # Small trails, palms and a stone wall by the water
 relief.lane(m,[(374,316,3.12),(385,300,3.15),(423,261,3.16),(449,235,3.22),(475,208,3.57),(498,184,3.19)],4.8,base=1.85)
 relief.lane(m,[(475,143,4.58),(489,149,3.66),(500,145,3.38),(506,142,3.14)],3.5,base=1.45)
+m.group('13 - Green terraces')
 for i in range(16):
  x=356+i*7.6;z=314-i*7.79
  if 424<x<446:continue
@@ -750,7 +809,10 @@ for x,z,xx,zz,y,n,lo,hi in [
  grove(x,z,xx,zz,y,n,lo,hi)
 # Narrow stairs on the tree-lined western hillside and two low stone landings.
 
+m.group('01 - Terrain')
+relief.lane(m,[(238,341,4.64),(241,309,4.34),(231.45,291.21,4.33),(229,283,4.32)],5.2,base=2.21)
 way([(301,150),(297,160),(296,179),(296,192)],2.5,22.14)
+relief.lane(m,[(238,341,4.64),(257,364,4.64)],4.8,'#A2A598',base=1.2,side=.9)
 m.group('18 - Hillside stairs')
 # Independent stone path with iron handrails. No survey fixes these turns.
 def climb(x,z,h,X,Z,H):
@@ -773,7 +835,6 @@ def climb(x,z,h,X,Z,H):
     blob(sign*(5.38+r),top-.51,-length*t,r,R(2.6,4.4),r*.88,C(['#727B7B','#818784','#989994']),8,.26)
 # The mapped walk descends through this strip. The exact stair ends
 # and number of flights are unverified. Keep the walk to the pavilion open.
-relief.lane(m,[(238,341,4.64),(241,309,4.34),(229,292,4.33),(229,283,4.32)],5.2,base=2.21)
 climb(229,283,4.26,229,271,9.46)
 b(229,6.68,267,8.82,5.56,8,'#ACAFAD')
 climb(229,263,9.46,233,254,13.4)
@@ -781,8 +842,9 @@ b(233,8.69,250,10,9.42,9.35,'#ACAFAD')
 climb(228.5,250,13.4,216,244,17.26)
 b(212,10.62,244,9.43,13.28,9.45,'#ACAFAD')
 plate([(197,228),(209,232),(217,241),(216,253),(209,266),(197,258)],17.08,4,'#8BA462','#937F6B')
-way([(212,244),(203,243),(195,249)],4.83,17.19)
-way([(212,244),(207,246),(206,248)],3.7,17.15)
+# Walk around the foot of the pavilion stair without crossing the risers.
+relief.lane(m,[(212,244,17.26),(212.4,250.2,17.28),(214,254,17.32)],3.7,base=4,curb=False)
+relief.lane(m,[(206,255.1,17.31),(201,254.9,17.30),(195,249,17.27)],4.83,base=4,curb=False)
 for x,z in [(210,287),(212,304),(248,274),(251,258),(202,251),(217,250),(219,230),(237,240)]:
  tree(x,4,z,R(10,16))
 for x,z in [(212,282),(214,269),(247,252),(248,266),(215,261)]:
@@ -829,18 +891,18 @@ for x,z,w,h in [(63,135,4,6),(54,160,2.7,4.2)]:
  blob(x,21,z,w,h,w*1.14,C(['#B1A698','#AD9C84','#978E7E']),8,.17)
 for x,y,z,h in [(50,18,134,14),(46,18,128,13),(56,18,168,9),(82.74,33,122.08,6),
                 (303,22,128,14),(309,22,129,10),(389,22,146,11),(394,22,136,10),
-                (308,29.35,143,9),(362,22,170,11),(359,22,190,9),
+                (309,29.35,141,8),(361.5,22,158,11),(362,22,186,9),
                 (277,27,143,10),(220,22,161,8),(131,18,198,8)]:
  tree(x,y,z,h)
 planting(306,189.65,311,189.65,22.25,5,1.74)
 planting(324,189.65,344,189.65,22.45,9,1.74)
-planting(347,172,347,189,22.19,9,1.26)
+planting(346.76,178.4,346.76,189,22.19,9,.97)
 random.setstate(state)
 # Small layered crowns break up the silhouette without changing the seeded layout.
 m.group('13 - Green terraces')
 for x,z,y,r in [(272,273,4,7),(248,291,4,5),(224,240,4,5),(285,277,6,6),
  (360,277,5,9),(300,268,5,7),(267,257,4,6),(275,250,6,8),(367,248,4,6),
- (371,265,4,7),(221,207,22,5),(238,198,22,4),(293,206,22,5),
+ (371,265,4,7),(221,207,22,5),(238,198,22,4),(289,204,22,5),
  (365,179,22,5),(392,192,22,5),(311,82,32,6),
  (273,143,27,5),(190,217,22,6),(210,201,18,7),(187,197,17,5),
  (242,146,27,5),(375,247,4,7),(278,140,27,4)]:
@@ -856,7 +918,7 @@ for x,z,y in [(244,151,22.8),(273,152,22.8),(280,203,22.3),(318,280,8.8),(285,28
 m.group('13 - Green terraces')
 for x,z,y,span in [(28,334,16,24),(69,354,15,21),(95,373,10,13),
                    (102,321,15,9),(55,294,15,14),(31,395,14,15),
-                   (172,368,4.34,6),(155,409,4.34,8),(108,425,4.34,6),
+                   (172,368,4.34,6),(171,467,4.34,3),(108,425,4.34,6),
                    (255,71,35,9),(285,109,22,5)]:
  for i in range(8):
   a=i*2.4;d=R(.5,span);r=R(3,6.8)
@@ -865,8 +927,8 @@ for x,z,y,span in [(28,334,16,24),(69,354,15,21),(95,373,10,13),
 # Low clipped planting follows the changes in level by the main buildings.
 for x,z,X,Z,y in [(115,92,145,94,33.2),(118,148,153,146,31.6),
                   (245,130,258,129,37.8),(269,126,275,125,37.87),
-                  (239,123,240,128,38.12),(141,184,162,187,22.1),
-                  (326,200,345,200,22.22),(281,259,299,262,18.88),
+                  (241.5,124,242,128,38.12),(141,184,162,187,22.1),
+                  (326,200,345,200,22.22),(267,247,278,257,19.1),
                   (199,281,201,285,17.08),(170,284,170,291,17.08),
                   (112,114,113,119,33.1),(96,114,99,114,33.2)]:
  planting(x,z,X,Z,y,1+round(hypot(x-X,z-Z)/1.77),1.53)

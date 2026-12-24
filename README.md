@@ -8,9 +8,15 @@
 
 ![午后的礐石校园全景，左下是西校区，右侧是田径场](previews/desktop.png)
 
-[操作说明](#直接浏览) · [建筑清单](docs/建筑清单.md) · [山路与高差](docs/山路与高差.md) · [空间复核](docs/空间复核.md) · [影像出处](docs/取景与证据.md) · [测试记录](docs/验收记录.md)
+[操作说明](#直接浏览) · [贡献者](#贡献者) · [建筑清单](docs/建筑清单.md) · [台阶与入口](docs/台阶与入口.md) · [山路与高差](docs/山路与高差.md) · [空间复核](docs/空间复核.md) · [影像出处](docs/取景与证据.md) · [测试记录](docs/验收记录.md)
 
 ## 校园近景
+
+[拖动查看 10 组新旧对照](previews/access/index.html) · [影像依据与入口检查](docs/台阶与入口.md)
+
+| 三教 · 白帆下的两段宽阶 | 守素亭 · 博士树与石凳 |
+|:---:|:---:|
+| ![三教门前平台、主阶和仲和堂侧路](previews/12.webp) | ![守素亭下的树池与石桌，具体方位为推定](previews/19.webp) |
 
 | 正门题石 · 右起「廣東金中」 | 西校区 · 临湖宿舍 |
 |:---:|:---:|
@@ -59,6 +65,15 @@
 - 俯视可叠合 2017 年图集中的手绘轮廓。只用于比较相对位置。入口朝图幅下方，图幅上方不代表正北。
 - 相机导出不含界面与标注的画面。在线分享复制带 `#v3/` 的视角链接，本地文件显示可粘贴到地址末尾的视角代码。沿用第二版编号 0–10 并接受 `#v2/`，渲染透视已经改变。旧版没有后端，链接不会自动上传文件。
 
+## 贡献者
+
+| 共同创作 | 主要贡献 |
+| --- | --- |
+| [Nu0TXer](https://github.com/Nu0TXer) | 发起项目、定名与策划，提供校园记忆，校对建筑名称、位置和山路走向，审阅模型。 |
+| [OpenAI Codex](https://openai.com/codex/) | 作为 AI 编程助手参与影像考证、三维建模、交互开发、测试与部署。 |
+
+地图、字体和影像的来源与使用范围见[素材与使用说明](CREDITS.md)。
+
 ## PowerShell 复现
 
 以下命令从仓库根目录运行。保留现有 GLB 与预渲染图时，只需 Python 3.12 和 Node.js 22 或更高版本即可构建。自带测试服务器只提供 dist 下的两个公开资源。按 Ctrl+C 停止。
@@ -89,6 +104,7 @@ python tests/mesh.py
 python tests/landmarks.py
 python tests/buildings.py
 python tests/terrain.py --vegetation
+python tests/entrances.py
 python src/build.py
 python tests/capture.py
 python src/atlas.py --capture
@@ -106,7 +122,7 @@ python src/package.py
 python tests/delivery.py
 ```
 
-如有模型变更，请先按下节说明重建 Blender 场景，再打包。重拍修订对照时，在运行 tests/render.cjs 前执行 `python tests/compare.py` 和 `python tests/compare.py --terrain`。脚本校验本地缓存，找不到时从本地 Git 历史分别读取 `5917842:stjz.glb` 和 `bf84c65:stjz.glb`。只有工程压缩包时，可以保留已附的对照图，或运行 `python tests/compare.py D:\models\previous.glb` 指定对照模型。对照输出与正式网页分离。回归缓存写入 work。运行 `python tests/catalog.py` 可从导览实测截图更新上方四幅选景和[完整导览图](previews/tour.jpg)。
+如有模型变更，请先按下节说明重建 Blender 场景，再打包。重拍修订对照时，在运行 tests/render.cjs 前执行 `python tests/compare.py`、`python tests/compare.py --terrain` 和 `python tests/compare.py --access`。脚本校验本地缓存，找不到时从本地 Git 历史分别读取 `5917842:stjz.glb`、`bf84c65:stjz.glb` 和 `c1b6cc9:stjz.glb`。只有工程压缩包时，可以保留已附的对照图，或运行 `python tests/compare.py D:\models\previous.glb` 指定对照模型。对照输出与正式网页分离。回归缓存写入 work。运行 `python tests/catalog.py` 可从导览实测截图更新上方四幅选景和[完整导览图](previews/tour.jpg)。
 
 ### Blender
 
@@ -132,7 +148,7 @@ $env:BLENDER_USER_RESOURCES = Join-Path (Resolve-Path .) 'work/bpy-profile'
 | docs/footprints.json、建筑清单.md | 旧图轮廓、模型组号、建筑判读与未核实项目 |
 | src/ridge.py、chuntao.py | 体艺馆、观海平台、实验楼、书锐天象厅、百步梯、春涛园与守素亭 |
 | src/flags.py | 三教阶旁的旗杆、旗面和浮雕石墙 |
-| src/relief.py、tests/terrain.py | 台地、坡道、步道和导出网格的路线检查 |
+| src/relief.py、tests/terrain.py、tests/entrances.py | 台地、坡道、步道及导出网格上的路线与入口检查 |
 | src/courts.py、sports.py、context.py | 桥与球场、田径场、西区宿舍、教师公寓、山海与城市 |
 | src/renderer.js、control.js、site.css、template.html | WebGL 2、机位、拾取、导览、手势和页面 |
 | src/shade.cjs、build.py、worker.js | 离线计算环境遮蔽、GZip 合包、同路径缓存 |

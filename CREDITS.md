@@ -1,5 +1,7 @@
 # 素材与使用说明
 
+**项目贡献者**　[Nu0TXer](https://github.com/Nu0TXer) 与 [OpenAI Codex](https://openai.com/codex/)（AI 编程助手）。[查看分工](README.md#贡献者)
+
 《海关顶41号》取名自[汕头市金山中学礐石本部的校址](https://www.shantou.gov.cn/cnst/ztzl/ggqsydw/jiaoyu/stsjszx/)。本作以原有的礐石本部第二版建模工程为基础修订，属于校园艺术示意。街景、建筑、树木、水景、山坡、海湾、城市背景和站内图标均由代码绘制。模型没有引用远程网格或实拍贴图。源工程提供的旧图轮廓、部分建筑网格生成逻辑及深度光栅化算法继续使用。
 
 门石、国英楼、二教和图书馆的字形使用 [Noto Serif SC](https://github.com/notofonts/noto-cjk) 的本地字体生成轮廓，字体采用 SIL Open Font License。项目不附字体文件。观海平台的双线“金中”为本项目重绘的空间线架，原作出处与作者见[实拍复核](docs/实拍复核.md)。外部资料的著作权属于原作者，仅用于参考，详见[逐项出处](docs/取景与证据.md)。

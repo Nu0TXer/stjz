@@ -1,0 +1,137 @@
+"""Check the short links between paths, stairs and doors on the exported GLB.
+
+    python tests/entrances.py [path/to/stjz.glb]
+
+Coordinates are drawing units (x, z), not metres. The building alignments
+follow docs/建筑清单.md and docs/空间复核.md. Profiles and step counts describe
+the model only. See docs/山路与高差.md for the limits of the visual evidence.
+"""
+from argparse import ArgumentParser
+from math import ceil, cos, sin
+from pathlib import Path
+
+import numpy as np
+
+from terrain import ROOT, Surface, meshes
+
+
+# Ground includes the library terrace and plaza. Include the actual entrance
+# meshes as well, otherwise a ray only sees the grass under the steps.
+GROUPS = (1, 4, 5, 8, 9, 11, 12, 14, 18, 19, 23, 31)
+
+
+def library(u, v):
+    """Library footprint in the drawing plane, including the deeper portico."""
+    c, s = cos(.245), sin(.245)
+    return (286 + c*u + s*1.18*v, 231.5 - s*u + c*1.18*v)
+
+
+def profiles():
+    # name, foot, head, transverse offsets, ceiling, start/end elevation,
+    # largest adjacent rise and minimum visible risers. A horizontal ceiling
+    # removes the canopy/roof but leaves the entire flight below it.
+    for z in (168.02, 192.98):
+        yield (f'Hall side z={z}', (360.35 if z<180 else 352, z), (366.92, z), (-1., 0., 1.),
+               27., 22.45, 24.95, .65, 3)
+    yield ('Third main stair', (352.55, 175.63), (352.55, 147.5), (-4.75, -2., 0., 2., 4.75),
+           36.5, 22.41, 35.395, .52, 32)
+    yield ('Third side stair', (382.2,147.45), (358.7,147.45), (-1.,0.,1.),
+           36.5, 22.4, 35.395, .54, 30)
+    yield ('Court to third', (300.56,145.35), (317.15,145.35), (-1.,0.,1.),
+           36.5, 29.59, 35.395, .53, 14)
+    yield ('Hall front', (381, 216.43), (381, 207.65), (-3.61, 0., 3.61),
+           27., 24.56, 24.95, .34, 3)
+
+    # At the curved facade, an outer probe can reach the floor (25.86)
+    # just before the centre reaches the upper landing (25.38-25.47).
+    yield ('Library west', (264.18, 205.30), (264.27, 219.72), (-1., 0., 1.),
+           27., 22.17, 25.60, .68, 4)
+    yield ('Library east', (293.73, 199.64), (299.66, 210.93), (-1., 0., 1.),
+           27., 22.50, 25.60, .68, 4)
+    yield ('Library porch', library(0., 28.82), library(0., 20.75), (-7., 0., 7.),
+           23., 19.10, 20.29, .36, 4)
+
+    # Outer probes remain inside the wide stair, well beyond its centre.
+    yield ('Qiyi entrance', (221.84, 110.89), (240.79, 107.34),
+           (-7.5, -4., 0., 4., 7.5), 40.20, 33.34, 39.79, .66, 8)
+    yield ('Lower court stair', (299.1,164.16), (299.1,146.6), (-1.,0.,1.),
+           31., 22.40, 29.51, .62, 13)
+    yield ('Staff switchback', (231.45,291.21), (212.55,297.31), (-1.,0.,1.),
+           19., 4.33, 17.29, .72, 21)
+    yield ('Lakeside stair', (79.45,489.94), (73.2,483.53), (-1.2,0.,1.2),
+           14., 4.60, 11.90, .68, 12)
+    yield ('Shousu stair', (206,255.1), (206,237.5), (-1.,0.,1.),
+           24., 17.32, 22.49, .60, 13)
+    yield ('Pavilion', (366.70, 58.25), (378.29, 48.76), (-1., 0., 1.),
+           42., 35.05, 40.47, .66, 8)
+
+
+def levels(surface, points, ceiling):
+    _, h = surface.hits(points)
+    h[h > ceiling] = -np.inf
+    return h.max(axis=1, initial=-np.inf)
+
+
+def check(model):
+    surface = Surface(model, GROUPS)
+    problems = []
+    total = 0
+    for name, a, b, offsets, cap, low, high, rise, min_steps in profiles():
+        delta = np.subtract(b, a)
+        length = np.linalg.norm(delta)
+        normal = np.array([-delta[1], delta[0]]) / length
+        line = np.linspace(a, b, ceil(length/.045)+1)
+        paths = np.stack([line+offset*normal for offset in offsets])
+        h = levels(surface, paths.reshape(-1, 2), cap).reshape(paths.shape[:2])
+        total += h.size
+        peak, loss, steps = 0., 0., len(line)
+        for offset, path, y in zip(offsets, paths, h):
+            def report(i, detail):
+                x, z = path[i]
+                problems.append(f'{name} offset {offset:+g} at ({x:.2f},{z:.2f}) {detail}')
+            if not np.isfinite(y).all():
+                report(np.flatnonzero(~np.isfinite(y))[0], 'missing surface')
+                continue
+            if abs(y[0]-low) > .30:
+                report(0, f'foot at {y[0]:.3f}, expected near {low:.2f}')
+            if abs(y[-1]-high) > .30:
+                report(-1, f'head at {y[-1]:.3f}, expected near {high:.2f}')
+            dy = np.diff(y)
+            i = dy.argmax()
+            if dy[i] > rise:
+                report(i+1, f'jump {y[i]:.3f} to {y[i+1]:.3f}')
+            reverse = np.maximum.accumulate(y)-y
+            j = reverse.argmax()
+            # Permit a shallow curb where paving meets an existing road.
+            if reverse[j] > .34:
+                report(j, f'uphill profile drops {reverse[j]:.3f}')
+            visible = int((dy > .12).sum())
+            if visible < min_steps:
+                report(-1, f'only {visible} distinct rises, expected at least {min_steps}')
+            peak, loss, steps = max(peak, dy[i]), max(loss, reverse[j]), min(steps, visible)
+        print(f'{name:20s} {len(offsets)} lines  max rise {peak:.3f}  drop {loss:.3f}  '
+              f'min visible rises {steps}')
+
+    # Exclude group 08 so the library's first tread cannot support itself.
+    # Probe just inside and beyond the full outer edge, including both corners.
+    ground = Surface(model, (1, 9, 12))
+    points = np.array([library(u, v) for u in np.linspace(-12.4, 12.4, 101)
+                       for v in (28.46, 28.72)])
+    y = levels(ground, points, 20.0)
+    total += len(y)
+    bad = np.flatnonzero((y < 18.96) | (y > 19.35))
+    if len(bad):
+        i = bad[np.argmin(y[bad])]
+        x, z = points[i]
+        problems.append(f'Library porch support ({x:.2f},{z:.2f}) is {y[i]:.3f} '
+                        f'({len(bad)} samples outside terrace)')
+    print(f'Library ground under stair edge {y.min():.3f} to {y.max():.3f}')
+    print(f'{total} samples, {len(problems)} issues')
+    if problems:
+        raise AssertionError('\n' + '\n'.join(problems))
+
+
+if __name__ == '__main__':
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('model', nargs='?', type=Path, default=ROOT/'stjz.glb')
+    check(meshes(parser.parse_args().model))

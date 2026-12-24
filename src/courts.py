@@ -38,7 +38,7 @@ def build(m):
     for x,width in ((242,1.24),(277,1.59)):
         with m.at(x,22.4,177):
             with m.scaled(width,1.4,1.31):
-                m.box(0,.074,0,21.73,.134,18.55,'#BB5B4C')
+                m.box(0,-.08,0,21.73,.442,18.55,'#BB5B4C')
                 _court(m)
     # The separate court belongs to the approach to the first teaching block.
     m.group('03 - First teaching block')
@@ -73,8 +73,8 @@ def _court(m):
             m.quad(point(i, radius), point(i, radius-width),
                    point(i+1, radius-width), point(i+1, radius), color)
 
-    patch(0, 0, 19.1, 16.14, .191, '#37A69A')
-    patch(0, 0, 17.86, 12.28, .210, '#44B1A1')
+    patch(0, 0, 19.1, 16.14, .191, '#358F7A')
+    patch(0, 0, 17.86, 12.28, .210, '#43A58B')
     patch(0, 0, line_width, 12.24)
     arc(0, 1.20, 0, 2*pi, 20)
     for s in (-1, 1):

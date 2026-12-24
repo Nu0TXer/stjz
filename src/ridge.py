@@ -269,16 +269,90 @@ def _shurui(m, letters):
                 b(-.247,j*.67,0,.019,.024,12.63,'#ACADA7')
 
 
+def _pavilion_court(m, blob):
+    """The May 2026 planting photo shows two stone tables against a wall.
+
+    The side of the pavilion is inferred. Keep all seats inside the lower
+    terrace. The short apron meets the footpath beside the staff quarters.
+    """
+    from random import getstate, setstate
+    box, beam = m.box, m.beam
+    # Local origin is the sapling, (193.2, 17.22, 241.52) in the map frame.
+    with m.at(225.2, 17.22, 235.52):
+        box(0,-.164,.58,13.4,.328,5.76,'#8C8D86')
+        for i in range(-4,5):
+            box(i*1.36,.009,.58,.034,.019,5.74,'#737873')
+        for i in range(-1,3):
+            box(0,.012,i*1.24,13.38,.017,.032,'#797B76')
+        # The neighbouring walk rises from y=17.22 to 17.33. The paving
+        # stops just under its top surface, leaving the path edge visible.
+        m.quad((-1.75,.004,3.44),(-.05,.108,7.44),(3.65,.108,7.44),
+               (2.08,.004,3.44),'#A69D8C')
+        for x in (-1.75,2.08):
+            dx=1.7 if x<0 else 1.57
+            m.quad((x,.004,3.44),(x+dx,.108,7.44),(x+dx,-.28,7.44),
+                   (x,-.28,3.44),'#8E8574')
+        # A low stone bench, staggered granite courses and clipped greenery.
+        box(0,1.55,-2.66,13.4,3.78,1.47,'#CCCAB6')
+        box(0,.36,-1.61,13.4,.74,.72,'#DED7BE')
+        box(0,.76,-1.59,13.44,.16,.82,'#716E66')
+        for row in range(5):
+            ends = [-6.68]
+            for i in range(9):
+                x = -5.6 + i*1.42 - .6*(row%2) + .15*sin(i*2+row)
+                ends.append(x)
+            ends.append(6.68)
+            for j,(a,b) in enumerate(zip(ends,ends[1:])):
+                box((a+b)*.5,1.09+.49*row,-1.92,b-a-.052,.445,.12,
+                    ('#A49A87','#A9A797','#968D7C','#B9AD95')[(j+row+j//3)%4])
+        box(0,3.4,-2.65,13.49,.18,1.58,'#D2CBAD')
+        box(0,3.85,-2.59,13.18,.77,1.17,'#578453')
+        # Pedestals, tabletops and drum stools flank the planting pit.
+        for x in (-4.18,4.18):
+            beam((x,0,.08),(x,.26,.08),.64,'#B1A18D',10,r2=.51)
+            beam((x,.24,.08),(x,1.22,.08),.43,'#CDC2AA',10,r2=.34)
+            beam((x,1.18,.08),(x,1.37,.08),1.14,'#E4D9C1',16)
+            for dx,dz in ((-1.74,.14),(1.74,.14),(0,1.81)):
+                beam((x+dx,0,dz),(x+dx,.71,dz),.39,'#C1B39C',9,r2=.44)
+                beam((x+dx,.71,dz),(x+dx,.84,dz),.44,'#DBD0B9',9,r2=.39)
+        beam((0,0,0),(0,.086,0),1.28,'#B99262',11)
+        beam((0,.06,0),(.13,5.92,.04),.172,'#725035',7,r2=.08)
+        for i in range(3):
+            a = i*2*pi/3 + .46
+            beam((1.39*cos(a),.026,1.39*sin(a)),
+                 (.074+.14*cos(a),3.54,.02+.14*sin(a)),.058,'#C69F70',5)
+        beam((.075,3.23,.02),(.08,3.4,.02),.235,'#514837',7)
+        box(.06,1.4,.158,.39,.52,.055,'#ECD5A5')
+        box(.06,1.4,.192,.3,.44,.04,'#B93526')
+        # blob uses the scene generator's PRNG. Preserve the rest of the ridge.
+        state = getstate()
+        try:
+            for i in range(12):
+                blob(-6+.99*i,4.02,-2.54,.76,.45,.63,
+                     ('#608848','#70944D','#537A43')[i%3],5,.09)
+            for i in range(7):
+                a=i*2.4
+                x,z=.96*cos(a),.88*sin(a)
+                y=4.46+i*.38
+                beam((.09,y-1.38,0),(x,y,z),.072,'#796042',5,r2=.047)
+                blob(x,y,z,1.08,1.32,1.02,
+                     ('#608D43','#769E41','#699449')[i%3],7,.18)
+            blob(.08,6.94,0,1.25,1.29,1.13,'#8DB84D',7,.16)
+        finally:
+            setstate(state)
+
+
 def _pavilion(m,plate,way,steps,blob):
     """Return stair and polygonal upturned eaves next to the library."""
     m.group('23 - Pavilion and stone steps')
     b=m.box
     plate([(229,229),(241,230),(244,239),(253,245),(254,254),(246,254),
            (229,250),(220,240)],17.14,3.82,'#BAB3A4','#998977')
-    way([(238,248),(246,248),(253,253)],4.25,17.25)
+    way([(238,249.1),(246,249),(253,253)],4.25,17.25)
     steps(238,248,17.19,238,232,22.46,5.25)
     plate([(230,224),(241,225),(241,233),(231,233)],22.42,13.8,'#CABB9F','#998875')
     way([(236,228),(235,222),(232,217),(226,207)],4,22.47)
+    _pavilion_court(m,blob)
     with m.at(228,22.4,226,.1):
         m.beam((0,-18,0),(0,0,0),6.91,'#A59682',16)
         m.beam((0,0,0),(0,.47,0),7,'#D6C7AC',16)

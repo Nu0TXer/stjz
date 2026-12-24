@@ -3,7 +3,7 @@
 The 2025 pan separates the staff flats, wooded shoulder and lakeside blocks.
 The exact courtyard, bank curvature and level changes are inferred. See docs.
 """
-from math import sin, cos, pi, exp, hypot
+from math import sin, cos, pi, exp, hypot, atan2
 from random import Random, getstate, setstate, seed
 
 
@@ -134,6 +134,42 @@ def _incline(m, points, width, base, shoulder=1.0, handrail=False):
         m.quad(row[1],row[2],row[5],row[6],'#B9AD97')
 
 
+def _road_detail(m, road):
+    """Lakeside edge and dashed centre stripe, following the road through bends."""
+    from relief import cross_sections
+    sections = cross_sections([(x,z,4.666) for x,z in road])
+    for (x,y,z,nx,nz),(X,Y,Z,NX,NZ) in zip(sections,sections[1:]):
+        def point(t,r):
+            return (x+t*(X-x)+r*(nx+t*(NX-nx)),y,z+t*(Z-z)+r*(nz+t*(NZ-nz)))
+        for side in (-4.75,4.75):
+            m.quad(point(0,side-.09),point(0,side+.09),
+                   point(1,side+.09),point(1,side-.09),'#D0B373')
+        n=max(1,round(hypot(X-x,Z-z)/6))
+        for i in range(n):
+            a,b=(i+.23)/n,(i+.74)/n
+            m.quad(point(a,-.103),point(a,.103),point(b,.103),point(b,-.103),'#DFB664')
+
+
+def _west_fence(m):
+    """Short runs of masonry posts and dark infill visible from the lake road."""
+    for (x,z),(X,Z) in [((35,495),(45,498.4)),((45,498.4),(66.7,485.5)),
+                         ((66.7,485.5),(70.2,484.3)),((76.6,482),(90.7,476.6)),
+                         ((90.7,476.6),(123.4,459.75))]:
+        length=hypot(X-x,Z-z)
+        n=max(1,round(length/5.4))
+        with m.at(x,11.72,z,atan2(z-Z,X-x)):
+            m.box(length/2,.13,0,length,.35,.57,'#D5CBB7')
+            # Close both ends of the stair opening, with no duplicate piers.
+            for i in range(n+int(X in (70.2,123.4))):
+                x0=i*length/n
+                m.box(x0,1.48,0,.58,3.06,.62,'#BEBAA7')
+                m.box(x0,3.03,0,.79,.21,.82,'#E1D8C7')
+            for h in (.64,2.45):
+                m.box(length/2,h,0,length,.105,.15,'#475452')
+            for i in range(n*6):
+                m.box((i+.5)*length/(n*6),1.52,0,.075,2.32,.086,'#475452')
+
+
 def _west(m, tree, block, plate, way, steps):
     """Two shores of the long pond west of the main entrance, in the map frame."""
     m.group('01 - Terrain')
@@ -150,17 +186,18 @@ def _west(m, tree, block, plate, way, steps):
     plate(pool,1.92,-5,'#418B84','#79988A')
     plate(bank+[(304,300),(233,334),(198,330),(144,331),(82,365),
                 (32,403),(-7,447),(-14,600)],4.34,-4,'#82A261','#858474')
-    # Continue the near-bank road, way 519262166. Ease the final bend
-    # inwards to join the entrance lane, avoiding duplicate streets.
+    # The road follows way 519262166 past the lake. Join CREEK on the
+    # waterfront, not at the inland junction beneath the school stairs.
     road=[(11,561),(43,532),(69,507),(93,484),(119,472.5),(145,461),
-          (166,452),(184,444),(203,430),(217,417),(229,389),(237,369),
-          (236,355),(238,341)]
+          (166,452),(184,444),(203,430),(217,417),(229,389),(257,364)]
     way(road,12.75,4.435,'#C0B7A4')
-    way(road,10.48,4.542,'#8A9291')
+    way(road,10.5,4.532,'#8A9291')
+    _road_detail(m,road)
     way([(x-1,z-1) for x,z in bank],1.57,4.48,'#D2C8B3')
     for (x,z),(X,Z) in zip(bank,bank[1:]):
         for y in (4.81,5.65):
-            m.beam((x-.61,y,z-.64),(X-.61,y,Z-.64),.102,'#D3C9B6',4)
+            m.beam((x-.61,y,z-.64),(X-.61,y,Z-.64),.102,
+                   '#475758' if x<180 else '#D3C9B6',4)
         for t in (0,.2,.4,.6,.8):
             box(x+t*(X-x)-.61,5.06,z+t*(Z-z)-.64,.3,1.56,.3,CHALK)
     for i in range(30):
@@ -193,10 +230,18 @@ def _west(m, tree, block, plate, way, steps):
             box(0,21.71,0,w-.72,.15,d,'#B96A4E')
     # A raised pedestrian court (527044127) sits between the old and
     # new blocks. Descend outside its retaining line to the lake road.
-    way([(76,481),(72,468),(70,455),(75,448),(82,436)],4.24,11.86)
+    way([(72.3,481),(72,468),(70,455),(75,448),(82,436)],4.24,11.86)
     way([(82,436),(88,448)],3.53,11.89)
     way([(75,448),(66,446),(64,453)],3.12,11.88)
-    steps(85,485.6,4.62,76,482.5,11.98,4.2)
+    # Square the landing to the treads. The foot should meet the kerb,
+    # and the full width of the top step must have a supporting platform.
+    with m.at(73.8,4.26,484.15,-.80):
+        box(-1.63,3.84,0,3.28,7.68,4.52,'#B6AE9A')
+        box(-1.63,7.61,0,3.32,.18,4.52,'#DDD1B9')
+    with m.at(78.92,4.33,489.4,-.80):
+        box(.93,.115,0,1.98,.32,4.52,'#D4CAB6')
+    steps(78.92,489.4,4.60,73.8,484.15,11.88,4.2)
+    _west_fence(m)
     # Follow 527044163 and 527044161 up the actual shoulder. The route
     # is mapped as a footway, not one long staircase. Heights are inferred.
     plate([(61,422),(93,402),(103,381),(111,348),(110,317),(141,304),
@@ -234,13 +279,15 @@ def _west(m, tree, block, plate, way, steps):
     roof(180,408,15,11,3,.72)
     roof(208,392,10,16,2,.56)
     roof(175,352,14,11,2,.71)
-    way([(139,463),(126,443),(117,430),(126,416),(157,393),(170,381),(187,379),
-         (202,358),(225,348),(238,341)],3.94,4.51)
+    # The path passes between the older red block and the retaining wall.
+    m.group('01 - Terrain')
+    way([(139,463),(127.4,449),(124.9,441),(117,430),(127,417),(141,405),
+         (157,393),(170,381),(187,379),(202,358),(225,348),(238,341)],3.13,4.51)
     way([(187,379),(196,403),(209,424)],3.77,4.50)
     m.group('13 - Green terraces')
     # Vary the foot of the wooded bank while preserving the contour at
     # the path. These triangles join the upper bench to the lower lawn.
-    rim=[(98,432,103,434),(133,399,141,403),(145,372,153,377),
+    rim=[(98,432,103,434),(133,399,136,401),(145,372,153,377),
          (171,327,179,333)]
     for a,b in zip(rim,rim[1:]):
         x,z,u,v=a
@@ -252,15 +299,15 @@ def _west(m, tree, block, plate, way, steps):
            (85,408),(29,426),(-62,385),(-89,320)],10.1,-3,'#6C945A','#797E62')
     plate([(-45,245),(19,226),(59,249),(66,314),(102,349),(69,394),
            (15,404),(-31,367),(-65,294)],17.34,10,'#6B9357','#697E5C')
-    for x,z,y,h in [(39,494,11.72,10),(17,475,11.72,10),(70,477,11.72,9),
+    for x,z,y,h in [(39,494,11.72,10),(17,475,11.72,10),(81,474,11.72,9),
                     (12,455,11.72,18),(73,439,11.72,10),(22,434,11.72,10),
-                    (80,465,11.72,7),(121,456,11.72,12),(151,449,4.34,11),
+                    (80,465,11.72,7),(104,447,11.72,12),(151,449,4.34,11),
                     (185,436,4.34,15),(138,420,4.34,9),(188,399,4.34,9),
                     (220,429,4.34,11),(239,397,4.34,12),(225,369,4.34,13),
                     (262,375,4.34,10),(268,334,4.34,13),(99,396,11.54,17),
-                    (150,384,4.34,15),(171,360,4.34,16),(215,366,4.34,18),
-                    (232,356,4.34,11),(127,393,11.54,14),(144,363,11.54,14),
-                    (196,417,4.34,12),(171,438,4.34,8),(92,437,11.72,7)]:
+                    (155,387,4.34,15),(171,360,4.34,16),(215,366,4.34,18),
+                    (230,359,4.34,11),(127,393,11.54,14),(144,363,11.54,14),
+                    (196,417,4.34,12),(171,438,4.34,8),(94,438,11.72,7)]:
         tree(x,y,z,h)
     # A belt of trees separates the two courtyards in the 2025 pan.
     # Isolate the extra canopy geometry from other seeded scenery.
@@ -277,15 +324,18 @@ def _west(m, tree, block, plate, way, steps):
             (182,311,17.04,12),(184,320,4,19),(194,314,4,16),
             (206,312,4,17),(198,320,4,13),(178,324,4,20),
             (164,333,11.54,12),(187,337,4.34,12),(168,345,4.34,13),
-            (254,367,4.34,16),(247,353,4.34,11),(262,355,4.34,13),
-            (276,346,4.34,14),(284,341,4.34,11),(291,334,4.34,13),
-            (297,327,4.34,9),(279,329,4.34,9),(265,340,4.34,11),
-            (252,342,4.34,10),(243,380,4.34,9),(236,392,4.34,8),
+            (242,363,4.34,16),(255,350,4.34,11),(261,339,4.34,13),
+            (279,350,4.34,14),(270,330,4.34,11),(286,339,4.34,13),
+            (296,326,4.34,9),(278,322,4.34,9),(266,332,4.34,11),
+            (252,342,4.34,10),(234,371,4.34,9),(240,394,4.34,8),
             (213,441,4.34,10),(194,451,4.34,12),(177,460,4.34,10),
             (165,467,4.34,9),(145,471,4.34,8),(156,466,4.34,9),
             (46,514,4.34,13),(33,526,4.34,9),(27,523,4.34,14),
             (19,528,4.34,13),(17,540,4.34,15),(11,535,4.34,14),
-            (6,552,4.34,11),(15,511,4.34,19),(30,509,4.34,15)]:
+            (6,552,4.34,11),(15,511,4.34,19),(30,509,4.34,15),
+            (52,534,4.34,14),(64,522,4.34,16),(77,510,4.34,14),
+            (90,498,4.34,15),(101,488,4.34,13),(118,480,4.34,12),
+            (132,474,4.34,15)]:
             tree(x,y,z,h)
     finally:
         setstate(state)
@@ -305,19 +355,19 @@ def _quarters(m,block,way,plate,steps):
          (85,317),(90,324)],3.52,17.23)
     # Continue the loop around the old colonnade to the student centre
     # (527767763). Keep the short side leg clear of the entrance apron.
-    way([(195,249),(165,258),(176,296),(205,288),(195,249)],3.38,17.25)
+    way([(195,249),(165,258),(176,296),(203.4,288.6),(195,249)],3.38,17.25)
     way([(165,258),(168.5,251.6)],3.7,17.22)
-    way([(205,288),(211,298)],3.42,17.23)
+    way([(203.4,288.6),(204,292),(211,298)],3.42,17.23)
     # East side of the U-shaped route (527767765) joins the foot of
     # the main climb, not an unsupported ribbon above the entrance.
-    way([(157,324),(180,303),(211,298),(213.5,297)],3.56,17.24)
+    way([(157,324),(180,303),(211,298)],3.56,17.24)
     steps(229,292,4.29,222,294.26,10.29,3.7)
     with m.at(221.1,4.0,294.55,.31):
         box(0,3.12,0,2,6.34,3.79,'#BEAF92')
     with m.at(216.85,4,295.92,.31):
         box(0,3.10,0,7.21,6.3,3.65,'#A5A086')
     with m.at(212.57,4,297.27,.31):
-        box(0,6.57,0,2.08,13.18,3.79,'#9F977E')
+        box(-.235,6.63,0,2.44,13.30,3.79,'#9F977E')
     steps(220.2,294.84,10.29,213.5,297,17.29,3.7)
     # The double arcade is visible in the older named photograph. The
     # rear, hipped roof, and window count are simplified study geometry.
@@ -356,35 +406,71 @@ def _quarters(m,block,way,plate,steps):
             m.quad((-15.36,12.28,.5+11.6*s),(15.36,12.28,.5+11.6*s),
                    (7.6,15.04,.5),(-7.6,15.04,.5),'#818D8C')
             m.tri((s*15.36,12.28,-11.1),(s*15.36,12.28,12.1),(s*7.6,15.04,.5),'#707D7F')
-    # Courtyard with two short returns near the pavilion.
+    # 527044116: stepped U. The left return stops before the footpath,
+    # and the opposite one continues a little farther towards the pavilion.
     m.group('17 - Surrounding buildings')
     with m.at(161,17.04,238,.655):
-        block(0,-7,0,46,12,3,0,'#B88C6F','#F2E8D1',False)
-        for side in (-1,1):
-            block(side*17,6,0,14,11.16,3,pi/2,'#B88C6F','#F2E8D1',False)
-        box(0,.1,5,22,.27,14,'#D6CDBE')
-        for s in (-1,1):
-            with m.at(s*22.61,0,6,s*pi/2):
+        block(-2,-3.93,0,46.5,14.98,3,0,'#B88C6F','#F2E8D1',False)
+        box(-.43,.1,9.34,18.52,.27,11.66,'#D6CDBE')
+        for side,x,z,length,width in [(-1,-17.61,9.38,11.35,15.02),
+                                       (1,15.37,11.2,14.99,12.1)]:
+            block(x,z,0,length,width,3,pi/2,'#B88C6F','#F2E8D1',False)
+            with m.at(x+side*(width/2+.1),0,z,side*pi/2):
                 for k in range(3):
                     for j in (-1,0,1):
-                        box(4.3*j,2.75+k*5.15,.28,.12,2.87,.46,CHALK)
-                        box(4.3*j,2.75+k*5.15,.36,3.57,.105,.19,CHALK)
-                    box(0,.28+k*5.15,.18,14.03,.46,.52,CHALK)
+                        box(length*j/3,2.75+k*5.15,.28,.12,2.87,.46,CHALK)
+                        box(length*j/3,2.75+k*5.15,.36,length*.27,.105,.19,CHALK)
+                    box(0,.28+k*5.15,.18,length,.46,.52,CHALK)
+            # Recessed vertical stair window and sill on the courtyard ends.
+            for k in range(3):
+                box(x,2.72+5.15*k,z+length/2+.07,2.91,3.42,.18,GLASS)
+                box(x,2.72+5.15*k,z+length/2+.21,.16,3.49,.16,CHALK)
+                box(x,.96+5.15*k,z+length/2+.17,3.38,.18,.61,LINTEL)
+        # Keep the covered entry inside the court and off the approach.
         for i in range(-2,3):
-            box(i*4,1.73,14.67,.42,3.52,.47,CHALK)
-        box(0,3.54,13.74,18,.31,3.2,CHALK)
-    # Staff residential block at the inner elbow of the path.
+            box(i*4,1.73,7.46,.42,3.52,.47,CHALK)
+        box(0,3.54,5.91,18,.31,4.29,CHALK)
+    # 527044114: the two long ends run parallel, with a diagonal rear wing.
     m.group('19 - Staff housing / curved gallery')
     with m.at(117,17.04,299,.53):
-        with m.scaled(1.12,1.08,1.33):
+        with m.scaled(1,1.08,1):
             _gallery(m,plate)
 
 
 def _gallery(m,plate):
     box=m.box
-    # A pale curved loggia around a glazed cylindrical core.
-    plate([(-26,16),(-25,-4),(-8,-13),(10,-13),(27,-6),(26,16)],
+    # Six corners as before, to preserve the seeded colour stream.
+    plate([(-22.1,27.4),(-22.1,-9),(-9,-20),(8,-17),(26.6,-5.4),(26.6,27.4)],
           .29, -4, '#dacfb4', '#a5a18f')
+    # Low end tower and the slanting rear block. The old plan constrains
+    # their projected outline, not the number of windows or storeys.
+    with m.at(8.46,.31,-15.41,-pi/4):
+        box(0,9.72,0,40.82,19.44,11.75,CHALK)
+        box(0,19.61,0,41.41,.48,12.28,LINTEL)
+        box(0,19.94,0,41.62,.27,12.52,TILE)
+        box(0,20.11,0,40.88,.18,11.61,'#C6B7A1')
+        for k in range(4):
+            for j in range(-4,5):
+                x=4.37*j
+                box(x,2.8+4.86*k,-5.93,3.16,2.38,.2,GLASS)
+                box(x,2.8+4.86*k,-6.06,.16,2.41,.12,CHALK)
+            box(0,.95+4.86*k,-5.91,40.85,.26,.76,LINTEL)
+        with m.at(-26.21,0,-2.93):
+            box(0,10.16,0,11.92,20.32,13.38,CHALK)
+            box(0,20.52,0,12.44,.4,13.82,LINTEL)
+            box(0,20.8,0,12.62,.23,13.97,TILE)
+            for k in range(4):
+                box(-6.04,2.84+4.86*k,0,.22,2.73,8.84,GLASS)
+                box(-6.19,2.84+4.86*k,0,.11,2.73,.42,CHALK)
+    # Fill the triangular junction between the skew wing and the curve,
+    # preserving the planting sequence outside this building.
+    state=getstate()
+    try:
+        plate([(-21.45,-8.22),(-10.4,-19.1),(-9.5,-28.1),(15.2,-3.47),
+               (12,-2.58),(7.4,-6.5),(-1.1,-8.6),(-6.8,-2.7),(-7.3,-8.22)],
+              19.93,.05,'#C6B7A1',CHALK)
+    finally:
+        setstate(state)
     for level in range(5):
         for i in range(14):
             def point(j, r, dy):
@@ -405,21 +491,28 @@ def _gallery(m,plate):
     box(0,10.4,3.48,3.24,19,.78,'#61959b')
     for i in (-1,0,1):
         box(1.51*i,10.5,3.93,.18,19.2,.27,CHALK)
-    for s in (-1,1):
-        with m.at(s*18,.31,3,-s*.28):
-            box(0,9.72,0,10.9,19.44,16.1,CHALK)
-            drum(0,7,0,19.48,4.67,CHALK)
-            for i in range(4):
-                drum(0,7,1.52+i*4.86,4.14+i*4.86,4.84,GLASS)
+    # Round glazed bays project from the straight residential wings.
+    for x,width,rear,front in [(-14.08,14.43,-8.68,27.01),(19.92,12.53,-5.24,23.82)]:
+        length=front-rear-3.67
+        with m.at(x,.31,rear+length/2):
+            end=length/2
+            box(0,9.72,0,width,19.44,length,CHALK)
+            drum(0,end-.95,0,19.48,4.61,CHALK)
+            for k in range(4):
+                y=4.86*k
+                drum(0,end-.95,y+1.52,y+4.14,4.77,GLASS)
                 for a in (-1.13,-.44,.44,1.13):
-                    box(sin(a)*4.8,2.8+i*4.86,7+cos(a)*4.8,.59,2.71,.59,CHALK)
-                _facade(m,0,i*4.86+1.26,8.12,10.53,2.39,GLASS)
-                box(5.5*s,2.7+4.86*i,0,.4,2.67,13.85,GLASS)
-                box(6*s,1.28+4.86*i,0,1.5,1.06,14,CHALK)
-            box(0,19.57,0,11.65,.53,17.3,LINTEL)
-            box(0,19.98,0,11.83,.43,17.45,TILE)
-            box(0,20.2,0,8.7,.32,14.37,'#c6b7a1')
-            drum(0,7,19.43,20.65,4.99,CHALK)
+                    box(sin(a)*4.8,y+2.8,end-.95+cos(a)*4.8,.54,2.71,.59,CHALK)
+                _facade(m,0,y+1.26,end+.09,width-.96,2.39,GLASS)
+                for side in (-1,1):
+                    u=(width/2+.09)*side
+                    for j in range(6):
+                        box(u,y+2.75,(j-2.5)*length/6,.23,2.64,length*.124,GLASS)
+                    box(u,y+.95,0,.61,.36,length-.29,LINTEL)
+            box(0,19.57,0,width+.42,.53,length+.65,LINTEL)
+            box(0,19.98,0,width+.59,.43,length+.81,TILE)
+            box(0,20.2,0,width-.74,.32,length-.7,'#C6B7A1')
+            drum(0,end-.95,19.43,20.65,4.94,CHALK)
 
 
 def _landscape(m, blob):
@@ -507,7 +600,7 @@ def _landscape(m, blob):
             x=min(x,73-r*1.16)
         blob(x,y-6,z,r,r*.91,r*.95,pick(woods+deep),7,.18,.72)
     for x,z in [(-74,344),(-28,414),(1,411),(34,403),(67,381),
-                (90,358),(200,330),(237,327),(377,365),(532,373),(595,328)]:
+                (90,358),(200,330),(218,320),(377,365),(532,373),(595,328)]:
         blob(x,hill(x,z)+1,z,17,11,15,pick(woods),6,.12,.8)
     m.group('16 - Inner bay / opposite skyline')
     # Four strips of water have identical shared edges, never coplanar overlaps.

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海关顶41号 · 校园台阶与入口 · 10 组同机位对照</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f4f1e8;margin:0 auto;padding:clamp(16px,4vw,55px);max-width:1400px;font:15px/1.8 "Microsoft YaHei",sans-serif;color:#23473c}
+header,nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}h1,h2{font-family:"Noto Serif SC","SimSun",serif;letter-spacing:.08em;margin:.35em 0}
+h1{font-size:clamp(24px,4vw,38px)}a{color:#9a4324;text-underline-offset:4px}
+nav{margin:20px 0;gap:7px}button{background:transparent;color:inherit;font:inherit;border:1px solid #b8c3b8;border-radius:22px;padding:5px 14px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#1a483b;border-color:#1a483b}
+button:focus-visible,a:focus-visible{outline:3px solid #c45839;outline-offset:3px}
+figure{margin:0;aspect-ratio:1.6;background:#e2e9df;position:relative;overflow:hidden;border-radius:14px}
+img{height:100%;width:100%;position:absolute;inset:0;object-fit:contain}#left{clip-path:inset(0 50% 0 0)}
+#bar{position:absolute;top:0;bottom:0;left:50%;background:white;width:2px}
+#bar:after{display:grid;place-items:center;position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);width:41px;height:41px;background:white;border-radius:100%;content:"↔";font-size:24px}
+input{opacity:0;width:100%;height:100%;position:absolute;inset:0;margin:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:3px solid #c45839}
+b{position:absolute;top:14px;left:14px;border-radius:7px;background:#18392ed9;color:#fffdf7;padding:3px 10px;font-size:13px}
+b+b{left:auto;right:14px}p{margin:.2em 0}small{display:block;color:#5e726b;margin:12px 0 18px}
+@media(max-width:600px){nav{gap:5px;margin:14px 0}button{font-size:13px;padding:5px 10px}b{left:8px;top:8px;font-size:11px;padding:2px 6px}b+b{right:8px}}
+</style>
+<header><h1>海关顶41号 · 台阶与入口</h1><a href="../../dist/index.html">回到三维校园 ↗</a></header>
+<p>左侧为 <a href="https://github.com/Nu0TXer/stjz/commit/c1b6cc997a8310c0932e0103c63c625d0d05cbbb" target="_blank" rel="noreferrer">GitHub 基准版 c1b6cc9</a>，右侧为本轮模型。从三教阶顶的白帆出发，沿球场、图书馆和林下步道走到湖边。<a href="../compare/index.html">另看全校 32 处对照</a></p>
+<nav aria-label="对照对象"></nav>
+<figure>
+ <img id="right" alt="本轮精修模型"><img id="left" alt="基准版模型">
+ <b>基准 · c1b6cc9</b><b>本轮精修</b><div id="bar"></div><input aria-label="基准版模型显示比例" type="range" min="0" max="100" value="50">
+</figure>
+<small>拖动分界线或用方向键微调。按 Home 看本轮全图，按 End 看基准版。两侧均为同一镜头、同一午后光线下的模型渲染。</small>
+<section><h2 aria-live="polite"></h2><a id="source" target="_blank" rel="noreferrer">查看取景依据 ↗</a><a id="position" target="_blank" rel="noreferrer" hidden>查看地图标注 ↗</a></section><p id="note"></p>
+<small>位置参考 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 贡献者</a>。结合 2025、2026 年发布的影像与早期带图注的照片判断相对位置。模型保留山地尺度的取舍，不能用于导航。</small>
+<script>
+const find=s=>document.querySelector(s)
+const air='https://www.bilibili.com/video/BV1p4xt6UEmx/?t='
+const festival='https://mp.weixin.qq.com/s/Cn3_Yql3sqF4C66CsBhWFA'
+const mapWay=id=>'https://www.openstreetmap.org/way/'+id
+const data=[
+ ['01','三教主阶','以白帆和三教弧廊为参照。主阶向球场方向延伸，中段增加落脚平台，阶下的路沿仲和堂一侧分岔。',air+51,mapWay(527044140)],
+ ['02','仲和堂侧门','从球场看向仲和堂。两处门槛下的短阶分别落到支路上，靠近三教的一支绕开主阶。门前级数为推定。',festival,mapWay(527044088)],
+ ['03','球场接梯','看球场围网的左上方。下层球场的梯道接到横向步道，再沿三教短翼上行。踏面与转角根据高差补足。',festival,mapWay(527044141)],
+ ['04','图书馆弧廊','看弧形立面两端。原先两座楼梯沉入广场，现从各自的铺地标高起步。临球场一面补了树池和墙边步道。',festival],
+ ['05','七一广场','广场高于球场。入口主阶顺门廊转向，踏步贯通两侧，前方铺地与七一楼的短阶连续。',air+51,mapWay(527044089)],
+ ['06','山上亭前','看坡道到亭基之间的台阶。调整台地边缘，露出原本埋在坡里的踏步。亭名对应、山坡形状和梯级数仍待实拍核对。',mapWay(527044169)],
+ ['07','守素亭','2026 年 5 月，潮博智库、教育部门与校方代表在亭旁种下博士树。树撑、石桌与石凳参考现场照片。亭与树的相对方位仍属推定。','https://huacheng.gz-cmc.com/pages/2026/05/23/b9afe6d437ca416caa1ae12d487d7a3c.html',mapWay(527767759)],
+ ['08','教工宿舍','对照林坡和外围折返的步道。两翼沿庭院平行伸出，后面多了一段斜向长楼。圆窗、分层与屋顶采用简化造型。',air+47,mapWay(527044114)],
+ ['09','西区林坡','沿教工宿舍旁的步道下山，高楼在红顶矮楼后方。山脚的支路绕过林带，接到临湖道路。',air+47,mapWay(527044163)],
+ ['10','湖岸台阶','低处弯道沿水岸折转。梯下有一段平地，梯顶接入院内步道。平台宽度、道路标线与纵坡均为示意。','https://www.shantou.gov.cn/stszrzyj/zwgk/tzgg/tzwg/content/post_2559506.html',mapWay(527201454)]
+]
+const buttons=data.map(([id,title,note,url,position])=>{
+ const button=document.createElement('button')
+ button.textContent=title
+ button.onclick=()=>{
+  if(location.hash!=='#'+id) history.replaceState(null,'','#'+id)
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+  find('#right').src='after-'+id+'.webp'
+  find('#left').src='before-'+id+'.webp'
+  find('#right').alt=title+'，本轮精修模型'
+  find('#left').alt=title+'，基准版模型 c1b6cc9'
+  find('h2').textContent=title;find('#note').textContent=note;find('#source').href=url
+  const link=find('#position')
+  link.hidden=!position
+  if(position) link.href=position
+  else link.removeAttribute('href')
+  find('input').value=50;slide()
+ }
+ find('nav').append(button)
+ return button
+})
+function slide(){
+ const x=find('input').value
+ find('input').setAttribute('aria-valuetext','上一版 '+x+'%，本轮 '+(100-x)+'%')
+ find('#bar').style.left=x+'%'
+ find('#left').style.clipPath='inset(0 '+(100-x)+'% 0 0)'
+}
+find('input').oninput=slide
+const select=()=>buttons.find((_,i)=>data[i][0]===location.hash.slice(1))||buttons[0]
+select().click()
+addEventListener('hashchange',()=>select().click())
+</script>
+</html>

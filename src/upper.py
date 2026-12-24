@@ -266,7 +266,7 @@ def _third_wings(m):
 
 
 def _third(m):
-    """Set the courtyard axis at x=352, with the shoulder of the stair at z=140."""
+    """Set the courtyard axis at x=352, with the sail in the inner court."""
     box = m.box
     box(-.5,-7.12,-1.83,67.22,14.14,27.93,'#B2A995')
     box(-.5,-.08,-1.83,67.41,.31,27.88,'#D5CEC1')
@@ -297,16 +297,6 @@ def _third(m):
                     y=4.98-.68*abs(j)
                     m.beam((0,3.67,0),(.79*j,y,0),.085,RAIL,5)
                     m.beam((.79*j,y-.04,0),(.79*j,y+.57,0),.34,'#FFF4CA',7)
-    # The stone wall continues behind the two flights. Block out its garden
-    # ledges independently so the outside ends no longer hang in the air.
-    for side in (-1,1):
-        box(9.42*side,-6.59,12.94,1.87,13.24,2.88,'#BAB29E')
-        for k in range(4):
-            if side>0 and k<2:
-                continue
-            box(9.55*side,-7.36-1.62*k,15.4+2.4*k,1.24,
-                11.82-3.24*k,2.48,'#A5A087')
-            box(9.55*side,-1.39-3.24*k,15.4+2.4*k,1.37,.48,2.59,'#5E8757')
     # On the school panorama the upper arc rises above a tall columned
     # lobby. Recess the glazing behind the line of columns, at street level.
     with m.at(0,0,-7.67),m.scaled(1.82,1.17,1.31):
@@ -409,43 +399,88 @@ def _third(m):
                 for j in range(-2,3):
                     _panel(m,3.58*j+(i%2)*1.26,-1.48-i*1.45,.081,.07,1.31,'#9F988A')
             box(0,-.12,.1,17.66,.37,.73,STONE)
-    box(0,-6.62,13.2,17.86,13.31,2.52,STONE)
-    box(8.8,-6.63,15.03,2.96,13.38,6.59,'#B6B2A4')
-    box(8.78,.052,15.06,3.24,.22,6.63,STONE)
-    for k in range(30):
-        h=.115-(k+1)*13.18/30
-        box(10.61+k*.646,(h-13.44)/2,16.42,.65,h+13.44,3.89,'#BDB4A3')
-        box(10.61+k*.646,h,16.42,.65,.1,3.95,STONE)
-    for z in (14.51,18.33):
-        for dy,r,material in ((0,.29,STONE),(.97,.071,RAIL),(1.57,.09,RAIL)):
-            m.beam((10.25,dy+.04,z),(29.66,dy-13.01,z),r,material,5)
-        for j in range(11):
-            box(10.26+j*1.94,.79-j*1.305,z,.12,1.66,.12,RAIL)
-    for y in (1.05,1.64):
-        box(8.77,y,18.33,3.07,.13,.13,RAIL)
-    box(7.32,.87,18.33,.16,1.62,.16,RAIL)
 
-    # Wide pale stair, divided by a landing. Green flanks and handrails sit
-    # outside of the treads along the actual inclined sections.
-    for segment in (0,1):
-        y0 = -13.24+segment*6.65
-        z0 = 38.74-segment*13.5
-        for k in range(16):
-            height = y0+(k+1)*6.65/16
-            box(0,(height-13.54)/2,z0-(k+.5)*.75,11.84,height+13.54,.753,
-                (STEP,'#C4B7A1')[k%2])
-        box(0,(y0+6.65-13.54)/2,z0-12.75,11.86,y0+6.65+13.54,1.51,STONE)
-        for s in (-1,1):
-            for x,dy,w,c in ((6.16,.04,.42,STONE),(6.16,1.64,.11,RAIL),
-                             (6.16,1.04,.068,RAIL),
-                             (7.44,.23,.94,'#64854C')):
-                m.beam((x*s,y0+dy+.39,z0),(x*s,y0+6.65+dy,z0-12.01),w,c,5)
-                box(x*s,y0+6.65+dy,z0-12.75,2*w,2*w,1.54,c)
-            for k in range(5):
-                box(6.16*s,y0+1.22+1.56*k,z0-.05-k*2.98,.13,1.51,.14,RAIL)
-            for k in range(5):
-                h = y0+1.39+1.31*k
-                box(7.06*s,(h-13.31)/2,z0-(k+.5)*2.7,2.13,h+13.31,2.7,'#7C9258')
+def _forecourt(m):
+    """Upper walk, flag stair and two side branches, in plan coordinates.
+
+    Old ways 527044139–143 and 527767731 locate the landings. Rise, number
+    of risers and rail details remain inferred. Keep the sail at z=135.
+    """
+    box=m.box
+    upper,lower=35.395,22.41
+    def seat(x0,x1,z0,z1,y,foot=21.85):
+        box((x0+x1)/2,(y+foot-.18)/2,(z0+z1)/2,x1-x0,y-foot-.18,z1-z0,'#B2AA9A')
+        box((x0+x1)/2,y-.09,(z0+z1)/2,x1-x0,.18,z1-z0,'#E0D6C4')
+    def rail(a,b):
+        for h in (.76,1.42):
+            m.beam((a[0],upper+h,a[1]),(b[0],upper+h,b[1]),.08,RAIL,5)
+        n=max(1,round((abs(a[0]-b[0])+abs(a[1]-b[1]))/2.4))
+        for i in range(n+1):
+            f=i/n
+            box(a[0]*(1-f)+b[0]*f,upper+.73,a[1]*(1-f)+b[1]*f,.12,1.49,.12,RAIL)
+
+    def flight(foot,head,width,n,base,top,angle=0,green=False):
+        # +z looks down the flight. Set every riser from the common datum.
+        x,z=foot
+        run=((head[0]-x)**2+(head[1]-z)**2)**.5
+        rise=(top-base)/n
+        with m.at(x,0,z,angle):
+            for i in range(n):
+                h=base+(i+1)*rise
+                dz=-(i+.5)*run/n
+                box(0,(h+21.8-.094)/2,dz,width,h-21.8-.094,run/n+.012,'#BBAF9C')
+                box(0,h-.047,dz,width+.035,.094,run/n+.015,
+                    ('#E4D7BF','#D7C9B4')[i%2])
+                box(0,h-.012,dz+.48*run/n,width,.031,.092,'#F1E7D2')
+            for s in (-1,1):
+                side=s*(width*.5+.09)
+                for h,r,col in ((-.12,.27,STONE),(.87,.064,RAIL),(1.49,.086,RAIL)):
+                    m.beam((side,base+.65*rise+h,0),(side,top+h,-run),r,col,5)
+                posts=max(3,round(run/2.5))
+                for i in range(posts+1):
+                    f=i/posts
+                    box(side,base+.83+(top-base)*f,-run*f,.12,1.64,.12,RAIL)
+                if green:
+                    for i in range(8):
+                        h=base+(top-base)*(i+.7)/8
+                        dz=-run*(i+.5)/8
+                        box(side+.52*s,(h+21.82)/2,dz,.97,h-21.82,run/8+.015,'#B1A993')
+                        box(side+.53*s,h+.21,dz,.92,.68,run/8+.05,
+                            ('#628044','#73904C','#62854A')[i%3])
+    # Main landing extends past the gables. The former upper shoulder
+    # coincided with the facade and omitted the entire cross walk.
+    seat(342,362.25,138.1,151.97,upper)
+    seat(315.56,342,140.18,148.5,upper)
+    rail((315.7,148.33),(342.12,148.33))
+    rail((342.12,148.33),(342.12,151.8))
+    rail((342.12,151.8),(346.45,151.8))
+    rail((358.65,151.8),(362.12,151.8))
+    rail((362.12,151.8),(362.12,149.32))
+    rail((362.12,145.56),(362.12,140.52))
+    rail((315.7,140.34),(328.19,140.34))
+    # An intermediate landing divides the two groups of broad, pale treads.
+    mid=(upper+lower)*.5
+    seat(346.45,358.65,174.95,177.55,lower)
+    flight((352.55,175),(352.55,164.44),11.75,16,lower,mid,green=True)
+    seat(346.675,358.425,162.53,164.44,mid)
+    for side in (-1,1):
+        box(352.55+side*6.37,mid+.18,163.485,1,.64,1.96,'#769550')
+        for dy in (.87,1.49):
+            box(352.55+side*5.965,mid+dy,163.485,.13,.129,1.94,RAIL)
+    flight((352.55,162.53),(352.55,151.97),11.75,16,mid,upper,green=True)
+    flight((381.52,147.45),(362.25,147.45),3.74,30,22.40,upper,pi/2)
+    # Court to upper walk. The fence is downstage of this connecting flight.
+    m.group('01 - Terrain')
+    flight((302.23,145.35),(315.56,145.35),3.24,14,29.59,upper,-pi/2)
+    seat(299.5,302.23,143.69,148.31,29.59)
+    m.group('11 - Third teaching block')
+    for a,b in [(316.9,327.1),(332,340.9)]:
+        box((a+b)/2,upper+.15,141.14,b-a,.31,1.17,'#C3B8A5')
+        box((a+b)/2,upper+.52,141.14,b-a-.19,.52,1.02,'#67904F')
+    for i in range(14):
+        box(315.84+1.98*i,32.34,148.56,.054,5.64,.07,'#A49B8C')
+    for j in range(6):
+        box(328.77,30.04+j*.9,148.56,26.42,.046,.08,'#9F968B')
 
 
 def _dining(m):
@@ -593,5 +628,6 @@ def build(m, block, tree, steps, letters=None):
     m.group('11 - Third teaching block')
     with m.at(352, 35.32, 126):
         _third(m)
+    _forecourt(m)
     m.group('24 - Dining halls / waterside')
     _dining(m)

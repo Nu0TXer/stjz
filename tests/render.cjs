@@ -14,8 +14,9 @@ const cameras=JSON.parse(fs.readFileSync('previews/cameras.json','utf8'))
 assert.equal(JSON.stringify(cameras),JSON.stringify(scenes),'Run tests/capture.py again')
 const image=f=>{
  const b=fs.readFileSync('previews/'+f)
- assert.equal(b.toString('ascii',8,12),'WEBP')
- assert(b.length>5000)
+ assert.equal(b.toString('ascii',8,12),'WEBP',f)
+ assert(b.length>5000,f)
+ return b
 }
 const readme=fs.readFileSync('README.md','utf8')
 const screenshots=Array.from(readme.matchAll(/!\[[^\]]*\]\((previews\/[^)]+)\)/g),m=>m[1])
@@ -27,10 +28,17 @@ assert.equal(new Set(ids).size,32)
 for(const id of ids){
  for(const sign of ['before','after'])image('compare/'+sign+'-'+id+'.webp')
 }
-for(const i of [1,2,3,4])for(const side of ['before','after'])image('terrain/'+side+'-0'+i+'.webp')
+const sets={terrain:4,access:10}
+for(const [folder,count] of Object.entries(sets)){
+ for(let i=1;i<=count;i++){
+  const suffix='-'+String(i).padStart(2,'0')+'.webp'
+  const [before,after]=['before','after'].map(side=>image(folder+'/'+side+suffix))
+  assert(!before.equals(after),`Identical comparison images in ${folder}, view ${i}`)
+ }
+}
 for(let i=0;i<scenes.length;i++){
  const name=String(i).padStart(2,'0')+'.webp'
  image(name);image('fallback/'+name)
 }
 for(let i=0;i<4;i++)image('light-'+i+'.webp')
-console.log(`${scenes.length} view pairs, 4 light studies, ${ids.length} comparison pairs checked.`)
+console.log(`Checked ${scenes.length} view pairs, 4 light studies, ${ids.length} gallery pairs, ${sets.terrain} terrain pairs and ${sets.access} access pairs.`)

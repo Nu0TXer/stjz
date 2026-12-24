@@ -388,7 +388,9 @@ def _auditorium(m):
                 box(0, 5.52, 1.23, 12.2, .44, 3.15, ivory)
                 box(0, 5.79, 1.23, 12.42, .18, 3.27, ledge)
                 box(0, .45, 1.1, 12.55, .9, 2, ledge)
-                _stairs(m, 2.1, 12.48, .88, 1.6, 4)
+                # The outside apron is .355 above this assembly's datum.
+                with m.at(0,.355,0):
+                    _stairs(m, 2.1, 12.48, .545, 1.6, 3)
                 for e in (-1, 1):
                     box(5.41*e, 3.08, 1.69, .58, 4.57, .65, ivory)
             else:

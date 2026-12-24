@@ -300,7 +300,7 @@ function save(){
  }
  if(navigator.maxTouchPoints>0)popup(true,url)
  else{
-  const a=document.createElement('a');a.href=url;a.download='山上见_'+scenes[loc].name+'_'+themes[flat?1:mode].name+(flat?'.webp':'.png');a.click()
+  const a=document.createElement('a');a.href=url;a.download=document.title.split(' · ')[0]+'_'+scenes[loc].name+'_'+themes[flat?1:mode].name+(flat?'.webp':'.png');a.click()
   msg('已生成无控件画面')
  }
 }

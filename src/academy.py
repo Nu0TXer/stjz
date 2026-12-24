@@ -447,6 +447,6 @@ def build(m):
     m.group('04 - Qiyi building')
     with m.at(254.4,38,104.8,-1.386), m.scaled(1.47,1,.783):
         _qiyi(m)
-    m.group('05 - Auditorium')
+    m.group('05 - Zhonghe Hall')
     with m.at(379, 24.05, 182):
         _auditorium(m)

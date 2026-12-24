@@ -41,6 +41,7 @@ def exercise(b,url,mobile):
     ctx.on('request',lambda r: log.append(r.url))
     tab.goto(url)
     loaded(tab)
+    assert tab.title()=='海关顶41号 · 汕头市金山中学'
     assert not state(tab)['flat'],errors
     tab.evaluate('navigator.serviceWorker.ready.then(()=>true)')
     tab.wait_for_function('navigator.serviceWorker.controller!==null')
@@ -83,17 +84,17 @@ def exercise(b,url,mobile):
     settle(tab)
     assert state(tab)['loc']==8,state(tab)
     assert tab.locator('#menu button').count()==35
-    for k in range(16,35):
+    for k in (6,*range(16,35)):
         name=tab.evaluate('i=>scenes[i].name',k)
         tab.locator('#all').click()
         assert tab.evaluate("el('menu').scrollWidth<=el('menu').clientWidth")
-        tab.locator('#menu button',has_text=name).click()
+        tab.locator('#menu').get_by_role('button',name=name,exact=True).click()
         settle(tab)
         assert state(tab)['loc']==k and tab.locator('#caption').inner_text()==name
         if k==18:assert '推定' in tab.locator('#credit').inner_text()
     for name in ['第二教学楼','第三教学楼','图书馆']:
         tab.locator('#all').click()
-        tab.locator('#menu button',has_text=name).click()
+        tab.locator('#menu').get_by_role('button',name=name,exact=True).click()
     settle(tab)
     assert state(tab)['loc']==2
     tab.keyboard.press('0');settle(tab)
@@ -129,6 +130,7 @@ def exercise(b,url,mobile):
     else:
         with tab.expect_download() as pending:
             tab.locator('#save').click()
+        assert pending.value.suggested_filename.startswith('海关顶41号_')
         pending.value.save_as(out/'photo.png')
         raw=(out/'photo.png').read_bytes()
         assert raw[:4]==b'\x89PNG' and int.from_bytes(raw[16:20],'big')==2048
@@ -193,13 +195,13 @@ with serve() as url,sync_playwright() as p:
     tab.goto(url);loaded(tab)
     assert state(tab)['flat'] and tab.is_visible('#notice')
     tab.locator('#all').click()
-    tab.locator('#menu button',has_text='人行天梯').click()
+    tab.locator('#menu').get_by_role('button',name='人行天梯',exact=True).click()
     tab.wait_for_function("document.getElementById('flat').naturalWidth>0&&loc===13")
     assert not errors,errors
     tab.screenshot(path=out/'fallback.png')
-    for i in range(16,35):
+    for i in (6,*range(16,35)):
         tab.locator('#all').click()
-        tab.locator('#menu button',has_text=tab.evaluate('i=>scenes[i].name',i)).click()
+        tab.locator('#menu').get_by_role('button',name=tab.evaluate('i=>scenes[i].name',i),exact=True).click()
         tab.wait_for_function("i=>loc===i&&el('flat').src===images[i]&&el('flat').complete&&el('flat').naturalWidth===960",arg=i)
     assert not errors,errors
     print('No WebGL fallback passed')

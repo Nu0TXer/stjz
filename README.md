@@ -1,6 +1,6 @@
-# 山上见 · 汕头市金山中学
+# 海关顶41号 · 汕头市金山中学
 
-从校门石旁拾级而上，穿过七一广场，到观海平台看内海湾。沿湖岸越过林坡，还能看到改建后的西校区。三维校园提供 **35 个机位、34 站导览**，可在清晨、午后、黄昏和夜色之间切换。
+[礐石海关顶41号](https://www.stjszx.net/Column/Details/1/11)是汕头金中的校址。走进校门，沿图书馆旁的坡道去仲和堂，或穿过七一广场，登上观海平台看内海湾。沿湖岸越过林坡，还能看到改建后的西校区。三维校园提供 **35 个机位、34 站导览**，可在清晨、午后、黄昏和夜色之间切换。
 
 [访问已发布的 GitHub Pages](https://nu0txer.github.io/stjz/)　线上版本以最近一次手动部署为准。
 
@@ -23,12 +23,18 @@
 | ![长梯中段平台通往实验楼一侧的短桥](previews/25.webp) | ![红色平台旁的园名石、矮墙与石桌](previews/30.webp) |
 | **书锐天象厅 · 实验楼旁** | **旗杆 · 三教阶旁** |
 | ![银灰色球幕外壳与圆座上的五字题名](previews/31.webp) | ![石墙与球场围网旁的三根旗杆](previews/32.webp) |
-| **校门侧坡 · 题石与宽阶** | **礼堂前坡道 · 从图书馆上行** |
-| ![坡道从题石绿岛左侧绕到校门](previews/33.webp) | ![图书馆的雨篷、上坡道路和仲和堂](previews/34.webp) |
 
 选择「百步梯」，可沿梯身找到接往实验楼的侧桥。上方的红色平台暂作为春涛园的取景位置。再上短梯，才到通往五一楼和观海平台的道路。园名石有实拍依据，园界、梯名对应、级数和各处高差仍为推定。[查看照片来源、路线和模型分层](docs/山路与高差.md)
 
 校门石的字序和字形参照[校方照片](https://www.stjszx.net/a/qgwmxy/images/rg12.jpg)，笔画用字库近似。七一楼入口转向广场，国英楼的楼翼从二教中单独划出。西校区按[近期航拍和影像](docs/西校区与山海.md)重排了浅色新楼、红顶宿舍和湖岸。
+
+## 上山导览选景
+
+| 校门侧坡 · 题石与宽阶 | 仲和堂前坡道 · 从图书馆上行 |
+|:---:|:---:|
+| ![坡道从题石绿岛左侧绕到校门](previews/tour-33.jpg) | ![图书馆的雨篷、上坡道路和仲和堂](previews/tour-34.jpg) |
+| **仲和堂 · 三教与桥头之间** | **景观天桥 · 通往运动场** |
+| ![仲和堂的灰色屋脊、侧窗和门前平台](previews/tour-06.jpg) | ![景观天桥从仲和堂外跨过道路与水道，在跑道旁落地](previews/tour-07.jpg) |
 
 ## 逐栋核对
 
@@ -100,7 +106,7 @@ python src/package.py
 python tests/delivery.py
 ```
 
-如有模型变更，请先按下节说明重建 Blender 场景，再打包。重拍修订对照时，在运行 tests/render.cjs 前执行 `python tests/compare.py` 和 `python tests/compare.py --terrain`。脚本校验本地缓存，找不到时从本地 Git 历史分别读取 `5917842:stjz.glb` 和 `bf84c65:stjz.glb`。只有工程压缩包时，可以保留已附的对照图，或运行 `python tests/compare.py D:\models\previous.glb` 指定对照模型。对照输出与正式网页分离。回归缓存和截图写入 work，不对外发布。
+如有模型变更，请先按下节说明重建 Blender 场景，再打包。重拍修订对照时，在运行 tests/render.cjs 前执行 `python tests/compare.py` 和 `python tests/compare.py --terrain`。脚本校验本地缓存，找不到时从本地 Git 历史分别读取 `5917842:stjz.glb` 和 `bf84c65:stjz.glb`。只有工程压缩包时，可以保留已附的对照图，或运行 `python tests/compare.py D:\models\previous.glb` 指定对照模型。对照输出与正式网页分离。回归缓存写入 work。运行 `python tests/catalog.py` 可从导览实测截图更新上方四幅选景和[完整导览图](previews/tour.jpg)。
 
 ### Blender
 
@@ -119,7 +125,7 @@ $env:BLENDER_USER_RESOURCES = Join-Path (Resolve-Path .) 'work/bpy-profile'
 
 | 路径 | 用途 |
 |---|---|
-| src/model.py、academy.py、upper.py | 地形、校门、天梯、图书馆、广场、七一楼、三教群和礼堂 |
+| src/model.py、academy.py、upper.py | 地形、校门、天梯、图书馆、广场、七一楼、三教群和仲和堂 |
 | src/heritage.py | 五一楼与一二九楼的独立网格 |
 | src/guoying.py、residences.py | 国英楼外廊、屋顶校名、东区及北侧宿舍 |
 | src/atlas.py、atlas.html、buildings.html | 本地建筑索引、轮廓叠合与专用近景 |

@@ -41,6 +41,10 @@ with sync_playwright() as p:
 for src,dst in [('desktop-plan.jpg','plan.jpg'),('phone-plan.jpg','mobile-plan.jpg'),
                 ('fallback.png','fallback.png')]:
     shutil.copyfile(out/src,preview/dst)
+# README uses the actual tour captions. Locate stops by camera ID, not play order.
+for scene in (33,34,6,7):
+    stop=tour['route'].index(scene)
+    shutil.copyfile(out/f'stop{stop:02}.jpg',preview/f'tour-{scene:02}.jpg')
 for name in ('stats.json','tour.json'):
     shutil.copyfile(out/name,ROOT/'docs'/name)
 print('32 comparison pairs decoded, mobile slider and tour sheet checked.')

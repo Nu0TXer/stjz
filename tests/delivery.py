@@ -26,13 +26,15 @@ for line in targets:
      b=browser(p); t=b.new_page(offline=True,reduced_motion='reduce')
      errors=listen(t)
      t.goto((Path(temp)/'index.html').as_uri()); t.wait_for_function('!!g && !flat')
-     for scene,label in [(25, '百步梯'), (30, '春涛园'), (17, '观海平台'),
-                         (31, '书锐天象厅'), (32, '旗杆'), (33, '校门侧坡'), (34, '礼堂前坡道')]:
+     assert t.title()=='海关顶41号 · 汕头市金山中学'
+     for scene,label in [(6, '仲和堂'), (25, '百步梯'), (30, '春涛园'), (17, '观海平台'),
+                         (31, '书锐天象厅'), (32, '旗杆'), (33, '校门侧坡'), (34, '仲和堂前坡道')]:
       t.locator('#all').click()
-      t.locator('#menu button',has_text=label).click()
+      t.locator('#menu').get_by_role('button',name=label,exact=True).click()
       t.wait_for_function('i=>loc===i && !travel && !queued',arg=scene)
+      assert t.locator('#caption').inner_text()==label
      stats=json.loads((ROOT/'docs'/'stats.json').read_text('utf8'))
      assert t.evaluate('scenes.length===35 && g.stats.triangles')==stats['runs'][0]['initial']['triangles']
      assert not errors,errors
-     print('pages archive SHA-256, offline WebGL and seven hillside views passed')
+     print('pages archive SHA-256, offline WebGL and eight campus views passed')
      b.close()

@@ -1,4 +1,4 @@
-"""Shanshangjian | Hand-built architectural study. Coordinates are illustrative, Y up."""
+"""海关顶41号 | Hand-built architectural study. Coordinates are illustrative, Y up."""
 import random, struct, json, math, sys
 from pathlib import Path
 from math import sin,cos,sqrt,pi,atan2,hypot
@@ -318,7 +318,7 @@ with m.at(523,3.11,247,pi+pi/4):
 academy.build(m)
 courts.build(m)
 # Lower apron attached to the auditorium, separate from the sea terrace.
-m.group('05 - Auditorium')
+m.group('05 - Zhonghe Hall')
 b(379,21,182,25.08,6.09,50.69,'#A59884')
 b(384.9,22.55,214,27.7,3.38,13.7,'#c5b9a5')
 b(384.9,24.31,214,27.8,.19,13.8,'#dccba9')

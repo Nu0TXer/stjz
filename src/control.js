@@ -8,7 +8,7 @@ const fields=['x','y','z','a','e','w','h']
 const route=viewer.route
 // Long axis of the campus runs diagonally down a portrait screen.
 function preset(i){
- return i===0 && innerWidth<.8*innerHeight?{...scenes[0],x:1,z:1,a:1.28,e:.8,w:93}:scenes[i]
+ return i===0 && innerWidth<.8*innerHeight?{...scenes[0],x:-7,z:11,a:1.29,e:.92,w:117}:scenes[i]
 }
 let g,o={...preset(0)},loc=0,mode=1,markers=true,overlay=false,move=0,queued=false,tid=0,note=0,flier=0
 let station=-1,playing=false,flat=false,images,travel=false
@@ -53,13 +53,13 @@ button('zoom','俯视与旧图对照',()=>go(loc===10?0:10),'map','plan')
 button('zoom','地标名称',()=>{markers=!markers;sync();draw()},'mark','marks')
 button('zoom','放大',()=>{cancel();zoom(.79)},'plus','plus')
 button('zoom','缩小',()=>{cancel();zoom(1.2658)},'minus','minus')
-const symbols=['hill','gate','book','school','school','track','school','map','track','mark','map','school','school','hill','school','sun','school','sun','school','gate','school','hill']
+const symbols=['hill','gate','book','school','school','track','school','map','track','mark','map','school','school','hill','school','sun','school','sun','school','gate','school','hill','school','school','school','hill','school','school','school','gate']
 const choices=[]
 for(const k of [0,1,2,4,8,14]){
  const label=({0:'全景',1:'校门',4:'一教'})[k]||scenes[k].name
  choices.push([k,button('locs',label,()=>go(k),symbols[k])])
 }
-for(const k of [0,1,13,19,2,9,3,4,11,12,18,20,5,6,7,8,16,17,14,21,15,10])
+for(const k of [0,1,13,19,29,2,9,3,26,22,23,24,4,11,12,18,20,27,28,5,6,7,8,16,17,25,14,21,15,10])
  choices.push([k,button('menu',scenes[k].name,()=>go(k),symbols[k])])
 const pins=viewer.tags.map(([k])=>{const b=button('pins',scenes[k].name,()=>go(k));b.className='pin';return b})
 function menu(show=false){
@@ -82,7 +82,7 @@ function sync(){
  el('compare').hidden=loc!==10||flat
  el('caption').hidden=!loc||loc===10
  el('caption').textContent=scenes[loc].name
- const note=({4:'楼高推定',11:'楼高推定',12:'侧翼推定',13:'路径推定',14:'楼间距推定',16:'轮廓推定',17:'雕塑为意绘',18:'立面推定',19:'亭址推定',20:'分界推定'})[loc]
+ const note=({4:'楼高推定',11:'楼高推定',12:'侧翼推定',13:'路径推定',14:'楼间距推定',16:'轮廓推定',17:'雕塑为意绘',18:'立面推定',19:'亭址推定',20:'分界推定',22:'门廊朝向推定',23:'背面推定',24:'屋顶推定',25:'高差推定',26:'楼翼对应推定',27:'层数推定',28:'层数推定',29:'亭名对应推定'})[loc]
  el('credit').textContent='校园艺术示意'+(note?' · '+note:'')
  el('route').hidden=station<0;el('prev').disabled=station<=0
  el('step').textContent=String(station+1).padStart(2,'0')+' / '+route.length
@@ -132,7 +132,7 @@ function paintPins(cam,fast){
  let count=0
  pins.forEach((b,i)=>{
   const [k,p]=viewer.tags[i], [x,y0,d]=viewer.project(cam,p), y=y0-15
-  b.hidden=!!(fast||!markers||overlay||![0,10,15,21].includes(loc)||x<44||x>W-(small?60:82)||d<.2||y<topClearance||y>H-(small?138:113)||count>=(small?3:loc===10?13:loc===21?7:5)||occupied.some(([u,v])=>Math.abs(u-x)<(small?78:96)&&Math.abs(v-y)<52))
+  b.hidden=!!(fast||!markers||overlay||![0,10,15,21].includes(loc)||x<44||x>W-(small?60:82)||d<.2||y<topClearance||y>H-(small?138:113)||count>=(small?3:loc===10?20:loc===21?7:5)||occupied.some(([u,v])=>Math.abs(u-x)<(small?78:96)&&Math.abs(v-y)<52))
   if(!b.hidden){b.style.left=x+'px';b.style.top=y+'px';occupied.push([x,y]);count++}
  })
 }
@@ -188,8 +188,8 @@ function zoom(f){
 function pan(dx,dy){
  const s=viewer.camera(o,innerWidth,innerHeight).k
  const x=dx/s,z=dy/s/Math.max(.38,Math.sin(o.e))
- o.x=limit(o.x-Math.cos(o.a)*x-Math.sin(o.a)*z,-78,68)
- o.z=limit(o.z+Math.sin(o.a)*x-Math.cos(o.a)*z,-44,45)
+ o.x=limit(o.x-Math.cos(o.a)*x-Math.sin(o.a)*z,-95,68)
+ o.z=limit(o.z+Math.sin(o.a)*x-Math.cos(o.a)*z,-44,85)
  request()
 }
 function orbit(dx,dy){
@@ -267,7 +267,7 @@ function readView(){
  if(!/^#v[23]\//.test(location.hash))return false
  const values=location.hash.slice(4).split(',').map(Number)
  const [i,t,x,y,z,a,e,w,h]=values
- if(values.length!==9||!values.every(Number.isFinite)||!scenes[i]||!themes[t]||Math.abs(x)>80||Math.abs(y)>32||Math.abs(z)>48||Math.abs(a)>200||e<.11||e>1.571||w<5||w>231||h<2||h>200)return false
+ if(values.length!==9||!values.every(Number.isFinite)||!scenes[i]||!themes[t]||Math.abs(x)>98||Math.abs(y)>32||Math.abs(z)>88||Math.abs(a)>200||e<.11||e>1.571||w<5||w>231||h<2||h>200)return false
  loc=i;mode=t;o={x,y,z,a,e,w,h};return true
 }
 addEventListener('hashchange',()=>{cancel();overlay=false;if(!readView()){loc=0;o={...preset(0)}}sync();draw()})

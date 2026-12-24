@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>山上见 · 2025–2026 实拍精修对照</title>
+<title>山上见 · 校园模型的 23 组同机位对照</title>
 <style>
 *{box-sizing:border-box}
 body{background:#f4f1e8;margin:0 auto;padding:clamp(16px,4vw,55px);max-width:1400px;font:15px/1.8 "Microsoft YaHei",sans-serif;color:#23473c}
@@ -10,6 +10,7 @@ header{justify-content:space-between}h1,h2{font-family:"Noto Serif SC","SimSun",
 h1{font-size:clamp(24px,4vw,38px)}a{color:#9a4324;text-underline-offset:4px}
 nav{margin:20px 0;gap:7px}button{background:transparent;color:inherit;font:inherit;border:1px solid #b8c3b8;border-radius:22px;padding:5px 14px;cursor:pointer}
 button[aria-pressed=true]{color:white;background:#1a483b;border-color:#1a483b}
+button:focus-visible,a:focus-visible{outline:3px solid #c45839;outline-offset:3px}
 figure{margin:0;aspect-ratio:1.6;background:#e2e9df;position:relative;overflow:hidden;border-radius:14px}
 img{height:100%;width:100%;position:absolute;inset:0;object-fit:contain}#left{clip-path:inset(0 50% 0 0)}
 #bar{position:absolute;top:0;bottom:0;left:50%;background:white;width:2px}
@@ -21,38 +22,52 @@ b+b{left:auto;right:14px}p{margin:.2em 0}small{display:block;color:#5e726b;margi
 @media(max-width:600px){nav{gap:5px;margin:14px 0}button{font-size:13px;padding:5px 10px}b{left:8px;top:8px;font-size:11px;padding:2px 6px}b+b{right:8px}}
 </style>
 <header><h1>山上见 · 同机位复拍</h1><a href="../../dist/index.html">回到三维校园 ↗</a></header>
-<p>左侧为 <a href="https://github.com/Nu0TXer/stjz/commit/9bd7d30285b821c21c5d545ac53221bb42017feb" target="_blank" rel="noreferrer">GitHub 上一版 9bd7d30</a>，右侧为参考 2025、2026 年实拍与早期图文精修的校园模型。</p>
+<p>左侧为 <a href="https://github.com/Nu0TXer/stjz/commit/591784261f260f44eb20d9c54380f49cdf016675" target="_blank" rel="noreferrer">GitHub 上一版 5917842</a>，右侧为本轮模型。选看 27 个机位，沿水岸辨认西校区，再进山看教学楼、老校舍和步道。</p>
 <nav aria-label="对照对象"></nav>
 <figure>
  <img id="right" alt="本轮精修模型"><img id="left" alt="上一版模型">
- <b>上版 · 9bd7d30</b><b>本轮精修</b><div id="bar"></div><input aria-label="上一版模型显示比例" type="range" min="0" max="100" value="50">
+ <b>上版 · 5917842</b><b>本轮精修</b><div id="bar"></div><input aria-label="上一版模型显示比例" type="range" min="0" max="100" value="50">
 </figure>
-<small>左右拖动或用方向键移动分界线。两侧均为模型渲染，使用同一镜头和午后光线。</small>
-<section><h2 aria-live="polite"></h2><a id="source" target="_blank" rel="noreferrer">查看取景依据 ↗</a></section><p id="note"></p>
+<small>拖动分界线或用方向键微调。按 Home 看本轮全图，按 End 看上一版。两侧均为同一镜头、同一午后光线下的模型渲染。</small>
+<section><h2 aria-live="polite"></h2><a id="source" target="_blank" rel="noreferrer">查看取景依据 ↗</a><a id="position" target="_blank" rel="noreferrer" hidden>查看地图标注 ↗</a></section><p id="note"></p>
+<small>位置参考 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 贡献者</a>。结合 2025、2026 年发布的影像与早期带图注的照片判断相对位置。模型保留山地尺度的取舍，不能用于导航。</small>
 <script>
 const find=s=>document.querySelector(s)
 const air='https://www.bilibili.com/video/BV1p4xt6UEmx/?t='
 const waterside='https://blog.realpics.cn/archives/109'
+const heritage='https://www.sohu.com/a/258678912_649828'
+const festival='https://mp.weixin.qq.com/s/Cn3_Yql3sqF4C66CsBhWFA'
+const mapWay=id=>'https://www.openstreetmap.org/way/'+id
 const data=[
- ['14','西校区','航拍片头标注 2025 年 2 月 26 日。00:47 左侧的临水弯道旁，红顶矮房背后已可见浅墙高楼。本轮补出折翼、深廊和隔开楼群的林坡。楼间距与校界仍待核实。',air+47],
- ['22','临湾鸟瞰','跟随 00:47 至 00:51 的横摇，从西区望向白色椭圆顶，再到图书馆、球场和 U 形教学楼。拖动分界线，比较各层屋顶在山坡上的遮挡关系。',air+47],
- ['17','体艺馆','航拍里，白色椭圆屋顶位于灰色长楼一侧，檐下有一圈暗窗。模型用弧形屋面、细肋和内退柱廊表现这个轮廓，屋面曲率为目测估计。',air+48],
- ['18','观海平台','2025 年 4 月的报道记录了平台上的红色剪纸雕塑。模型以双线“金中”字样重新设计雕塑，配以六角铺地。平台边界与高度为估计。','https://www.sohu.com/a/883629912_121123887'],
- ['19','实验楼','地图标注的实验楼位于一教和二教之间，靠近天象厅。修正了原先把二教后翼当成实验楼的判断，按错位的两端补齐楼体。窗格、层高和色彩仍待近照核对。','https://www.openstreetmap.org/way/527044104'],
- ['04','第一教学楼','一教照片中，两翼的窄竖窗和架空门楣正对独立球场。结合体艺馆和实验楼的位置，把它从主球场移至北侧。左图显示上版在该位置的景象。','https://www.openstreetmap.org/way/527044105'],
- ['11','第二教学楼','2026 年 4 月校方活动报道的棋桌照里，白色栏墙上的两道细线沿转角延续。模型补出双线、粉色内墙和端面红字，题字被遮挡的部分为推定。','https://mp.weixin.qq.com/s/Cn3_Yql3sqF4C66CsBhWFA'],
- ['12','第三教学楼','上一版把一教放在了这里。校方照片和地图都把帆形雕塑、大阶、左侧球场和右侧礼堂连在一起。本轮改为三教的内凹弧廊，并补右侧回梯。','https://www.openstreetmap.org/node/5130269737'],
- ['21','食堂组团','2024 年校友照片从左到右标为第一食堂、三教、第二食堂。可对照粉白横窗、凸出的楼梯间和圆弧挑台。树冠挡住了楼体交接处，各楼分界仍为推测。',waterside],
- ['13','人行天梯','校方近照中，灰石阶在岩块和树荫间转折，深色扶手随坡抬升。照片没有拍到两端接入的道路，模型暂用门左山坡示意。','https://www.stjszx.net/a/qgwmxy/images/rg14.jpg'],
- ['20','守素亭','2026 年校方创造节照片里，弧形围栏下有石砌高台，右边有石阶。模型补入翘檐、浅色立柱和球灯。亭基和石阶高差仍属推定。','https://mp.weixin.qq.com/s/Cn3_Yql3sqF4C66CsBhWFA'],
- ['02','图书馆','2026 年 10 月发布的景区短片开头，图书馆的绿色雨篷、棕榈和山坡校舍同时入镜。用扇形外墙作参照，可以辨认它与西区之间的林带。','https://www.bilibili.com/video/BV1Mkp266Ey4/'],
- ['01','正门','2026 年 9 月的报道拍到了深色题石、金色题字、右侧铭牌石和地面黄网格。沿入校方向正看题石，可读到“广东金中”。','https://www.sohu.com/a/1078312493_121106875'],
- ['07','景观天桥','从水面一侧能看到深灰桥面和路缘。对照桥墩、桥身转折和靠礼堂一侧的平台，衔接高度为估计。',waterside],
- ['08','运动场','航拍开头，跑道几乎横贯画面，两端内区呈红色。保留这个远景机位，便于对照跑道、临水一侧与背后山坡的方向。','https://www.bilibili.com/video/BV1YR4y177HL/?t=1'],
- ['16','看台反向','从跑道一侧回看。竣工报道的正面照中，三跨白色篷顶罩着黄色座席，两端各有浅色附房。','https://www.sohu.com/a/473761957_120574100'],
- ['15','山海远眺','2025 年发布的塔山航拍把山脊、海湾与对岸高楼收进同一幅画面。以远岸为参照观察校园轮廓，模型压缩了城市与海湾之间的距离。','https://www.bilibili.com/video/BV15sCdBdEWf/?t=8']
+ ['14','西校区','航拍 00:47，临水弯道后方依次露出红顶矮房和浅墙高楼。本轮把建成的西校区沿水岸移向更远的山坡，拉开与本部的距离。楼间距和校界仍为估计。',air+47],
+ ['22','临湾鸟瞰','顺着航拍 00:47 至 00:51 的横摇，找出白色椭圆顶、扇形图书馆和球场。本轮以这些地标校正楼群间距。七一楼入口转向七一广场，后墙开窗为推定。',air+47,mapWay(527044089)],
+ ['17','体艺馆','先看白色椭圆顶的长轴，再看檐下暗窗与一教球场的位置。校正馆身的朝向和落点后，可沿球场辨认它与上方观海平台的高差。屋面弧度仍靠影像估计。',air+48,mapWay(527044106)],
+ ['18','观海平台','2025 年 4 月的报道里，透过红色剪纸雕塑可以望见下方的白屋顶和内海湾。拖动分界线，看体艺馆在这条视线上移了多少。平台边缘和高差仍为推定。','https://www.sohu.com/a/883629912_121123887',mapWay(527767781)],
+ ['19','实验楼','在一教与二教之间，沿平台下方长阶找到向侧面伸出的短桥。以这处连接和天象厅作参照，校正实验楼两端错开的楼体。窗格、层高仍待近照核对。','https://www.stjszx.net/WebUpload/SectionItem/202404/9cbc5e0ce18b4590b0ff4a296961b904.jpg',mapWay(527044104)],
+ ['04','第一教学楼','把分界线移到庭院开口，比较两翼端墙与独立球场边线的夹角。一教的位置跟随球场和体艺馆一起校正，入口横梁、窄竖窗可与早期楼前照片对照。','https://www.sohu.com/a/132832655_671140',mapWay(527044105)],
+ ['26','平台长阶','从一教旁顺着长阶看向上平台。沿途有分段栏杆、通往实验楼的侧向连接、红色铺地和五一楼。国英楼背面可见屋顶校名。与人行天梯分别表现。','https://www.stjszx.net/uploads/huandeng/4.jpg',mapWay(527044156)],
+ ['09','日月之歌','对照校方照片中的整球、倾斜半球、岩石和二教转角，再从反面看向图书馆。模型按这个关系调整雕塑和草地的位置。','https://www.stjszx.net/a/qgwmxy/images/rg16.jpg','https://www.openstreetmap.org/node/5130269786'],
+ ['03','七一楼','从广场看过去，浅色门廊现在居中。依据旧图凸出的门厅和宽阶，将入口转向国英楼，复核两翼和绿篱。',heritage,mapWay(527044089)],
+ ['27','国英楼','对照两根圆柱、三道橙色栏墙和底层入口。按照片将这段楼翼从二教旧图轮廓中单独表现，楼顶校名朝向另一侧。','https://finance.sina.cn/2023-01-30/detail-imycypnm0257851.d.html?vt=4',mapWay(527044092)],
+ ['28','东区宿舍','对照上层台地的五组屋面、短连桥和转角。社区地图只给其中一栋标了 C 栋，其他楼号尚未确认。','https://www.stjszx.net/uploads/huandeng/4.jpg',mapWay(527044099)],
+ ['29','北侧宿舍','一教外侧原先只有林坡。按旧图和影像重建错开的两排宿舍。后墙和楼层为推定。','https://www.openstreetmap.org/relation/7599244',mapWay(527044111)],
+ ['30','昭清亭','校方列有昭清亭。根据旧图中昭清园的位置，将食堂后方的无名小亭暂对应到这里，匾额和屋面细节未核实。','https://www.stjszx.net/a/qgwmxy/index.html',mapWay(527767779)],
+ ['25','九三楼','按带名旧照重建两层浅色柱廊，保留细槽和上层矮墙。镜头背后是通往守素亭一侧的林坡，屋面和背立面仍为推定。',heritage,mapWay(527044115)],
+ ['11','第二教学楼','按地图轮廓重排伸出的楼翼和转角，沿白色栏墙可以看出各段进深的差异。“日月之歌”也从图书馆旁移至二教一侧。附近地图标作“日月晖”，两名是否同指这座雕塑仍待核实。',festival,mapWay(527044092)],
+ ['12','第三教学楼','以“扬帆”雕塑和正面宽阶为中心，沿弧廊向两端看。本轮按地图轮廓修正两翼长度和后侧楼体，让庭院朝向球场，靠礼堂一端保留折返梯。','https://www.bilibili.com/video/BV1Wm4y1775Z/?t=11',mapWay(524896526)],
+ ['23','五一楼','新补的五一楼在观海平台和球场之间。2018 年走访照片从墙角拍到相邻两面，各有一座三角山花门廊。对照方柱、廊顶栏杆和浅色墙角，背面开窗为推定。',heritage,mapWay(527044094)],
+ ['24','一二九楼','在三教后方找到新补的一二九楼。2018 年带楼名的照片拍到三层石色窗墙，竖长窗下有突出的窗台。长边朝向参考地图，树后遮住的开间按相邻窗格补齐。',heritage,mapWay(527044100)],
+ ['21','食堂组团','从水边望去，校友照片将三教标在两座食堂之间。沿长楼的横窗和另一端的圆弧挑台，比较两楼与三教的相对角度。树冠后的交接处仍待核实。',waterside,mapWay(527044101)],
+ ['13','人行天梯','从近处的灰阶向上看，深色扶手在露岩旁转向右侧，树冠盖住上段。按校方近照调整折梯与平台。照片没有拍到两端接入的道路，林坡上的位置仍属示意。','https://www.stjszx.net/a/qgwmxy/images/rg14.jpg'],
+ ['20','守素亭','2026 年创造节灯谜社照片里，亭下是弧形石台和球灯，侧边另有短梯。参考学生活动中心旁的亭址校正位置。照片未读出匾额，亭名对应仍待确认。',festival,mapWay(527767759)],
+ ['02','图书馆','2026 年 10 月发布的短片开头，绿色雨篷、前排棕榈和西校区高楼同时入镜。用扇形外墙作参照，比较图书馆两侧的道路和后方坡地。','https://www.bilibili.com/video/BV1Mkp266Ey4/',mapWay(524896183)],
+ ['01','正门','左侧题石按校方近照修正为右起繁体「廣東金中」。右侧宽阶上方，绕行弯道和门口会合。','https://www.sohu.com/a/1078312493_121106875',mapWay(527767805)],
+ ['07','景观天桥','以水边照片里的深灰桥侧墙和桥墩为参照，从运动场沿桥身折向礼堂一侧。移动分界线，比较桥头与校内台地如何衔接。桥面高度仍为估计。',waterside],
+ ['08','运动场','把跑道两端作为固定参照，比较临水道路、景观天桥和背后校舍的朝向。早期航拍能看清场地长轴，近期楼群的位置另参考临湾鸟瞰。','https://www.bilibili.com/video/BV1YR4y177HL/?t=1',mapWay(527044175)],
+ ['16','看台反向','从跑道一侧回看，三跨白色篷顶下是黄色座席，两端有浅色附房。这个机位沿用上版的镜头，便于检查调整周边地形后看台和场地边缘的高差。','https://www.sohu.com/a/473761957_120574100'],
+ ['15','山海远眺','从近处的跑道沿山坡看向海湾，比较本部楼群、西校区和远岸的间隔。2025 年发布的塔山航拍提供了山脊与岸线的参照。模型压缩了海湾的纵深。','https://www.bilibili.com/video/BV15sCdBdEWf/?t=8']
 ]
-const buttons=data.map(([id,title,note,url])=>{
+const buttons=data.map(([id,title,note,url,position])=>{
  const button=document.createElement('button')
  button.textContent=title
  button.onclick=()=>{
@@ -60,8 +75,12 @@ const buttons=data.map(([id,title,note,url])=>{
   find('#right').src='after-'+id+'.webp'
   find('#left').src='before-'+id+'.webp'
   find('#right').alt=title+'，本轮精修模型'
-  find('#left').alt=title+'，上一版模型 9bd7d30'
+  find('#left').alt=title+'，上一版模型 5917842'
   find('h2').textContent=title;find('#note').textContent=note;find('#source').href=url
+  const link=find('#position')
+  link.hidden=!position
+  if(position) link.href=position
+  else link.removeAttribute('href')
   find('input').value=50;slide()
  }
  find('nav').append(button)
@@ -69,6 +88,7 @@ const buttons=data.map(([id,title,note,url])=>{
 })
 function slide(){
  const x=find('input').value
+ find('input').setAttribute('aria-valuetext','上一版 '+x+'%，本轮 '+(100-x)+'%')
  find('#bar').style.left=x+'%'
  find('#left').style.clipPath='inset(0 '+(100-x)+'% 0 0)'
 }

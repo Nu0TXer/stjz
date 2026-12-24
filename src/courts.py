@@ -7,7 +7,7 @@ def build(m):
     m.group('06 - Basketball courts')
     # Raised courts beside the sail sculpture. Their retaining wall is
     # visible above the approach to the hall in the school photographs.
-    with m.at(320.4, 29.35, 173.5):
+    with m.at(323.6, 29.35, 169.8):
         m.box(0,-3.74,-.24,43.35,7.52,39.74,'#BFB5A6')
         for sign in (-1,1):
             with m.at(sign*21.67,0,-.24,sign*pi/2):
@@ -41,8 +41,8 @@ def build(m):
                 _court(m)
     # The separate court belongs to the approach to the first teaching block.
     m.group('03 - First teaching block')
-    with m.at(18,18,156,-2.93):
-        with m.at(0,0,39.6):
+    with m.at(5.5,18,154.4,-2.93):
+        with m.at(0,0,36.9):
             with m.scaled(1.8,1.56,1.52):
                 m.box(0,.061,0,21.8,.14,18.6,'#C4544A')
                 _court(m)

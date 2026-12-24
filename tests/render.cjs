@@ -2,8 +2,8 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const src=fs.readFileSync('src/renderer.js','utf8')
 const {scenes,route,tags}=vm.runInNewContext(src+'\nModelViewer')
-assert.equal(scenes.length,22)
-assert.equal(new Set(route).size,21)
+assert.equal(scenes.length,30)
+assert.equal(new Set(route).size,29)
 assert.equal(route.at(-1),0)
 assert.ok(route.every(i=>i!==10 && scenes[i]))
 assert.ok(tags.every(([i])=>scenes[i].id>0))
@@ -17,7 +17,7 @@ const image=f=>{
 }
 const gallery=fs.readFileSync('previews/compare/index.html','utf8')
 const ids=Array.from(gallery.matchAll(/\['(\d\d)','/g),m=>m[1])
-assert.equal(new Set(ids).size,17)
+assert.equal(new Set(ids).size,27)
 for(const id of ids){
  for(const sign of ['before','after'])image('compare/'+sign+'-'+id+'.webp')
 }

@@ -42,7 +42,7 @@ def read_views():
         if len(fields) != 8 or not all(map(math.isfinite, fields)):
             raise ValueError(f'Invalid camera for {name}')
         presets.append((name, *fields))
-    if len(presets) < 22:
+    if len(presets) < 30:
         raise ValueError('Incomplete camera presets. Check the scene declarations.')
     return presets
 

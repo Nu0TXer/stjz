@@ -6,22 +6,29 @@ import sys
 from common import ROOT,browser,serve,listen
 from playwright.sync_api import sync_playwright
 
-BASE='9bd7d30'
-BASE_SHA256='700c60c7384f19a6724c60cd50333a10a89a6c26d56a3a549b18ed6e8dc12e97'
-VIEW_IDS=(15,1,4,11,12,8,13,2,7,14,16,17,18,19,20,21,22)
+BASE='591784261f260f44eb20d9c54380f49cdf016675'
+BASE_SHA256='6aaa0cc48febcd388d79581acdf45d5b072bc4cf60d68013934ed10c63f2d93c'
+CACHE=ROOT/'work'/'review'/f'{BASE[:7]}.glb'
+VIEW_IDS=(15,1,4,11,12,8,13,2,7,14,16,17,18,19,20,21,22,23,24,3,9,25,26,27,28,29,30)
 
 def previous_model():
     if len(sys.argv)>1:
-        return (ROOT/sys.argv[1]).read_bytes()
-    cached=ROOT/'work'/'before.glb'
-    if cached.is_file():
-        data=cached.read_bytes()
-        if hashlib.sha256(data).hexdigest()==BASE_SHA256:
-            return data
+        data=(ROOT/sys.argv[1]).read_bytes()
+        if hashlib.sha256(data).hexdigest()!=BASE_SHA256:
+            print(f'Custom baseline differs from {BASE[:7]}. Update the comparison labels before publication.',file=sys.stderr)
+        return data
+    for cached in (CACHE,ROOT/'work'/'before.glb'):
+        if cached.is_file():
+            data=cached.read_bytes()
+            if hashlib.sha256(data).hexdigest()==BASE_SHA256:
+                return data
     try:
-        return subprocess.check_output(['git','show',f'{BASE}:stjz.glb'],cwd=ROOT)
+        data=subprocess.check_output(['git','show',f'{BASE}:stjz.glb'],cwd=ROOT)
     except (OSError,subprocess.CalledProcessError) as exc:
-        raise SystemExit(f'Provide stjz.glb from {BASE} as work/before.glb or a command-line path.') from exc
+        raise SystemExit(f'Provide stjz.glb from {BASE} at {CACHE} or pass a command-line path.') from exc
+    if hashlib.sha256(data).hexdigest()!=BASE_SHA256:
+        raise SystemExit(f'Unexpected SHA-256 for {BASE}:stjz.glb')
+    return data
 
 old=previous_model()
 new=(ROOT/'stjz.glb').read_bytes()
@@ -33,6 +40,8 @@ with serve() as url, sync_playwright() as p:
     errors=listen(page)
     page.goto(url)
     page.wait_for_function('!!g')
+    if not page.evaluate("scenes[22]?.name==='五一楼' && scenes[23]?.name==='一二九楼'"):
+        raise SystemExit('Rebuild dist with the 五一楼 and 一二九楼 cameras before replacing any comparison images.')
     for key,model in [('before',old),('after',new)]:
         page.evaluate('''data=>{
           window.cameraCanvas=document.createElement('canvas')
@@ -40,7 +49,7 @@ with serve() as url, sync_playwright() as p:
         }''',base64.b64encode(model).decode())
         for k in VIEW_IDS:
             data=page.evaluate('''i=>{
-              // Image 16 predates scenes[16] and keeps its own reverse grandstand view.
+              // Image 16 has a dedicated camera. Images 17–30 use scenes[16]–scenes[29].
               const cam=i===16?{x:(557-320)/4.8,y:8/4.8,z:(286-185)/4.8,a:-2.32,e:.42,w:33,h:19}:scenes[i>16?i-1:i]
               if(!cam) throw new Error('Missing camera for comparison '+i+'. Rebuild dist first.')
               checkView.draw(cam,1120,700,1)

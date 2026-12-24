@@ -23,7 +23,7 @@ with serve() as url, sync_playwright() as p:
         print('menu',w,h,issues if any(issues) else 'ok',flush=True)
         assert not any(issues), (w,h,issues)
         tab.locator('#all').click()
-    for k in range(22):
+    for k in range(30):
         tab.locator('#all').click()
         tab.locator('#menu button',has_text=tab.evaluate('i=>scenes[i].name',k)).click()
         tab.wait_for_function('i=>loc===i&&!travel',arg=k)
@@ -37,7 +37,7 @@ with serve() as url, sync_playwright() as p:
           history.replaceState(null,'',location.pathname)
           return ok
         }""",key), k
-        if k not in (4,11,12,13,14,16,17,18,19,20):continue
+        if k not in (3,4,11,12,13,14,16,17,18,19,20,22,23,24,26,27,28,29):continue
         ids=tab.evaluate("""()=>{
           const wanted=scenes[loc].id, ids=[]
           for(const [u,v] of [[.5,.5],[.46,.47],[.56,.54],[.52,.61],[.4,.4],[.6,.6]]){

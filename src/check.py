@@ -9,7 +9,7 @@ assert hashlib.sha256(s.encode()).hexdigest()[:14] in sw
 payload=gzip.decompress(base64.b64decode(s.split('<script id="data" type="text/plain">')[1].split('</script>')[0]))
 assert payload[:len(b)]==b
 images=json.loads(s.split('<script id="fallback" type="application/json">')[1].split('</script>')[0])
-assert len(images)==22
+assert len(images)==30
 for i,im in enumerate(images):
     raw=base64.b64decode(im.split(',')[1])
     assert raw[8:12]==b'WEBP' and raw==(r/'previews'/'fallback'/f'{i:02}.webp').read_bytes()
@@ -19,10 +19,10 @@ assert b[:4]==b'glTF' and len(b)==struct.unpack_from('<I',b,8)[0]
 length=struct.unpack_from('<I',b,12)[0]
 doc=json.loads(b[20:20+length])
 assert doc['asset']['version']=='2.0'
-assert len(doc['nodes'])==len(doc['meshes'])==24
+assert len(doc['nodes'])==len(doc['meshes'])==31
 assert doc['materials'][0]['doubleSided']
 assert len(b)==28+length+doc['buffers'][0]['byteLength']
-assert {int(m['name'][:2]) for m in doc['meshes']}==set(range(1,25))
+assert {int(m['name'][:2]) for m in doc['meshes']}==set(range(1,32))
 n=0
 for mesh in doc['meshes']:
     prim=mesh['primitives'][0]
@@ -39,4 +39,4 @@ for mesh in doc['meshes']:
     assert all(math.isfinite(x) for x in P['min']+P['max'])
     n+=P['count']//3
 assert len(payload)==len(b)+n*3 and max(payload[len(b):])<=16
-print(len(doc['meshes']),'mesh groups,',n,'triangles, embedded model and 22 posters match.')
+print(len(doc['meshes']),'mesh groups,',n,'triangles, embedded model and 30 posters match.')

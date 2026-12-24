@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>礐石校园 · 建筑逐栋核对</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1320px;margin:auto;padding:clamp(12px,1.7vw,28px);background:#f7f5ed;color:#143f37;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+a{color:#096050;text-underline-offset:4px}a:hover{color:#a64120}
+header,.tools,.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-top:3px solid;padding:12px 0 7px}
+h1,h2{font-family:Georgia,"Songti SC",serif;line-height:1.35;margin:0}h1{font-size:clamp(24px,3vw,38px)}h2{font-size:clamp(19px,2vw,25px)}
+p{margin:5px 0 10px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(236px,21%);gap:22px;margin:12px 0 20px}
+button{color:inherit;background:transparent;border:0;padding:8px;font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #c47721;outline-offset:-3px}
+button:hover{background:#d6e4d9}
+button[aria-pressed=true]{background:#17483f;color:#fffbf2}
+section{min-width:0}
+.tools{font-size:14px;margin-bottom:8px}
+.tools button,.pager button{background:#e2ebe0;padding:6px 12px}
+.tools button[aria-pressed=true]{background:#17483f}
+.tools span{color:#466159}
+figure{margin:0;overflow:hidden;background:#e5ebe1;position:relative}
+svg{display:block;width:100%;aspect-ratio:1.6;touch-action:manipulation}
+polygon{stroke:#fff8de;fill:#084a4344;stroke-width:2;cursor:pointer;vector-effect:non-scaling-stroke}
+polygon.rebuilt{fill:#c75a2166;stroke:#ffdd79;stroke-dasharray:5 2}
+polygon:hover{fill:#fcbe42a6}
+polygon.active{fill:#ed672d99;stroke:#fff;stroke-width:2.6;filter:drop-shadow(0 0 2px #501800)}
+#pointer{pointer-events:none;paint-order:stroke;stroke:#fff9e9;stroke-width:2;fill:#b03e18}
+#pointer text{fill:white;stroke:none;font:700 18px system-ui}
+aside{position:relative;background:#eef0e6}
+.pager{height:46px;padding:0 6px;background:#dce7da;font-variant-numeric:tabular-nums}
+.pager button{font-size:20px;padding:0 14px;background:transparent}
+nav{position:absolute;inset:46px 0 0;overflow-y:auto;scrollbar-color:#819a8d transparent;scrollbar-width:thin}
+nav button{display:flex;text-align:left;width:100%;gap:10px;border-bottom:1px solid #d2ded0;padding:10px 12px;align-items:center}
+nav b{font:600 13px/1.7 ui-monospace,monospace;opacity:.77}
+article{display:grid;grid-template-columns:clamp(138px,25%,220px) minmax(0,1fr);gap:18px;margin-top:17px;align-items:start}
+article img{display:block;width:100%;aspect-ratio:1.6;object-fit:cover}
+small,footer{color:#50665c;font-size:13px}
+article a{margin-right:16px;display:inline-block}footer{border-top:1px solid #b6c6bc;padding-top:14px}
+@media(max-width:880px){
+ main{display:block}aside{margin-top:15px}nav{position:static;max-height:290px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ nav button{font-size:14px;line-height:1.4;gap:5px;padding:8px}polygon{stroke-width:1.1}polygon.active{stroke-width:1.9}
+}
+@media(max-width:560px){
+ body{font-size:14px}.tools{gap:5px}.tools button{padding:6px 9px}.tools span{font-size:12px}header{gap:4px}
+ article{grid-template-columns:32% minmax(0,1fr);gap:10px;margin-top:12px}
+ small{font-size:12px}article a{margin-right:10px}nav button{font-size:13px}
+}
+</style>
+<header><h1>礐石校园 · 逐栋核对</h1><a href="locations.html">返回地标索引 ↗</a></header>
+<p>旧图记录了 <strong>32 处建筑轮廓</strong>。模型中有 31 处对应，西区 1 处按改建后影像表现。旧图不能覆盖全部现状。</p>
+<main>
+<section>
+<div class="tools"><span>白线为历史轮廓，虚线为改建地块</span><div>
+<button id="trace" aria-pressed="true">轮廓</button>
+<button id="zoom" aria-pressed="false">放大选区</button></div></div>
+<figure><svg viewBox="0 0 1440 900" aria-label="模型俯视与旧图建筑外轮廓，亦可从清单选择">
+<image href="plan-zoom.webp" width="1440" height="900"/>
+<g id="outlines"></g>
+<g id="pointer"><path d="M0 0L-7 -12A19 19 0 1 1 7 -12Z"/><text y="-23" text-anchor="middle"></text></g>
+</svg></figure>
+<article aria-live="polite">
+<img id="preview" alt="">
+<div><small id="meta"></small><h2></h2><p id="note"></p><a id="open">看三维近景 ↗</a><a id="source" target="_blank" rel="noreferrer">查原轮廓 ↗</a></div>
+</article>
+</section>
+<aside><div class="pager"><button id="prev" aria-label="上一处">←</button><strong></strong><button id="next" aria-label="下一处">→</button></div>
+<nav aria-label="旧图建筑清单"></nav></aside>
+</main>
+<footer>选择一栋楼或点击轮廓，可放大查看模型和旧图的差异。邻近建筑共用近景。楼名和功能有待核实，图幅上方不代表正北。历史轮廓来自 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>，遵循 <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>，标注日期为地图编辑日。</footer>
+<script>
+const rows=/*BUILDINGS*/
+const el=s=>document.querySelector(s), two=n=>String(n).padStart(2,'0')
+const nav=el('nav'), svg=el('svg'), lines=el('#outlines')
+let current=0,zoom=false,visible=true
+const buttons=[],paths=[]
+rows.forEach(({ring,name,way},i)=>{
+ const path=document.createElementNS('http://www.w3.org/2000/svg','polygon')
+ path.setAttribute('points',ring.map(p=>p.join(',')).join(' '))
+ if(way===527044125)path.classList.add('rebuilt')
+ path.onclick=()=>show(i)
+ lines.append(path);paths.push(path)
+ const b=document.createElement('button'),number=document.createElement('b')
+ number.textContent=two(i+1)
+ b.append(number,name);b.onclick=()=>show(i)
+ nav.append(b);buttons.push(b)
+})
+function frame(){
+ const box=paths[current].getBBox(),cx=box.x+box.width/2,cy=box.y+box.height/2
+ const s=zoom?3:1
+ const x=Math.max(0,Math.min(1440-1440/s,cx-720/s)),y=Math.max(0,Math.min(900-900/s,cy-450/s))
+ svg.setAttribute('viewBox',[x,y,1440/s,900/s].join(' '))
+ el('#pointer').setAttribute('transform','translate('+cx+' '+box.y+') scale('+(Math.min(1.9,Math.max(1,910/svg.clientWidth))/s)+')')
+}
+function show(i){
+ current=(i+rows.length)%rows.length
+ const {way,edited,name,picture,group,note,view}=rows[current]
+ paths.forEach((path,k)=>path.classList.toggle('active',k===current))
+ buttons.forEach((b,k)=>b.setAttribute('aria-pressed',k===current))
+ el('.pager strong').textContent=two(current+1)+' / '+rows.length
+ el('#pointer text').textContent=two(current+1)
+ el('#meta').textContent='模型组 '+group+' · 旧图编辑于 '+edited
+ el('h2').textContent=name
+ el('#note').textContent=note
+ el('#source').href='https://www.openstreetmap.org/way/'+way
+ el('#open').href='../dist/index.html#v3/'+view
+ el('#preview').src=picture+'.webp'
+ el('#preview').alt=name+'所在区域'
+ const r=buttons[current].getBoundingClientRect(),v=nav.getBoundingClientRect()
+ if(r.bottom>v.bottom||r.top<v.top)nav.scrollTop+=r.top-v.top-(v.height-r.height)/2
+ frame()
+}
+el('#zoom').onclick=e=>{
+ zoom=!zoom;e.currentTarget.setAttribute('aria-pressed',zoom)
+ e.currentTarget.textContent=zoom?'查看全图':'放大选区';frame()
+}
+el('#trace').onclick=e=>{
+ visible=!visible;e.currentTarget.setAttribute('aria-pressed',visible)
+ for(const o of [lines,el('#pointer')])o.style.visibility=visible?'visible':'hidden'
+}
+el('#prev').onclick=()=>show(current-1)
+el('#next').onclick=()=>show(current+1)
+window.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(current+(e.key==='ArrowLeft'?-1:1))}
+})
+window.addEventListener('resize',frame)
+function selectHash(){
+ const i=rows.findIndex(r=>r.way===Number(location.hash.slice(1)))
+ show(i<0?0:i)
+}
+window.addEventListener('hashchange',selectHash)
+selectHash()
+</script></html>

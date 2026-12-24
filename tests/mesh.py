@@ -34,6 +34,9 @@ assert centre(3)[2]>centre(20)[2] and centre(6)[0]<centre(11)[0]<centre(5)[0]
 assert hulls[20][1,1]<hulls[21][1,1]
 assert centre(23)[0]<centre(8)[0] and centre(23)[2]<centre(18)[2]
 assert centre(11)[0]<centre(24)[0] and centre(24)[2]<centre(5)[2]
-assert centre(14)[0]<centre(21)[0] and centre(14)[2]>centre(10)[2]
+assert centre(14)[2]>centre(19)[2]>centre(10)[2]
+assert centre(21)[0]<centre(25)[0]<centre(10)[0]
+assert centre(26)[2]<centre(11)[2] and centre(26)[0]<centre(11)[0]
+assert centre(19)[0]<centre(27)[0]<centre(23)[0] and centre(27)[2]>centre(23)[2]
 print('Area, finiteness and campus layout regression checks passed.')
 

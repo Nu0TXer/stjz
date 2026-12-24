@@ -13,7 +13,7 @@ const parts=doc.meshes.map(m=>{
 })
 const fields=['x','y','z','a','e','w','h']
 const run=(w,h)=>{
- const home=w<h?{...scenes[0],x:1,z:1,a:1.28,e:.8,w:93}:scenes[0]
+ const home=w<h?{...scenes[0],x:-7,z:11,a:1.29,e:.92,w:117}:scenes[0]
  let prior=home,least=Infinity,nearest='',samples=0
  for(const k of route){
   const end=k===0?home:scenes[k]

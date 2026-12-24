@@ -174,38 +174,6 @@ def _second(m, letters=None):
         box(x, 28.62, -1.65, 6.85, .46, 7.12, TILE)
 
 
-def _second_return(m):
-    """Return on the higher terrace near the laboratory, OSM way 527044092."""
-    box = m.box
-    with m.at(159,33,129,1.714):
-        # End of the gallery joins the main bar on its third level.
-        box(-20,-5.6,0,13.5,11.4,12.94,'#ADA893')
-        box(0,-.66,0,52.98,1.62,12.68,SHADE)
-        box(0,9.99,0,52.77,20,10.37,TRIM)
-        for side in (-1,1):
-            with m.at(0,0,5.185*side,pi if side<0 else 0):
-                for k in range(4):
-                    for j in range(-4,5):
-                        _window(m,5.82*j,2.58+k*5,4.73,3.21,3,k+j)
-                    if side>0:
-                        box(0,.21+5*k,1.04,52.93,.42,2.36,WHITE)
-                        box(0,1.01+5*k,2.07,52.84,1.24,.27,PEACH)
-                        box(0,1.66+5*k,2.07,52.92,.16,.38,WHITE)
-                    else:
-                        _panel(m,0,.49+k*5,.12,52.79,.94,ROSE)
-                for j in range(10):
-                    box((j-4.5)*5.82,10,2.04 if side>0 else .17,
-                        .56,20,.54,WHITE)
-        with m.at(26.38,0,0,pi/2):
-            for k in range(4):
-                _window(m,0,2.54+k*5,7.77,3.13,4,k)
-                box(0,.47+k*5,.08,10.5,.88,.26,ROSE)
-        box(0,20.25,.96,53.54,.54,13.49,WHITE)
-        box(0,20.63,.96,52.95,.26,12.9,'#96A4A4')
-        for z in (-5.48,7.41):
-            box(0,20.77,z,53.38,.91,.47,TILE)
-
-
 def _ring(m, radius, depth, y, h, color, span=.485, n=16, centre=26):
     """Concentric ribbon with a soffit, cap and returns. Curvature in plan."""
     def point(i, r, v):
@@ -226,70 +194,109 @@ def _ring(m, radius, depth, y, h, color, span=.485, n=16, centre=26):
             m.quad(b,c,g,f,color)
 
 
-def _third(m):
-    """Pale stone end walls, continuous concave galleries and axial stair."""
-    box = m.box
-    # Half-buried podium joins the high level at the rear and the central
-    # flight below. The two cheeks carry the projecting masonry walls.
-    box(0, -7.12, -.23, 40.72, 14.14, 23.91, '#B2A995')
-    box(0, -.08, -.22, 40.97, .31, 24.22, '#D5CEC1')
-    # The long return runs away from the court towards the dining area.
-    # Its opposite number is shorter. Retain the pillars and recessed
-    # gallery on the court side, and step the base down to the terrace.
-    for side,depth,bays in ((-1,10.4,2),(1,24.3,5)):
-        x=side*15.16
-        z=-5.26-depth/2
-        box(x,-7.01,z,10.76,14.11,depth+.24,'#B7AF9F')
-        box(x,11.07,z,10.14,22.14,depth,MARBLE)
-        box(x,22.37,z,10.65,.56,depth+.06,WHITE)
-        box(x,22.73,z,10.34,.24,depth-.28,SLATE)
-        for face in (-1,1):
-            with m.at(x+face*5.07,0,z,face*pi/2):
+def _third_wings(m):
+    """Short court wing, transverse link and long wing with a rounded rear."""
+    box=m.box
+    # The semicircular cap is visible from above in the school night view.
+    for side,x,front,back,w,bays in [(-1,-26.6,-6.5,-16.3,14.05,2),
+                                     (1,25.15,-4.5,-39.8,14.88,7)]:
+        mid=(front+back)/2
+        length=front-back
+        box(x,-6.97,mid,w+.6,14,length+.32,'#ACAA9F')
+        box(x,13.31,mid,w,26.62,length,MARBLE)
+        for sign in (-1,1):
+            with m.at(x+sign*w/2,0,mid,sign*pi/2):
                 for k in range(4):
-                    for j in range(bays):
-                        _window(m,depth*((j+.5)/bays-.5),2.83+5.22*k,
-                                3.82,3.13,3,j+k)
-                    box(0,.51+5.22*k,.12,depth,.32,.43,TRIM)
-                box(0,21.49,.01,depth,.43,.68,STONE)
-        with m.at(x,0,z-depth*.5,pi):
-            for k in range(4):
-                _window(m,0,2.86+5.19*k,7.23,3.25,4,k)
-        # Long courses, buttresses and a planted toe along the exposed
-        # retaining wall. The uphill ends disappear into the higher shelf.
-        length=depth+16.8
-        with m.at(side*20.57,0,3.2-depth/2,side*pi/2):
+                    for i in range(bays):
+                        _window(m,length*((i+.5)/bays-.5),3.36+6.14*k,
+                                3.86,3.71,3,i+k)
+                    box(0,.54+6.14*k,.13,length,.45,.4,TRIM)
+                    box(0,5.54+6.14*k,.155,length,.22,.51,STONE)
+                for y in (24.93,26.54):
+                    box(0,y,.19,length+.26,.44,.76,WHITE)
+        if side<0:
+            with m.at(x,0,back,pi):
+                for k in range(4):
+                    _window(m,0,3.15+k*6.16,w-2.32,3.31,6,k)
+        # Grey roof deck, short seams and stone curb.
+        box(x,26.94,mid,w+.92,.63,length+.14,WHITE)
+        box(x,27.33,mid,w-.31,.23,length-.05,'#849091')
+        for j in range(1,bays):
+            box(x,27.48,front-length*j/bays,w-.31,.055,.139,'#9AA7A6')
+        for sign in (-1,1):
+            box(x+sign*w*.49,27.61,mid,.51,.76,length+.37,TRIM)
+        if side>0:
+            # The day panorama resolves a segmented dark rectangle at the
+            # rear. Do not infer the equipment type from this view.
+            for i in range(6):
+                for j in range(3):
+                    box(x+(j-1)*4.18,27.55,back+2.5+i*4.71,3.94,.15,4.46,
+                        ('#687778','#707D7F')[(i+j)%2])
+        with m.at(x+side*(w/2+.24),0,mid,side*pi/2):
             box(0,-6.63,-.22,length,13.36,.48,'#BFB7A6')
             for j in range(1,9):
                 _panel(m,0,-1.5*j,.046,length,.097,'#A49986')
-            for j in range(bays+3):
-                u=length*((j+.5)/(bays+3)-.5)
+            for j in range(bays):
+                u=length*((j+.5)/bays-.5)
                 box(u,-6.57,.18,.47,13.31,.58,'#D4CEBD')
-                box(u,-12.55,.89,4.34,1.22,1.92,'#758D52')
             box(0,-.1,.16,length+.12,.39,.74,TRIM)
-    for s in (-1, 1):
-        box(s*15.11, -6.59, 12.62, 10.13, 13.24, 3.12, '#BCB2A3')
-        # Low outer balustrades and coursed retaining stone break up the
-        # otherwise blank edge of the platform at the head of the stair.
-        box(s*15.13,-.16,14.17,10.43,.44,.69,TRIM)
-        for k in range(11):
-            _panel(m,s*15.11,-1.18-k,14.22,10.03,.091,'#9D9787')
-            for j in range(3):
-                _panel(m,s*(11.64+k%2*1.24+2.82*j),-.69-k,14.23,
-                       .069,.91,'#9D9787')
-        if s<0:
-            box(s*15.11,-11.92,14.63,9.55,1.89,1.72,'#648852')
-            box(s*15.11,-13.08,14.63,9.97,.83,2.05,STONE)
-        for k in range(5):
-            box(s*(10.31+2.4*k),.88,14.27,.11,1.93,.11,RAIL)
-        for y in (.72,1.27,1.8):
-            box(s*15.1,y,14.27,9.77,.105,.105,RAIL)
-        # Globes on the upper promenade in the school festival photographs.
-        with m.at(16.54*s,0,13.69):
-            box(0,2.06,0,.16,4.13,.16,RAIL)
-            for j in (-1,0,1):
-                y=4.98-.68*abs(j)
-                m.beam((0,3.67,0),(.79*j,y,0),.085,RAIL,5)
-                m.beam((.79*j,y-.04,0),(.79*j,y+.57,0),.34,'#FFF4CA',7)
+    with m.at(25.15,0,-39.8):
+        _ring(m,.08,7.39,-13.6,40.15,MARBLE,pi/2,16,0)
+        for k in range(4):
+            y=6.14*k
+            _ring(m,7.48,.105,y+1.47,3.78,'#64828B',pi/2,16,0)
+            _ring(m,7.48,.24,y+.33,.43,WHITE,pi/2,16,0)
+            for j in range(-8,9):
+                t=j*pi/16
+                with m.at(7.59*sin(t),y,-7.59*cos(t),-t):
+                    box(0,3.32,0,.38 if j%2==0 else .094,3.87,.26,TRIM)
+        _ring(m,.04,7.86,26.52,.82,WHITE,pi/2,16,0)
+        _ring(m,.04,7.21,27.31,.18,'#849091',pi/2,16,0)
+        _ring(m,7.18,.49,27.4,.57,TRIM,pi/2,16,0)
+    # Straight rear link keeps the centre of the building set back.
+    box(-.4,-6.91,-18.58,38.08,13.9,10.46,'#BFB7A6')
+    box(-.4,12.45,-18.58,38.08,24.94,10.46,MARBLE)
+    with m.at(-.4,0,-23.81,pi):
+        for k in range(4):
+            for j in range(-3,4):
+                _window(m,j*5.25,3.35+6.09*k,4.23,3.54,3,j+k)
+            box(0,.55+6.09*k,.19,38.02,.67,.48,TRIM)
+    box(-.4,25.14,-18.72,38.57,.49,10.64,'#A3AAA5')
+    box(-.4,25.64,-23.93,38.63,.75,.38,WHITE)
+
+
+def _third(m):
+    """Set the courtyard axis at x=352, with the shoulder of the stair at z=140."""
+    box = m.box
+    box(-.5,-7.12,-1.83,67.22,14.14,27.93,'#B2A995')
+    box(-.5,-.08,-1.83,67.41,.31,27.88,'#D5CEC1')
+    _third_wings(m)
+    for s in (-1,1):
+        box(s*21.73,-6.59,12.62,23.87,13.24,3.12,'#BCB2A3')
+        box(s*21.73,-.08,12.62,23.87,.31,3.12,'#D5CEC1')
+        with m.at(s*9.89,0,0),m.scaled(2.28,1,1),m.at(-s*10,0,0):
+            # Low outer balustrades and coursed retaining stone break up the
+            # otherwise blank edge of the platform at the head of the stair.
+            box(s*15.13,-.16,14.17,10.43,.44,.69,TRIM)
+            for k in range(11):
+                _panel(m,s*15.11,-1.18-k,14.22,10.03,.091,'#9D9787')
+                for j in range(3):
+                    _panel(m,s*(11.64+k%2*1.24+2.82*j),-.69-k,14.23,
+                           .069,.91,'#9D9787')
+            if s<0:
+                box(s*15.11,-11.92,14.63,9.55,1.89,1.72,'#648852')
+                box(s*15.11,-13.08,14.63,9.97,.83,2.05,STONE)
+            for k in range(5):
+                box(s*(10.31+2.4*k),.88,14.27,.11,1.93,.11,RAIL)
+            for y in (.72,1.27,1.8):
+                box(s*15.1,y,14.27,9.77,.105,.105,RAIL)
+            # Globes on the upper promenade in the school festival photographs.
+            with m.at(16.54*s,0,13.69):
+                box(0,2.06,0,.16,4.13,.16,RAIL)
+                for j in (-1,0,1):
+                    y=4.98-.68*abs(j)
+                    m.beam((0,3.67,0),(.79*j,y,0),.085,RAIL,5)
+                    m.beam((.79*j,y-.04,0),(.79*j,y+.57,0),.34,'#FFF4CA',7)
     # The stone wall continues behind the two flights. Block out its garden
     # ledges independently so the outside ends no longer hang in the air.
     for side in (-1,1):
@@ -307,36 +314,43 @@ def _third(m):
         box(x,.39,13.19,.82,.73,.82,STONE)
         m.beam((x,.69,13.19),(x,13.8,13.19),.107,RAIL,6,.063)
         box(x,13.81,13.19,.18,.16,.18,BRASS)
-    # An open ground arcade. Recessed window wall sits behind three floors.
-    _ring(m, 27.6, 6.71, .1, 5.22, '#84908C')
-    _ring(m, 24.57, 9.71, 5.32, 15.62, MARBLE)
-    for i in range(-4, 5):
-        t = i*.113
-        with m.at(sin(t)*21.98, 0, 26-cos(t)*21.98, -t):
-            if i % 2 == 0:
-                box(0, 2.76, 0, .74, 5.52, .97, STONE)
-            box(0, 12.97, 0, .4, 15.45, .52, MARBLE)
-        for k in range(3):
-            with m.at(sin(t)*24.49, 5.39+5.17*k, 26-cos(t)*24.49, -t):
-                _window(m, 0, 2.65, 2.58, 3.42, 2, i+k)
-                if (i+k)%4==0:
-                    box(0, 1.78, .37, 1.23, .76, .62, '#BCC5C3')
-                    _panel(m, 0, 1.78, .7, .74, .52, '#909E9A')
-        with m.at(sin(t)*34.3, 0, 26-cos(t)*34.3, pi-t):
-            for k in range(4):
-                _window(m, 0, 2.8+5.19*k, 3.11, 2.62, 2, k)
-    for k in range(4):
-        y = 5.25+5.17*k
-        _ring(m, 21.42, 3.89, y, .45, MARBLE)
-        _ring(m, 21.32, .39, y+.47, 1.16, '#DFDCD5')
-        _ring(m, 21.21, .55, y+1.63, .15, WHITE)
-        _ring(m, 21.18, .61, y+.09, .17, SHADE)
-    _ring(m, 21.38, 13.03, 21.24, .23, SLATE)
-    _ring(m, 34.21, .37, 21.29, .89, STONE)
+    # On the school panorama the upper arc rises above a tall columned
+    # lobby. Recess the glazing behind the line of columns, at street level.
+    with m.at(0,0,-7.67),m.scaled(1.82,1.17,1.31):
+        # An open ground arcade. Recessed window wall sits behind three floors.
+        _ring(m, 27.6, 6.71, .1, 5.22, '#84908C')
+        for j in range(-3,4):
+            t=j*.111
+            with m.at(sin(t)*27.52,0,26-cos(t)*27.52,-t):
+                _window(m,0,2.53,2.78,4.86,2,j,
+                        glass=('#34555C','#39565B','#2F4F5B'))
+                box(0,4.7,.13,2.93,.21,.32,STONE)
+                box(0,.22,.06,3.01,.38,.38,'#A39380')
+        _ring(m, 24.57, 9.71, 5.32, 15.62, MARBLE)
+        for i in range(-4, 5):
+            t = i*.113
+            with m.at(sin(t)*21.98, 0, 26-cos(t)*21.98, -t):
+                if i % 2 == 0:
+                    box(0, 2.76, 0, .74, 5.52, .97, STONE)
+                box(0, 12.97, 0, .4, 15.45, .52, MARBLE)
+            for k in range(3):
+                with m.at(sin(t)*24.49, 5.39+5.17*k, 26-cos(t)*24.49, -t):
+                    _window(m, 0, 2.65, 2.58, 3.42, 2, i+k)
+                    if (i+k)%4==0:
+                        box(0, 1.78, .37, 1.23, .76, .62, '#BCC5C3')
+                        _panel(m, 0, 1.78, .7, .74, .52, '#909E9A')
+        for k in range(4):
+            y = 5.25+5.17*k
+            _ring(m, 21.42, 3.89, y, .45, MARBLE)
+            _ring(m, 21.32, .39, y+.47, 1.16, '#DFDCD5')
+            _ring(m, 21.21, .55, y+1.63, .15, WHITE)
+            _ring(m, 21.18, .61, y+.09, .17, SHADE)
+        _ring(m, 21.38, 13.03, 21.24, .23, SLATE)
+        _ring(m, 34.21, .37, 21.29, .89, STONE)
     # Narrow canopy over the portal and the tapered sculpture at the landing.
-    box(0,4.81,5.21,13.1,.36,5.94,STONE)
+    box(0,5.52,3.31,15.2,.46,8.72,STONE)
     for i in range(-4,5):
-        box(i*1.45,5.12,5.22,.16,.3,6.08,WHITE)
+        box(i*1.73,5.87,3.31,.16,.3,8.78,WHITE)
     box(0,.38,9.33,4.54,.66,2.12,'#ACADA1')
     for s in (-1,1):
         for j in range(9):
@@ -352,7 +366,7 @@ def _third(m):
     for s in (-1,1):
         # A blank central panel with a toothed ashlar border, using real
         # raised stones in the silhouette and small reveals in the frieze.
-        with m.at(15.03*s, 0, 13.37):
+        with m.at(-26.6 if s<0 else 25.15,0,12.0 if s<0 else 14.0), m.scaled(1.43 if s<0 else 1.52,1.17,1):
             box(0,11.41,-9.33,9.79,22.82,18.66,MARBLE)
             box(0,10.8,.15,7.52,21.46,.44,'#E7E4DD')
             for sign in (-1,1):
@@ -385,8 +399,24 @@ def _third(m):
                             _window(m, 4.22*j, 2.82+5.23*k, 6.06, 3.36, 4, j+k)
                     for j in range(-3,4):
                         box(2.09*j,10.79,.18,.29,21.34,.38,TRIM)
+            with m.at(-s*4.895,0,-9.33,-s*pi/2):
+                for k in range(4):
+                    for j in (-1,0,1):
+                        _window(m,j*5.72,2.91+5.22*k,4.22,3.07,3,j-k)
+                    box(0,k*5.22+.6,.14,18.74,.34,.33,TRIM)
+                for j in range(4):
+                    box((j-1.5)*5.72,10.44,.28,.36,20.88,.37,WHITE)
     # Side flight from the upper landing towards the back of Zhonghe Hall.
     # The mapped pedestrian branch is OSM way 527767731. Rise is estimated.
+    for side in (-1,1):
+        with m.at(-34.11 if side<0 else 33.11,0,3.91,side*pi/2):
+            box(0,-6.61,-.35,17.56,13.22,.79,'#B7AF9E')
+            for i in range(9):
+                _panel(m,0,-.79-i*1.45,.074,17.41,.085,'#9F988A')
+                for j in range(-2,3):
+                    _panel(m,3.58*j+(i%2)*1.26,-1.48-i*1.45,.081,.07,1.31,'#9F988A')
+            box(0,-.12,.1,17.66,.37,.73,STONE)
+    box(0,-6.62,13.2,17.86,13.31,2.52,STONE)
     box(8.8,-6.63,15.03,2.96,13.38,6.59,'#B6B2A4')
     box(8.78,.052,15.06,3.24,.22,6.63,STONE)
     for k in range(30):
@@ -406,29 +436,29 @@ def _third(m):
     # outside of the treads along the actual inclined sections.
     for segment in (0,1):
         y0 = -13.24+segment*6.65
-        z0 = 35.74-segment*12
+        z0 = 38.74-segment*13.5
         for k in range(16):
             height = y0+(k+1)*6.65/16
-            box(0,(height-13.54)/2,z0-(k+.5)*.66,11.84,height+13.54,.663,
+            box(0,(height-13.54)/2,z0-(k+.5)*.75,11.84,height+13.54,.753,
                 (STEP,'#C4B7A1')[k%2])
-        box(0,(y0+6.65-13.54)/2,z0-11.28,11.86,y0+6.65+13.54,1.46,STONE)
+        box(0,(y0+6.65-13.54)/2,z0-12.75,11.86,y0+6.65+13.54,1.51,STONE)
         for s in (-1,1):
             for x,dy,w,c in ((6.16,.04,.42,STONE),(6.16,1.64,.11,RAIL),
                              (6.16,1.04,.068,RAIL),
                              (7.44,.23,.94,'#64854C')):
-                m.beam((x*s,y0+dy+.39,z0),(x*s,y0+6.65+dy,z0-10.57),w,c,5)
-                box(x*s,y0+6.65+dy,z0-11.28,2*w,2*w,1.51,c)
+                m.beam((x*s,y0+dy+.39,z0),(x*s,y0+6.65+dy,z0-12.01),w,c,5)
+                box(x*s,y0+6.65+dy,z0-12.75,2*w,2*w,1.54,c)
             for k in range(5):
-                box(6.16*s,y0+1.22+1.56*k,z0-.05-k*2.63,.13,1.51,.14,RAIL)
+                box(6.16*s,y0+1.22+1.56*k,z0-.05-k*2.98,.13,1.51,.14,RAIL)
             for k in range(5):
                 h = y0+1.39+1.31*k
-                box(7.06*s,(h-13.31)/2,z0-(k+.5)*2.4,2.13,h+13.31,2.4,'#7C9258')
+                box(7.06*s,(h-13.31)/2,z0-(k+.5)*2.7,2.13,h+13.31,2.7,'#7C9258')
 
 
 def _dining(m):
     """Long roadside block and a rounded neighbouring volume. Uses inferred."""
     box = m.box
-    with m.at(426, 18, 146, .785):
+    with m.at(430,18,144,.793),m.scaled(1.045,1,1.26):
         box(0,.49,0,59.51,11.05,14.48,'#B2B4A6')
         box(0,12.45,0,59.53,13.23,14.51,STONE)
         for k in range(4):
@@ -439,6 +469,10 @@ def _dining(m):
                         _window(m,5.19*i,2.51,4.74,2.9,4,i+k)
                     box(0,.5,.1,59.69,.66,.44,WHITE)
                     if side==1:
+                        # Continuous spandrel courses are most legible on
+                        # the long facade in the school panorama.
+                        box(0,4.13,.16,58.95,.28,.47,'#E5C1AC')
+                        box(0,3.84,.23,58.96,.12,.56,TRIM)
                         for j in range(-5,6,2):
                             box(j*5.19-2.595,2.45,.24,.48,4.83,.55,ROSE)
                         if k==3:
@@ -484,7 +518,7 @@ def _dining(m):
         box(0,23.38,3.23,44.66,.67,.71,ROSE)
     # A second, independent hall runs across the slope on the opposite
     # diagonal. The rounded bays at the road end are a visual inference.
-    with m.at(408,22,96,-.82):
+    with m.at(411,22,89,-.805),m.at(.05,0,-6.46),m.scaled(1.394,1,1.53):
         box(-6,-9.37,0,34.36,18.91,18.14,'#B3AD9C')
         box(-6,9.42,0,34.24,18.87,18.04,STONE)
         for side in (-1,1):
@@ -501,11 +535,34 @@ def _dining(m):
             for k in range(4):
                 for j in (-1,0,1):
                     _window(m,j*5.53,2.53+4.71*k,4.77,3.16,4,k-j)
+        # Stepped corner and vertically grouped openings at the exposed
+        # outer end. Keep the rail clear of the near circular return.
+        with m.at(11.13,0,-4.72,pi/2):
+            box(0,9.52,.04,8.78,19.04,.28,WHITE)
+            for k in range(4):
+                y=k*4.71
+                for j in (-1,1):
+                    _window(m,j*2.04,y+2.55,3.4,3.14,3,j+k)
+                box(0,y+.59,.21,8.7,.63,.49,TRIM)
+                box(0,y+4.24,.26,8.69,.18,.52,SHADE)
+            for j in (-1,0,1):
+                box(j*4.05,9.47,.18,.35,18.92,.51,TRIM)
         box(-6,19.11,0,34.85,.57,18.91,SHADE)
         box(-6,19.43,0,34.12,.12,17.79,SLATE)
         box(-14.08,20.36,-3.91,6.73,1.98,5.84,STONE)
         box(-14.08,21.47,-3.91,7.18,.32,6.15,TRIM)
-    with m.at(408+20*cos(.82),22,96+20*sin(.82),pi/2-.82):
+        for j in (-1,1):
+            box(-6,19.75,j*8.83,34.65,.64,.33,TRIM)
+            box(-6+j*16.93,19.75,0,.34,.64,17.92,TRIM)
+    with m.at(411,22,89,-.805),m.at(19.62,0,12.42),m.scaled(1.04,1,1.15):
+        # The mapped lower end turns across the axis of the upper hall.
+        box(0,9.41,-10.88,16.12,18.81,3.82,TRIM)
+        box(0,-9.4,-10.88,16.07,18.89,3.82,'#A6A190')
+        box(0,19.03,-10.88,16.33,.52,3.84,SHADE)
+        for side in (-1,1):
+            with m.at(side*8.07,0,-10.9,side*pi/2):
+                for k in range(4):
+                    _window(m,0,2.45+4.71*k,2.95,3.06,2,k)
         # Convex rounded end facing the road. Recessed bands of glazing
         # wrap around it behind several cantilevered half-ring parapets.
         box(0,7.37,-4.46,16.08,23.01,9.12,STONE)
@@ -536,18 +593,12 @@ def _dining(m):
 
 def build(m, block, tree, steps, letters=None):
     m.group('10 - Second teaching block')
-    with m.at(172, 22, 161, .024):
+    with m.at(179.5, 22, 155, -.009):
         _second(m, letters)
-    _second_return(m)
+    import guoying
+    guoying.build(m,letters)
     m.group('11 - Third teaching block')
-    with m.at(352, 35.32, 129):
+    with m.at(352, 35.32, 126):
         _third(m)
     m.group('24 - Dining halls / waterside')
     _dining(m)
-    m.group('17 - Surrounding buildings')
-    for i, (x,z,w,ang) in enumerate(((108,60,40,1.2), (136,65,39,1.23),
-               (173,72,33,1.29), (186,39,32,-.27), (217,51,35,-.29),
-               (207,76,26,1.29), (232,72,16,1.29))):
-        block(x,z,42,w,10.2,5,ang,(TILE,BRASS,BRASS)[i%3],'#F1DCC9', False)
-    for x,z,w,angle in ((280,58,26,1.16), (325,57,41,-.13)):
-        block(x,z,35,w,12,4,angle,'#B8B8AD')

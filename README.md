@@ -1,26 +1,46 @@
 # 山上见 · 汕头市金山中学
 
-[离线打开](dist/index.html) · [同机位修订对照](previews/compare/index.html) · [实拍复核与位置判断](docs/实拍复核.md) · [逐项出处](docs/取景与证据.md) · [测试记录](docs/验收记录.md)
+从校门石旁拾级而上，穿过七一广场，到观海平台看内海湾。沿湖岸越过林坡，还能看到改建后的西校区。三维校园提供 **30 个机位、29 站导览**，可在清晨、午后、黄昏和夜色之间切换。
 
-![礐石本部与西校区](previews/desktop.png)
+**离线体验**　从 GitHub 选择 **Code → Download ZIP**，解压后双击 [dist/index.html](dist/index.html)。也可单独下载这个 HTML 文件，用浏览器打开。无需安装依赖。
 
-这是基于山地台地、校园照片和航拍片段创作的**校园艺术示意**。保留本部的入门方向，补入已建成状态的西校区和山海背景。22 个机位可自由接管，21 站导览最后返回全景。没有测量底图，不能用于导航。西区的天井、实验楼的立面、食堂的分界、天梯走向和各处高度仍含推定。
+![午后的礐石校园全景，左下是西校区，右侧是田径场](previews/desktop.png)
 
-## 这一版改了什么
+[操作说明](#直接浏览) · [建筑清单](docs/建筑清单.md) · [空间复核](docs/空间复核.md) · [影像出处](docs/取景与证据.md) · [测试记录](docs/验收记录.md)
 
-- 沿着[近期航拍](docs/近期航拍.md)从临水红顶小楼看到高层宿舍，重建了[西校区](docs/西校区与山海.md)临水弯道和折翼外廊。
-- 用主球场、礼堂、前阶和帆形雕塑辨认出三教。把一教移到体艺馆一侧的独立球场，补了二教后翼、实验楼、守素亭和两处食堂。详见[教学楼与食堂](docs/教学楼.md)。
-- 从[观海平台](previews/17.webp)看红色镂空雕塑、白色弧顶和内海湾。打开[临湾鸟瞰](previews/21.webp)，从相反方向看整座校园。
+## 校园近景
 
-![从观海平台看向内海湾](previews/17.webp)
+| 正门题石 · 右起「廣東金中」 | 西校区 · 临湖宿舍 |
+|:---:|:---:|
+| ![正门题石的繁体金字和石前绿篱](previews/inscription.webp) | ![西区浅色新楼、红顶宿舍与湖岸](previews/14.webp) |
+| **七一楼 · 从广场看入口** | **国英楼 · 广场另一侧的外廊，楼翼对应为推定** |
+| ![七一楼门廊前的宽阶](previews/03.webp) | ![国英楼两端的圆柱与橙色栏墙](previews/26.webp) |
+| **东区宿舍 · 台地上的楼群** | **观海平台 · 远望内海湾** |
+| ![东区宿舍沿坡地错开排列](previews/27.webp) | ![透过红色金中雕塑看体艺馆白顶和海湾](previews/17.webp) |
+
+校门石的字序和字形参照[校方照片](https://www.stjszx.net/a/qgwmxy/images/rg12.jpg)，笔画用字库近似。七一楼入口转向广场，国英楼的楼翼从二教中单独划出。西校区按[近期航拍和影像](docs/西校区与山海.md)重排了浅色新楼、红顶宿舍和湖岸。
+
+## 逐栋核对
+
+旧图校界内共找到 **32 处历史建筑轮廓**。31 处在模型里有对应体量，西区另 1 处按改建后的影像表现。下图选中的是第 28 项西区改建地块。旧图无法证明今天的建筑已全部收齐。
+
+![逐栋核对页，白线标出旧图轮廓，橙色选区标出西区改建地块](previews/buildings.jpg)
+
+解压完整仓库后，可以用浏览器打开下列页面。
+
+- [逐栋核对](previews/buildings.html)可切换历史轮廓，按左右键逐栋查看，放大选区或跳到三维近景。
+- [建筑位置索引](previews/locations.html)标出 33 处地点，包括题石、七一广场、体艺馆旁宿舍、教工宿舍和学生活动中心的专用近景。
+- [27 组同机位对照](previews/compare/index.html)可拖动滑块，对比这次修订与上一版的变化。
+
+本作是校园艺术示意。西区天井、实验楼立面、食堂分界、[人行天梯](docs/天梯复核.md)的上下口和楼高仍有推定，不能用于导航。
 
 ## 直接浏览
 
-双击 `dist/index.html`，不用安装依赖。当前版本把模型、环境遮蔽数据、图标、脚本与 22 张回退图都放在这一个文件里。有 WebGL 2 和 DecompressionStream 时显示三维画面，缺少支持时显示可切换的预渲染图。通过 localhost 或 HTTPS 打开并成功缓存后，支持断网刷新。
+双击 `dist/index.html`，不用安装依赖。当前版本把模型、环境遮蔽数据、图标、脚本与 30 张回退图都放在这一个文件里。有 WebGL 2 和 DecompressionStream 时显示三维画面，缺少支持时显示可切换的预渲染图。通过 localhost 或 HTTPS 打开并成功缓存后，支持断网刷新。
 
 - 单指或鼠标左键拖动环绕，双指或滚轮缩放，双指同向拖动、右键或 Shift 拖动平移。点击楼体、地标或“全部机位”可聚焦。地标只在全景、临湾鸟瞰、远眺和俯视出现。
 - “上山导览”可暂停、前后跳站、继续或退出，拖动或缩放直接接管。跟随系统减少动态效果的偏好。点击右侧复位按钮或按 0 回到全景。1–9 切换常用视角，方向键旋转，M 打开俯视，空格在画布模式控制播放。
-- 俯视可叠合 2017 年图集中的手绘轮廓。只用于比较相对位置。入口朝图幅下方，方向没有经过地理校准。
+- 俯视可叠合 2017 年图集中的手绘轮廓。只用于比较相对位置。入口朝图幅下方，图幅上方不代表正北。
 - 相机导出不含界面与标注的画面。在线分享复制带 `#v3/` 的视角链接，本地文件显示可粘贴到地址末尾的视角代码。沿用第二版编号 0–10 并接受 `#v2/`，渲染透视已经改变。旧版没有后端，链接不会自动上传文件。
 
 ## PowerShell 复现
@@ -43,7 +63,7 @@ python tests/common.py
 
 ### 修改场景与复拍
 
-以 `src/model.py` 为可再生成的主版本。模型命令会覆盖同名 GLB，Blender 命令会重写 .blend，手工修改请另存。使用本机 Noto Serif SC 可变字体，或把路径换成 NotoSerifCJK-Bold.ttc，需支持简体字形。下列复拍及回归使用本机 Chrome 与 Python Playwright。首次生成需先构建可渲染的三维页，再将复拍图嵌入终版。
+以 `src/model.py` 为可再生成的主版本。模型命令会覆盖同名 GLB，Blender 命令会重写 .blend，手工修改请另存。使用本机 Noto Serif SC 可变字体，或把路径换成 NotoSerifCJK-Bold.ttc，需同时覆盖简体标语和「廣東金中」。题字笔画测试按所附模型使用的 Noto Serif SC 生成的轮廓取样，换用不同字形时应重新对照原照。下列复拍及回归使用本机 Chrome 与 Python Playwright。首次生成需先构建可渲染的三维页，再将复拍图嵌入终版。
 
 ```powershell
 $env:PYTHONUTF8 = '1'
@@ -51,20 +71,25 @@ python -m pip install -r requirements.txt
 python src/model.py 'C:\Windows\Fonts\NotoSerifSC-VF.ttf'
 python tests/mesh.py
 python tests/landmarks.py
+python tests/buildings.py
 python src/build.py
 python tests/capture.py
+python src/atlas.py --capture
 python src/build.py
 python src/check.py
 node tests/frames.cjs
 node tests/render.cjs
 python tests/browser.py
 python tests/views.py
+python tests/atlas.py
+python tests/footprints.py
 python tests/tour.py
 python tests/catalog.py
 python src/package.py
+python tests/delivery.py
 ```
 
-重拍修订对照时，在运行 catalog.py 前执行 `python tests/compare.py`。脚本校验本地缓存，找不到时从本地 Git 历史读取 `9bd7d30:stjz.glb`。只有工程压缩包时，可以保留已附的对照图，或运行 `python tests/compare.py D:\models\previous.glb` 指定对照模型。对照输出与正式网页分离。回归缓存和截图写入 work，不对外发布。
+如有模型变更，请先按下节说明重建 Blender 场景，再打包。重拍修订对照时，在运行 tests/render.cjs 前执行 `python tests/compare.py`。脚本校验本地缓存，找不到时从本地 Git 历史读取 `5917842:stjz.glb`。只有工程压缩包时，可以保留已附的对照图，或运行 `python tests/compare.py D:\models\previous.glb` 指定对照模型。对照输出与正式网页分离。回归缓存和截图写入 work，不对外发布。
 
 ### Blender
 
@@ -84,12 +109,16 @@ $env:BLENDER_USER_RESOURCES = Join-Path (Resolve-Path .) 'work/bpy-profile'
 | 路径 | 用途 |
 |---|---|
 | src/model.py、academy.py、upper.py | 地形、校门、天梯、图书馆、广场、七一楼、三教群和礼堂 |
+| src/heritage.py | 五一楼与一二九楼的独立网格 |
+| src/guoying.py、residences.py | 国英楼外廊、屋顶校名、东区及北侧宿舍 |
+| src/atlas.py、atlas.html、buildings.html | 本地建筑索引、轮廓叠合与专用近景 |
+| docs/footprints.json、建筑清单.md | 旧图轮廓、模型组号、建筑判读与未核实项目 |
 | src/ridge.py | 体艺馆、观海平台、实验楼、守素亭与连接步道 |
 | src/courts.py、sports.py、context.py | 桥与球场、田径场、西区宿舍、教师公寓、山海与城市 |
 | src/renderer.js、control.js、site.css、template.html | WebGL 2、机位、拾取、导览、手势和页面 |
 | src/shade.cjs、build.py、worker.js | 离线计算环境遮蔽、GZip 合包、同路径缓存 |
 | tests、src/check.py | 结构、相机净空、资源、桌面及移动端交互测试 |
-| previews | 22 个无控件机位、四时光线、移动端截图与前后对照 |
+| previews | 30 个无控件机位、四时光线、移动端截图与前后对照 |
 | docs | 取景证据、分项判断、模型限制及实测记录 |
 
 ## GitHub Pages

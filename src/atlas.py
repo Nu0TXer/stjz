@@ -1,0 +1,119 @@
+"""Generate the local location index from the exact poster camera and view links."""
+import json
+import sys
+from pathlib import Path
+
+base = Path(__file__).resolve().parents[1]
+out = base / 'previews'
+views = json.loads((out / 'cameras.json').read_text(encoding='utf8'))
+plan = views[10]
+assert plan['name'] == '俯视对照' and abs(plan['e'] - 1.5707963) < 1e-6 and not plan['a']
+height = max(plan['w'] / 1.6, plan['h']) * 1.04
+
+# Position of the subject, distinct from the camera target. The two dining
+# buildings share a frame. Secondary features use the nearest context view.
+sites = [
+    (1, '正门', 334, 283, 527767805, '面朝校门，题石在宽阶左侧，金字从右往左读作「廣東金中」。阶顶接绕行弯道，第二段高差为推定。'),
+    (2, '图书馆', 286, 231, 524896183, '朝球场一面是弧窗，另一面有青绿色雨篷。沿入口往上看可以分辨两面。'),
+    (9, '日月之歌', 214, 173, -5130269786, '球形雕塑移到二教一侧。校方照片能看见相邻露岩，地图所记“日月晖”与校方图注用名有别。'),
+    (11, '二教', 181, 154, 527044092, '临广场的短翼有两列红字。与国英楼共用一条历史轮廓，模型按照片分开表现。'),
+    (18, '实验楼', 86, 181, 527044104, '位于一教与二教之间，两端错开。近侧的圆形体量为天象厅，实验楼外立面仍属推定。'),
+    (25, '天象厅', 84, 157, 1238839944, '平台长阶旁的圆形体量。地图可辨平面，屋顶弧度和窗带为推定。'),
+    (4, '一教', 5, 155, 527044105, '面对独立球场，入口横梁后是架空层。楼翼与三教相似，可借体艺馆辨别。'),
+    (16, '体艺馆', 12, 59, 527044106, '白色椭圆顶在一教球场的另一侧。由观海平台往海湾看，屋顶出现在红色雕塑后方。'),
+    (17, '观海平台', 74, 104, 527767781, '观景台高于体艺馆。地图记录的是一个公园范围，台边和栏杆位置由航拍估计。'),
+    (25, '平台长阶', 59, 149, 527044156, '一教旁长阶直上红色平台，中段有支路伸向实验楼一侧。与校方图注中的人行天梯分别处理。'),
+    (22, '五一楼', 104, 106, 527044094, '小楼邻近观海平台和上层球场。旧照可辨相邻两面各有一座三角山花门廊，现状细节待考。'),
+    (26, '国英楼', 169, 126, 527044092, '暂将二教背面的四层楼翼对应到国英楼。圆柱和橙色栏墙朝向七一广场，楼顶校名面向另一侧。'),
+    ('square', '七一广场', 202, 121, 527044128, '从广场一端看向两栋相对的楼。七一楼门廊前有宽阶，国英楼一侧是两根圆柱。铺地和灯柱按照片推定。'),
+    (3, '七一楼', 258, 104, 527044089, '入口朝向七一广场，宽阶两侧有绿篱。背后楼翼按地图范围延伸，窗格为推定。'),
+    (23, '一二九楼', 332, 60, 527044100, '在三教后方，比五一楼更长。旧图标为 A 栋，石色窗墙和横檐依带名旧照制作。'),
+    (12, '三教', 352, 111, 524896526, '弧廊围着帆形雕塑。面向阶顶时，左边是主篮球场，右手边通往仲和堂。'),
+    (5, '主篮球场', 324, 170, 527767748, '四片场地共用一块高台。图书馆前另有两处较低的场地。'),
+    (6, '仲和堂', 379, 182, 527044088, '大礼堂在三教和桥头之间，可辨灰色长屋脊、侧窗和外平台。'),
+    (20, '食堂 · 临水侧', 430, 144, 527044101, '沿水岸的长翼。摄影者称其为第一食堂，地图只标食堂。两栋共用一个观察机位。'),
+    (20, '食堂 · 靠山侧', 411, 89, 527044102, '后方的斜向建筑，暂按第二食堂表现。圆弧挑台归属和两楼分界仍待核实。'),
+    (7, '景观天桥', 414, 234, None, '从礼堂外平台跨过道路和水道，接到操场一侧。模型按影像估计桥面高差。'),
+    (8, '运动场', 520, 252, 527044175, '跑道与看台位于水道另一侧。地图用来定方位，场内颜色和看台按竣工后画面处理。'),
+    (19, '守素亭', 196, 232, 527767759, '学生活动中心一侧的亭子。活动照可见翘檐、球灯和弧栏，未读到匾额。'),
+    (13, '人行天梯', 229, 270, None, '此处只标示模型中的摆位。照片能确认露岩、横杆和转折，尚不能确认上下口。'),
+    (24, '九三楼', 186, 274, 527044115, '两层白柱廊靠近学生活动中心与教工宿舍。柱距和背面为推定。'),
+    ('activity', '学生活动中心', 161, 238, 527044116, '在守素亭和教工宿舍之间，前方为短翼围成的庭院。相对位置依旧图，开间和窗墙简化。'),
+    ('staff', '教工宿舍', 118, 299, 527044114, '教工宿舍沿林坡转折。轮廓和弧廊由地图、绍唐楼报道照片推定，未据此认定现用楼名。'),
+    (27, '东区宿舍', 187, 57, 527044099, '台地上的五个旧图轮廓依次错开。链接指向其中标作 C 栋的一处，现用楼号与其余楼栋层数未核定。'),
+    ('annex', '体艺馆旁宿舍', 70, 50, 527044107, '位于白色椭圆顶和东区成排宿舍之间。按旧图另建一栋，外廊和屋面细节为推定。'),
+    (28, '北侧宿舍', -68, 168, 527044109, '一教外侧的两级林坡上共有四道屋顶。旧图中两条较长的外轮廓同属一组教工宿舍，当前用途未核实。'),
+    (29, '昭清亭（推定）', 401, 32, 527767779, '小亭位于食堂上方林间。旧图邻近处标有昭清园，尚不能用可读匾额确认亭名。'),
+    ('inscription', '正门题石', 297.5, 288, None, '右起「廣東金中」。按校方照片校正繁体字与读序，字库轮廓接近刻字，未摹写原书法。'),
+    (14, '西校区', 46, 462, None, '沿湖岸越过林坡，浅色新楼与两栋红顶楼相邻。已按建成外观表现，楼号及临水端间距待核。'),
+]
+# These close-ups are atlas-only views. Their links use the free
+# camera (0), so an unrelated building name never appears on screen.
+extra = {
+    'inscription': (297.5,10.6,286,.05,.138,6.1,4),
+    'square': (205,39,115,.11,.97,31,20),
+    'annex': (70,35,50,-.36,.68,12,8),
+    'activity': (161,25,238,.799,.55,18,12),
+    'staff': (117,29,298,.46,.44,20,13),
+}
+cameras = {name: dict(x=(x-320)/4.8,y=y/4.8,z=(z-185)/4.8,a=a,e=e,w=w,h=h)
+           for name,(x,y,z,a,e,w,h) in extra.items()}
+if '--capture' in sys.argv:
+    import base64
+    sys.path.insert(0,str(base/'tests'))
+    from common import browser, listen, serve
+    from playwright.sync_api import sync_playwright
+    with serve() as url, sync_playwright() as pw:
+        engine=browser(pw)
+        page=engine.new_page()
+        errors=listen(page)
+        page.goto(url)
+        page.wait_for_function('!!g && !flat')
+        for name, cam in cameras.items():
+            data=page.evaluate('''o=>{
+                g.draw(o,1120,700,1)
+                return land.toDataURL('image/webp',.87).split(',')[1]
+            }''',cam)
+            (out/(name+'.webp')).write_bytes(base64.b64decode(data))
+        # A larger orthographic plate keeps the outlines crisp at 3x zoom.
+        plate=page.evaluate('''()=>{
+            g.draw(scenes[10],3840,2400,1)
+            return land.toDataURL('image/webp',.92).split(',')[1]
+        }''')
+        (out/'plan-zoom.webp').write_bytes(base64.b64decode(plate))
+        assert not errors, errors
+        engine.close()
+def project(x, z):
+    return [50 + 100*((x-320)/4.8-plan['x'])/(1.6*height),
+            51 + 100*((z-185)/4.8-plan['z'])/height]
+
+items = []
+for camera, name, x, z, osm, note in sites:
+    v = cameras[camera] if camera in cameras else views[camera]
+    pic = camera if camera in cameras else f'{camera:02}'
+    assert (out / (pic + '.webp')).is_file()
+    pos = project(x, z)
+    assert all(1 < k < 99 for k in pos)
+    params = [0 if camera in cameras else camera, 1, *(round(v[field], 6) for field in 'xyzaewh')]
+    items.append([name, *[round(k, 3) for k in pos], note, pic,
+                  ','.join(map(str, params)), osm])
+template = (base / 'src' / 'atlas.html').read_text(encoding='utf8')
+(out / 'locations.html').write_text(
+    template.replace('/*SITES*/', json.dumps(items, ensure_ascii=False)), encoding='utf8')
+
+# Project the documented historical rings into the same orthographic plate.
+# The camera is a context view. One view may contain several nearby blocks.
+features = json.loads((base/'docs'/'footprints.json').read_text('utf8'))['features']
+table = (base/'docs'/'建筑清单.md').read_text('utf8').splitlines()
+rows = [s.split('|') for s in table if s.startswith('| ') and s.split('|')[1].strip().isdigit()]
+assert len(features) == len(rows) == len(set(r['way'] for r in features)) == 32
+links = {item[4]: item[5] for item in items}
+for i,(feature,row) in enumerate(zip(features,rows),1):
+    assert int(row[1]) == i and f"[{feature['way']}]" in row[2], row
+    feature.update(note=row[3].strip().replace('**',''), group=row[4].strip(),
+                   view=links[feature['picture']])
+    ring = [project(*pt) for pt in feature['ring']]
+    feature['ring'] = [[round(x*14.4,2),round(z*9,2)] for x,z in ring]
+template = (base/'src'/'buildings.html').read_text('utf8')
+data = json.dumps(features,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+(out/'buildings.html').write_text(template.replace('/*BUILDINGS*/',data), encoding='utf8')

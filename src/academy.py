@@ -123,6 +123,24 @@ def _school(m):
         gallery(44.2, 7)
     with m.at(0, 0, 95, pi):
         outer(73, 16)
+    # Projecting rear bar shown on the map. A shallow tiled coping
+    # wraps the flat roof. The rear window arrangement remains inferred.
+    box(0,16,91.42,52.54,32,7.16,'#E6E6DA')
+    with m.at(0,0,87.84,pi):
+        outer(51.9,11)
+        for i in range(-5,6):
+            _window(m, i*4.65,2.53,3.31,3.23,3,i)
+    for side in (-1,1):
+        with m.at(side*26.27,0,91.42,side*pi/2):
+            for k in range(6):
+                _window(m,0,k*floor+2.58,3.31,2.68,3,k)
+    box(0,32.18,91.4,53.02,.38,7.91,'#929D9F')
+    for i in range(-33,34):
+        x=.794*i
+        m.quad((x-.4,32.14,87.1),(x+.4,32.14,87.1),
+               (x+.4,33.54,89.2),(x-.4,33.54,89.2),
+               ('#966B5D','#A97D6B')[i%2])
+    box(0,33.49,89.32,53.6,.23,.27,WHITE)
     # A recessed, shadowed rear screen against the slope. The open front
     # and side bays remain walk-through instead of exposing bare hillside.
     box(0, 2.63, 97.63, 49.42, 5.24, .69, '#3A5053')
@@ -237,9 +255,9 @@ def _school(m):
 
 
 def _qiyi(m):
-    """Three storeys of pale masonry, turquoise quoins, and a taller central bay."""
+    """Three storeys of pale masonry, pale stone quoins, and a taller central bay."""
     box = m.box
-    accent, cornice = '#579FA9', '#40858F'
+    accent, cornice = '#CED8D4', '#9EAFAA'
     glass = ('#435C62', '#54696B', '#334F59', '#5E7273')
     box(0, .9, 0, 28.7, 1.8, 23.46, SHADE)
     box(0, 9.08, 0, 28, 14.77, 23, '#F1F1E9')
@@ -281,7 +299,18 @@ def _qiyi(m):
             for i in range(-2, 3):
                 for k in range(3):
                     _window(m, i*4.03, 4.19+4.65*k, 2.15, 2.78, 2, k+i, DARK, glass)
-    with m.at(0, 0, -11.5, pi):
+    # The long side of the administration footprint continues well behind
+    # the front parapet. The layout of its rear windows is an estimate.
+    with m.at(0,0,-20.25):
+        box(0,7.56,0,26,15.12,17.7,'#E8E8DC')
+        box(0,.91,0,26.3,1.82,17.95,SHADE)
+        parapet(26,17.7,15.48)
+        for side in (-1,1):
+            with m.at(13*side,0,0,side*pi/2):
+                for j in range(4):
+                    for k in range(3):
+                        _window(m, (j-1.5)*4, 4+k*4.32, 2.41, 2.7, 2, j+k, DARK, glass)
+    with m.at(0, 0, -29.1, pi):
         for i in range(6):
             for k in range(3):
                 _window(m, (i-2.5)*4.27, 4.19+k*4.65, 2.39, 2.8, 2, i+k, DARK, glass)
@@ -411,12 +440,12 @@ def build(m):
     m.group('03 - First teaching block')
     # The single court is on the opposite side of this block from the bay
     # of four courts by the auditorium. Keep the two U-plans distinct.
-    with m.at(18, 18, 156, -2.93):
+    with m.at(5.5, 18, 154.4, -2.93):
         with m.scaled(.77,1.035,.86):
             with m.at(0,0,-118.5):
                 _school(m)
     m.group('04 - Qiyi building')
-    with m.at(251, 38, 108, .215):
+    with m.at(254.4,38,104.8,-1.386), m.scaled(1.47,1,.783):
         _qiyi(m)
     m.group('05 - Auditorium')
     with m.at(379, 22, 182):

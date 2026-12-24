@@ -4,7 +4,7 @@ The 2025 pan separates the staff flats, wooded shoulder and lakeside blocks.
 The exact courtyard, bank curvature and level changes are inferred. See docs.
 """
 from math import sin, cos, pi, exp, hypot
-from random import Random
+from random import Random, getstate, setstate, seed
 
 
 CHALK = '#f4ecdc'
@@ -95,39 +95,83 @@ def _residence(m):
         box(0,26.22,0,8.47,.44,14.4,CHALK)
 
 
+def _incline(m, points, width, base, shoulder=1.0, handrail=False):
+    """A continuous walk with mitered corners, narrow stone edges and earth below.
+
+    Stations are (drawing X, drawing Z, walking height). Anchor the sides in
+    the lower bench so the slope cannot float between two flat terraces.
+    """
+    normal=[]
+    for (x,z,_),(X,Z,_) in zip(points,points[1:]):
+        dist=hypot(X-x,Z-z)
+        normal.append(((Z-z)/dist,(x-X)/dist))
+    rows=[]
+    for i,(x,z,y) in enumerate(points):
+        a,b=normal[max(0,i-1)],normal[min(i,len(normal)-1)]
+        d=1+a[0]*b[0]+a[1]*b[1]
+        nx,nz=(a[0]+b[0])/d,(a[1]+b[1])/d
+        w=width/2
+        def pt(r,h):
+            return x+r*nx,h,z+r*nz
+        row=[pt(-w-shoulder,base),pt(-w,y-.22),pt(-w,y),
+             pt(-w+.21,y),pt(w-.21,y),pt(w,y),pt(w,y-.22),pt(w+shoulder,base)]
+        if rows:
+            prev=rows[-1]
+            for k,col in enumerate(('#829956','#A79E87','#C8BDA7','#E3D6B9',
+                                    '#C8BDA7','#A79E87','#91AD66')):
+                m.quad(prev[k],prev[k+1],row[k+1],row[k],col)
+            if handrail:
+                a,b=prev[1],row[1]
+                for h in (.88,1.64):
+                    m.beam((a[0],a[1]+h,a[2]),(b[0],b[1]+h,b[2]),.074,'#667572',5)
+                n=max(1,round(hypot(a[0]-b[0],a[2]-b[2])/4))
+                for j in range(n+int(i==len(points)-1)):
+                    u,v,w=tuple(r+(s-r)*j/n for r,s in zip(a,b))
+                    m.box(u,v+.87,w,.16,1.69,.16,'#62736C')
+        rows.append(row)
+    for row in (rows[0],rows[-1]):
+        m.quad(row[0],row[1],row[6],row[7],'#899671')
+        m.quad(row[1],row[2],row[5],row[6],'#B9AD97')
+
+
 def _west(m, tree, block, plate, way, steps):
     """Two shores of the long pond west of the main entrance, in the map frame."""
     m.group('01 - Terrain')
     box=m.box
-    # Use the older map to guide the approach and the bend of the bank.
-    bank=[(19,552),(36,526),(53,507),(74,490),(89,483),(119,473),
-          (143,464),(164,461),(181,457),(200,449),(224,429),
-          (236,410),(247,391),(265,373),(282,349),(305,323)]
-    pool=bank+[(317,323),(331,330),(311,358),(288,387),(254,419),
-               (235,441),(212,469),(192,495),(182,523),(165,542),
-               (138,553),(109,562),(87,581),(66,608),(47,622),
-               (31,614),(45,596),(58,577),(61,565),(43,557)]
+    # 527201454 is continuous under the west and main approaches. The last
+    # stations fan out under the footbridge channel instead of ending short.
+    bank=[(60,530),(69,522),(84,507),(105,489),(119,482),(152,469),
+          (166,476),(179,476),(201,457),(232,430),(242,403),(271,371),
+          (309,317),(336,320),(345,311),(351,305)]
+    pool=bank+[(356,305),(358,311),(351,332),(313,366),(286,391),
+               (234,435),(194,490),(185,498),(181,519),(170,541),
+               (144,553),(123,558),(103,563),(84,581),(72,601),
+               (49,627),(31,614),(45,596),(61,591),(67,559)]
     plate(pool,1.92,-5,'#418B84','#79988A')
-    plate(bank+[(292,311),(232,340),(198,338),(144,338),(82,365),
-                (32,403),(-7,447),(-6,510)],5.42,-4,'#82A261','#858474')
-    # Two narrow strips for the edge coping and the winding road.
-    road=[(x-4,z-5) for x,z in bank]
-    way(road,5.15,5.57,'#939693')
-    way([(x-1,z-1) for x,z in bank],1.57,5.56,'#D2C8B3')
+    plate(bank+[(304,300),(233,334),(198,330),(144,331),(82,365),
+                (32,403),(-7,447),(-14,600)],4.34,-4,'#82A261','#858474')
+    # Continue the near-bank road, way 519262166. Ease the final bend
+    # inwards to join the entrance lane, avoiding duplicate streets.
+    road=[(11,561),(43,532),(69,507),(93,484),(119,472.5),(145,461),
+          (166,452),(184,444),(203,430),(217,417),(229,389),(237,369),
+          (236,355),(238,341)]
+    way(road,12.75,4.435,'#C0B7A4')
+    way(road,10.48,4.542,'#8A9291')
+    way([(x-1,z-1) for x,z in bank],1.57,4.48,'#D2C8B3')
     for (x,z),(X,Z) in zip(bank,bank[1:]):
-        for y in (5.89,6.73):
+        for y in (4.81,5.65):
             m.beam((x-.61,y,z-.64),(X-.61,y,Z-.64),.102,'#D3C9B6',4)
         for t in (0,.2,.4,.6,.8):
-            box(x+t*(X-x)-.61,6.14,z+t*(Z-z)-.64,.3,1.56,.3,CHALK)
+            box(x+t*(X-x)-.61,5.06,z+t*(Z-z)-.64,.3,1.56,.3,CHALK)
     for i in range(30):
-        x=73+35*sin(i*2.78)+i*2.42
+        x=91+18*sin(i*2.78)+i*2.24
         z=550-.43*x+17*cos(2.6*i)
         m.tri((x,2,z),(x+8,2,z-3.3),(x+8,2,z-3.8),'#76B4AC')
     # The June 2025 image shows the two arms running towards the water,
     # with a pale return on the uphill side and a gap to the red roofs.
     m.group('14 - West campus / rebuilt dormitory terrace')
-    plate([(9,443),(33,416),(63,414),(76,425),(102,433),(125,440),
-           (125,459),(106,470),(66,486),(45,497),(14,489)],11.72,5.2,'#96AF73','#ABA08D')
+    plate([(9,443),(33,416),(63,414),(76,425),(98,430),(123,440),
+           (124,460),(91,477),(67,486),(45,499),(14,491)],11.72,4.2,'#96AF73','#ABA08D')
     with m.at(46,11.72,462,pi/2+.31):
         box(0,.11,0,53,.23,46,'#CEC4B1')
         with m.scaled(.81,.91,.82):
@@ -142,25 +186,29 @@ def _west(m, tree, block, plate, way, steps):
             for h in (2.23,5.69):
                 box(4.81*side,h,0,.14,1.88,7.51,'#54777B')
                 box(0,h,4.57*side,7.86,1.88,.14,'#54777B')
-    block(152,433,5.42,52,12,4,.43,'#B65B44','#F1E1CF',False)
-    block(161,423,5.42,20,7.7,4,.43,'#BE6544','#F1E1CF',False)
-    for x,y,z,w,d in [(104,11.72,461.2,35,11.5),(152,5.42,433,52,12),(161,5.42,423,20,7.7)]:
+    block(152,433,4.34,52,12,4,.43,'#B65B44','#F1E1CF',False)
+    block(161,423,4.34,20,7.7,4,.43,'#BE6544','#F1E1CF',False)
+    for x,y,z,w,d in [(104,11.72,461.2,35,11.5),(152,4.34,433,52,12),(161,4.34,423,20,7.7)]:
         with m.at(x,y,z,.43):
             box(0,21.71,0,w-.72,.15,d,'#B96A4E')
-    way([(74,469),(75,457),(84,446),(96,438),(103,434)],4.33,11.92)
-    steps(80,477,5.65,74,469,11.93,5.1)
-    way([(80,477),(82,480)],4.7,5.61)
-    # A narrow footway links the two areas across the wooded slope. Use
-    # short graded sections, so the walk doesn't drop through the terrain.
-    plate([(71,421),(95,409),(104,389),(123,346),(111,320),(142,307),
-           (164,326),(138,368),(126,402),(93,431),(76,438)],
-          11.68,4,'#84A161','#907F6A')
-    steps(130,354,11.86,151,331,17.18,4.2)
-    way([(77,434),(94,419),(111,402),(123,373),(130,354)],4.43,11.86)
+    # A raised pedestrian court (527044127) sits between the old and
+    # new blocks. Descend outside its retaining line to the lake road.
+    way([(76,481),(72,468),(70,455),(75,448),(82,436)],4.24,11.86)
+    way([(82,436),(88,448)],3.53,11.89)
+    way([(75,448),(66,446),(64,453)],3.12,11.88)
+    steps(85,485.6,4.62,76,482.5,11.98,4.2)
+    # Follow 527044163 and 527044161 up the actual shoulder. The route
+    # is mapped as a footway, not one long staircase. Heights are inferred.
+    plate([(61,422),(93,402),(103,381),(111,348),(110,317),(141,304),
+           (171,327),(145,372),(133,399),(98,432),(76,443)],
+          11.54,3.7,'#84A161','#907F6A')
+    _incline(m,[(82,436,11.98),(89,432,12.12),(109,407,13.54),
+                (120,381,14.95),(131,355,16.48),(148,340,17.13),
+                (155,334,17.31)],4.25,11.36,6.3,True)
     m.group('17 - Surrounding buildings')
     # Low, broken red roofs on the water side. Their function is unknown.
     def roof(x,z,width,depth,n,ang):
-        with m.at(x,5.42,z,ang):
+        with m.at(x,4.34,z,ang):
             top=4.13*n
             box(0,top/2,0,width,top,depth,'#dcc5aa')
             for k in range(n):
@@ -180,43 +228,97 @@ def _west(m, tree, block, plate, way, steps):
                        (x2,top+2.48,0),(x1,top+2.48,0),'#c55a42')
                 m.tri((a*s,top+.25,-b),(a*s,top+.25,b),(x2*s,top+2.48,0),'#ad4937')
             box(0,top+2.47,0,2*x2,.3,.36,'#d06b50')
-    roof(109,420,15,10,2,.68)
-    roof(143,405,16,10,2,.44)
-    roof(169,388,15,10,2,.62)
+    roof(130,427,15,10,2,.68)
+    roof(155,405,16,10,2,.44)
+    roof(178,393,15,10,2,.62)
     roof(180,408,15,11,3,.72)
     roof(208,392,10,16,2,.56)
     roof(175,352,14,11,2,.71)
-    way([(98,439),(126,416),(158,396),(186,380),(202,358),(228,348)],4.12,5.62)
-    way([(185,382),(202,403),(220,425)],3.77,5.6)
+    way([(139,463),(126,443),(117,430),(126,416),(157,393),(170,381),(187,379),
+         (202,358),(225,348),(238,341)],3.94,4.51)
+    way([(187,379),(196,403),(209,424)],3.77,4.50)
     m.group('13 - Green terraces')
+    # Vary the foot of the wooded bank while preserving the contour at
+    # the path. These triangles join the upper bench to the lower lawn.
+    rim=[(98,432,103,434),(133,399,141,403),(145,372,153,377),
+         (171,327,179,333)]
+    for a,b in zip(rim,rim[1:]):
+        x,z,u,v=a
+        X,Z,U,V=b
+        m.quad((x,11.54,z),(X,11.54,Z),(U,4.28,V),(u,4.28,v),'#719451')
     # West shoulder between the raised staff quarters and the bay-side road.
     # Its two levels leave a low skyline in the paired platform view.
     plate([(-89,242),(-29,222),(46,224),(81,259),(79,319),(112,351),
            (85,408),(29,426),(-62,385),(-89,320)],10.1,-3,'#6C945A','#797E62')
     plate([(-45,245),(19,226),(59,249),(66,314),(102,349),(69,394),
            (15,404),(-31,367),(-65,294)],17.34,10,'#6B9357','#697E5C')
-    for x,z,y,h in [(38,492,11.72,10),(17,475,11.72,10),(70,477,11.72,9),
-                    (12,455,11.72,18),(68,442,11.72,10),(22,434,11.72,10),
-                    (80,465,11.72,7),(122,456,5.42,12),(151,449,5.42,11),
-                    (185,436,5.42,15),(135,420,5.42,9),(195,400,5.42,9),
-                    (214,421,5.42,11),(231,399,5.42,12),(245,382,5.42,13),
-                    (252,375,5.42,10),(271,354,5.42,13),(95,398,5.42,17),
-                    (141,380,5.42,15),(155,360,5.42,16),(215,366,5.42,18),
-                    (226,351,5.42,11),(127,393,5.42,14),(138,354,5.42,14),
-                    (205,412,5.42,12),(162,451,5.42,8),(83,440,11.72,7)]:
+    for x,z,y,h in [(39,494,11.72,10),(17,475,11.72,10),(70,477,11.72,9),
+                    (12,455,11.72,18),(73,439,11.72,10),(22,434,11.72,10),
+                    (80,465,11.72,7),(121,456,11.72,12),(151,449,4.34,11),
+                    (185,436,4.34,15),(138,420,4.34,9),(188,399,4.34,9),
+                    (220,429,4.34,11),(239,397,4.34,12),(225,369,4.34,13),
+                    (262,375,4.34,10),(268,334,4.34,13),(99,396,11.54,17),
+                    (150,384,4.34,15),(171,360,4.34,16),(215,366,4.34,18),
+                    (232,356,4.34,11),(127,393,11.54,14),(144,363,11.54,14),
+                    (196,417,4.34,12),(171,438,4.34,8),(92,437,11.72,7)]:
         tree(x,y,z,h)
+    # A belt of trees separates the two courtyards in the 2025 pan.
+    # Isolate the extra canopy geometry from other seeded scenery.
+    state=getstate()
+    try:
+        seed(1761)
+        for x,z,y,h in [
+            (96,412,11.54,16),(86,419,11.54,18),(103,388,11.54,15),
+            (113,377,11.54,15),(110,363,11.54,16),(122,356,11.54,18),
+            (131,344,11.54,15),(147,352,11.54,16),(133,386,11.54,17),
+            (121,402,11.54,13),(105,419,11.54,12),(118,410,11.54,12),
+            (107,401,11.54,11),(116,370,11.54,13),(141,360,11.54,16),
+            (90,419,11.54,13),(93,376,10.1,20),(86,356,17.34,18),
+            (182,311,17.04,12),(184,320,4,19),(194,314,4,16),
+            (206,312,4,17),(198,320,4,13),(178,324,4,20),
+            (164,333,11.54,12),(187,337,4.34,12),(168,345,4.34,13),
+            (254,367,4.34,16),(247,353,4.34,11),(262,355,4.34,13),
+            (276,346,4.34,14),(284,341,4.34,11),(291,334,4.34,13),
+            (297,327,4.34,9),(279,329,4.34,9),(265,340,4.34,11),
+            (252,342,4.34,10),(243,380,4.34,9),(236,392,4.34,8),
+            (213,441,4.34,10),(194,451,4.34,12),(177,460,4.34,10),
+            (165,467,4.34,9),(145,471,4.34,8),(156,466,4.34,9),
+            (46,514,4.34,13),(33,526,4.34,9),(27,523,4.34,14),
+            (19,528,4.34,13),(17,540,4.34,15),(11,535,4.34,14),
+            (6,552,4.34,11),(15,511,4.34,19),(30,509,4.34,15)]:
+            tree(x,y,z,h)
+    finally:
+        setstate(state)
 
 
-def _quarters(m,block,way,plate):
+def _quarters(m,block,way,plate,steps):
     """Staff housing, old two-storey colonnade, and the activity centre."""
     box=m.box
     m.group('19 - Staff housing / curved gallery')
-    plate([(79,264),(136,221),(173,208),(192,235),(200,272),(173,331),
-           (115,337),(91,315),(81,284)],17.04,2,'#90AE69','#90866F')
-    way([(148,334),(156,321),(160,308),(151,294),(137,273),(122,256),
-         (106,252),(86,258)],3.52,17.21)
-    way([(157,319),(176,301),(202,295)],3.56,17.23)
-    way([(202,295),(209,280),(200,251),(171,254),(164,263),(176,301)],3.47,17.25)
+    plate([(73,251),(136,223),(152,219),(166,210),(175,208),(203,238),
+           (213.6,302),(158,336),(75,330)],17.04,1,'#90AE69','#90866F')
+    # Mapped footways 527044159/161 run round the projecting staff flats.
+    # The service road is below these terraces, near the tunnel mouth.
+    steps(124,239,17.23,134,237,17.99,3.5,False)
+    way([(124,239),(121,257),(139,276),(161,309),(157,324),(155,334)],3.52,17.21)
+    way([(121,257),(105,253),(97,259),(85,256),(78,280),(87,290),
+         (85,317),(90,324)],3.52,17.23)
+    # Continue the loop around the old colonnade to the student centre
+    # (527767763). Keep the short side leg clear of the entrance apron.
+    way([(195,249),(165,258),(176,296),(205,288),(195,249)],3.38,17.25)
+    way([(165,258),(168.5,251.6)],3.7,17.22)
+    way([(205,288),(211,298)],3.42,17.23)
+    # East side of the U-shaped route (527767765) joins the foot of
+    # the main climb, not an unsupported ribbon above the entrance.
+    way([(157,324),(180,303),(211,298),(213.5,297)],3.56,17.24)
+    steps(229,292,4.29,222,294.26,10.29,3.7)
+    with m.at(221.1,4.0,294.55,.31):
+        box(0,3.12,0,2,6.34,3.79,'#BEAF92')
+    with m.at(216.85,4,295.92,.31):
+        box(0,3.10,0,7.21,6.3,3.65,'#A5A086')
+    with m.at(212.57,4,297.27,.31):
+        box(0,6.57,0,2.08,13.18,3.79,'#9F977E')
+    steps(220.2,294.84,10.29,213.5,297,17.29,3.7)
     # The double arcade is visible in the older named photograph. The
     # rear, hipped roof, and window count are simplified study geometry.
     m.group('27 - September Third building')
@@ -400,6 +502,9 @@ def _landscape(m, blob):
         if (x>54 and z<333) or (x>62 and z>365):continue
         r=rnd(9,24)
         y=(13 if x<-32 or z<262 else 19)+max(0,1-hypot(x-4,z-320)/92)*13
+        # Leave the mapped path along the staff apartments outside the canopy.
+        if 232<z<344:
+            x=min(x,73-r*1.16)
         blob(x,y-6,z,r,r*.91,r*.95,pick(woods+deep),7,.18,.72)
     for x,z in [(-74,344),(-28,414),(1,411),(34,403),(67,381),
                 (90,358),(200,330),(237,327),(377,365),(532,373),(595,328)]:
@@ -439,4 +544,4 @@ def _landscape(m, blob):
 def build(m, tree, block, blob, plate, way, steps):
     _west(m, tree, block, plate, way, steps)
     _landscape(m, blob)
-    _quarters(m, block, way, plate)
+    _quarters(m, block, way, plate, steps)

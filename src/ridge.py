@@ -3,7 +3,7 @@
 Deliberately independent of the hall's lower apron.  Geometry is drawn from
 public views, not surveyed footprints. See docs/实拍复核.md for uncertainties.
 """
-from math import sin, cos, pi, hypot
+from math import sin, cos, pi, hypot, atan2
 from academy import _window, _panel, WHITE, STONE, TRIM, SHADE
 
 IRON = '#536466'
@@ -22,7 +22,7 @@ def _sports_hall(m, plate):
         for i in range(-5,6):box(i*2.25,.06,25.85,.056,.025,11.25,'#BAB7AB')
         for i in range(5):box(0,.059,22.65+i*2.14,23,.024,.063,'#B6B5AA')
         for s in (-1,1):
-            for x,z,w,d in [(23,21,19,2.7),(33,9,2.3,16),(23,29,14,2.43)]:
+            for x,z,w,d in [(18.8,19.5,11.9,2.37),(29.88,12.6,1.54,6.84),(15.65,23.45,5.2,1.81)]:
                 box(s*x,.32,z,w,.73,d,'#989C8D')
                 box(s*x,.97,z,w-.27,.92,d-.27,'#718B52')
         n=52
@@ -103,11 +103,11 @@ def _lookout(m, plate, blob, tree):
     m.group('21 - Sea terrace / red lattice')
     box, beam = m.box, m.beam
     # The camera looks out across the hall roof with the bay beyond.
-    with m.at(75,39.6,102,.99):
+    with m.at(75,34.2,102,.99):
         def rim(i):
             a=-1.56+3.12*i/24
             return 17*sin(a),5-16*cos(a)
-        outline=[rim(i) for i in range(25)]+[(14,14),(-12,14)]
+        outline=[rim(i) for i in range(25)]+[(7,10),(-12,14)]
         plate(outline,0,-10,'#DBA490','#ABA298')
         for k in range(24):
             x,z=rim(k);u,v=rim(k+1)
@@ -119,7 +119,7 @@ def _lookout(m, plate, blob, tree):
         for r in range(-6,8):
             for c in range(-9,10):
                 x=1.51*c+.755*(r%2);z=2+r*1.31
-                if x*x+(z-5)**2>219:continue
+                if x*x+(z-5)**2>219 or z>10.6-.21*x or .52*x+z>12.7:continue
                 def p(i):
                     t=i*pi/3
                     return x+.845*sin(t),.028,z+.845*cos(t)
@@ -180,16 +180,93 @@ def _lab(m):
                         b(0,.48,.21,24.24,.88,.75,TRIM)
                 b(0,24.5,0,24.26,.51,10.26,'#C48958')
                 b(0,24.8,0,23.64,.19,9.66,'#A8B4AE')
-    # Separate rounded lecture room beside the laboratory. Roof inferred.
-    with m.at(84,18,174):
-        m.beam((0,-1,-17),(0,10,-17),8.45,'#CCCBC3',18)
-        m.beam((0,6.1,-17),(0,8.6,-17),8.55,'#66818B',18)
-        for a in range(18):
-            t=pi*a/9
-            u,v=8.5*sin(t),8.5*cos(t)-17
-            m.beam((u,.25,v),(u,9.9,v),.22,WHITE,5)
-        m.beam((0,9.95,-17),(0,10.47,-17),8.96,WHITE,18)
-        m.beam((0,10.48,-17),(0,12.7,-17),8.45,'#9BAAAE',18,r2=3.47)
+
+
+def _shurui(m, letters):
+    """Shurui Planetarium. The school photo shows the skin and the doorway.
+
+    https://www.shantou.gov.cn/img/0/345/345966/2146257.jpg
+    Width and height follow the image proportions, not surveyed dimensions.
+    The centre follows way 1238839944. The entrance azimuth is inferred
+    from the lab corner on the left and the rising stair wall on the right.
+    """
+    m.group('34 - Shurui Planetarium')
+    b=m.box
+    with m.at(84,18.04,157.76,pi/2+.212):
+        # Pale cylindrical plinth with a stepped, slightly projecting cornice.
+        for lo,hi,r,col in ((-.23,4.04,7.22,'#C8CDD3'),(3.99,4.13,7.47,'#E2E6EA'),
+                           (4.13,4.29,7.43,'#647386'),(4.29,4.48,7.51,'#DEE3E9')):
+            m.beam((0,lo,0),(0,hi,0),r,col,64)
+
+        # The shell extends two bands below the equator. Stagger the joints
+        # by half a panel. Inset the faces in-plane to avoid depth fighting.
+        radius=7.83
+        centre=4.46+radius*sin(pi/8)
+        steel=('#5E6A7A','#66758A','#6F8096','#7489A2','#7B8FA9',
+               '#8094AD','#8598B1','#8C9FB9','#93A6C0','#97AAC5')
+        def panel(a,b,c,row):
+            tri=(a,b,c)
+            mid=[sum(v)/3 for v in zip(*tri)]
+            inset=[tuple(.937*x+.063*y for x,y in zip(p,mid)) for p in tri]
+            m.tri(*inset,steel[row])
+            for j in range(3):
+                m.quad(tri[j-1],tri[j],inset[j],inset[j-1],'#293848')
+        def node(k,j):
+            az=(j+.5*k)*pi/14
+            el=(k-2)*pi/16
+            r=radius*cos(el)
+            return r*sin(az),centre+radius*sin(el),r*cos(az)
+        for k in range(10):
+            for j in range(28):
+                p,q=node(k,j),node(k,j+1)
+                if k==9:
+                    panel(p,q,(0,centre+radius,0),k)
+                else:
+                    u,v=node(k+1,j),node(k+1,j+1)
+                    panel(p,q,u,k)
+                    panel(q,v,u,k)
+
+        # The sign sits on the curved drum, immediately right of the door.
+        with m.at(ang=-.11):
+            b(0,2.41,7.19,2.75,3.21,.18,'#48515D')
+            b(0,2.39,7.28,2.49,3.01,.09,'#202C37')
+            b(0,2.4,7.338,.045,3.01,.04,'#354150')
+            b(0,4.07,7.64,3.33,.15,1.32,'#6A7887')
+            for j,glyph in enumerate('书锐天象厅'):
+                with m.at(ang=(1.91+.6*j)/7.22):
+                    letters(glyph,0,3.56,7.239,.58,'#222C37')
+            for j in range(4):
+                top=.13+(4-j)*.224
+                z=7.57+j*.55
+                b(0,top/2-.1,z,3.03,top+.2,.59,'#8A96A3')
+                b(0,top-.02,z+.26,3.08,.071,.11,'#DEE2E4')
+            for x in (-1.48,1.48):
+                for j in (0,1.2,2.4):
+                    z=7.47+j*.78
+                    m.beam((x,.1,z),(x,2.34-.34*j,z),.056,'#364451')
+                for y in (1.48,1.92,2.34):
+                    m.beam((x,y,7.47),(x,y-.816,9.342),.056,'#364451')
+        # Grey forecourt, red inlay and triangular grass beds. The left path
+        # returns under the footbridge. Keep the middle below the bridge open.
+        b(-1.97,.038,10.48,15.64,.17,3.36,'#B1B8BF')
+        b(-1.97,.129,11.5,15.64,.023,.48,'#AB685C')
+        b(-9.47,.032,1.62,3.31,.17,21.16,'#ABB4BA')
+        b(-9.82,.123,1.62,.47,.02,21.16,'#B06357')
+        for x,z,angle in [(-5.4,7.09,.89),(3.6,7.46,-.95)]:
+            with m.at(x,0,z,angle):
+                b(0,.047,0,7.91,.17,1.74,'#B1B8BF')
+        b(-4.76,.024,-8.2,10.93,.16,1.46,'#B0B7BA')
+        for z in (-5.2,.8,6.44):
+            b(-12.04,.42,z,1.83,.83,5.39,'#ACB5B8')
+            for j in range(4):
+                b(-12.09,1.06,z+1.28*(j-1.5),1.73,.78,1.32,
+                  ('#708346','#6C844D','#7E9049')[j%3])
+        # Light retaining wall between the round plinth and the upper garden.
+        with m.at(7.28,0,5.36,-.203):
+            b(0,2.58,0,.48,5.55,12.68,'#D3D2CB')
+            b(0,5.34,0,.61,.17,12.81,'#E1DBCF')
+            for j in range(1,8):
+                b(-.247,j*.67,0,.019,.024,12.63,'#ACADA7')
 
 
 def _pavilion(m,plate,way,steps,blob):
@@ -235,102 +312,212 @@ def _pavilion(m,plate,way,steps,blob):
                 blob(x+off,5.05+int(not off),0,.51,.59,.51,'#FFF8DE',9,.01)
 
 
-def _upper_stair(m,steps,blob):
-    """The segmented stair beside the red court. Intermediate landing to lab."""
+def _slope(m, crest, toe):
+    """Join two illustrated contours with a shallow bench and vegetated toe.
+
+    Each point is (x, height, z). The outside row is set slightly into the lower
+    apron. The change in grade avoids one continuous vertical wall on the hill.
+    """
+    assert len(crest) == len(toe)
+    last = crest
+    for t,h,col in ((.11,.19,'#869863'),(.51,.63,'#7D995D'),(1,1,'#74935D')):
+        row=[(x+(X-x)*t,y+(Y-y)*h,z+(Z-z)*t)
+             for (x,y,z),(X,Y,Z) in zip(crest,toe)]
+        for a,b,c,d in zip(last,last[1:],row[1:],row):
+            m.quad(a,b,c,d,col)
+        last=row
+
+
+def _crossing(m):
+    """The upper branch crosses to the lab wall above the ground-level approach."""
+    # Ways 527044156 and 527767806. The school panorama shows a level branch
+    # beyond the middle landing. Keep a ramp-free gap under the little bridge.
+    b=m.box
+    with m.at(71.67,23.6,150.63,.212):
+        b(0,-.31,12.37,3.4,.62,24.87,'#A39481')
+        b(0,.051,12.37,3.43,.12,24.85,'#D6C6B0')
+        for z in (3,8,19.8,24.13):
+            b(0,-3.1,z,2.66,5.68,.63,'#B0AAA0')
+        for x in (-1.66,1.66):
+            for z,Z in ([(0,9.45),(13.46,24.68)] if x<0 else [(0,24.68)]):
+                b(x,.82,(z+Z)*.5,.128,1.58,Z-z,'#E5D9C6')
+                b(x,1.65,(z+Z)*.5,.24,.12,Z-z,'#817F6F')
+
+
+def _upper_stair(m,steps,blob,plate,way):
+    """Five inferred flights between the gym path and the red garden walk."""
     b = m.box
-    for x,z,y,X,Z,Y in [(47,152,18.2,56,150,22.52),(59,149.4,22.52,69,147.3,27.52),
-                        (73,146.4,27.52,84,143.8,33.24)]:
-        steps(x,z,y,X,Z,Y,8.32)
-    for x,z,y,w in ((57.5,149.7,22.52,3.4),(71,146.85,27.52,4.6),(85.8,143.4,33.24,4.1)):
-        with m.at(x,y,z,.22):
-            b(0,(18-y)/2,0,w,y-18,8.44,'#ADA294')
-            b(0,.04,0,w,.15,8.33,'#D8CAB6')
+    # The complete huandeng/4 photograph shows a cropped fourth run and
+    # the level side bridge after two descents. Way 527044156 places this
+    # junction about 39% down from the garden. The lower run count is inferred.
+    flights = [
+        (47.2,152.4,18.20,53.65,150.85,20,17),
+        (55.31,150.45,20,61.4,148.99,21.8,17),
+        (63.15,148.57,21.8,69.05,147.15,23.6,17),
+        (72.55,146.3,23.6,77.4,145.18,25.95,17),
+        (79.05,144.8,25.95,83.68,143.72,28.30,16),
+    ]
+    for x,z,y,X,Z,Y,n in flights:
+        length=hypot(X-x,Z-z)
+        run,rise=length/n,(Y-y)/n
+        with m.at(x,0,z,atan2(z-Z,X-x)):
+            # The high side of each run sits on masonry, not on the
+            # preceding landing. Expose alternating pale granite nosings.
+            b(length/2,(y+17.82)/2,0,length+.055,y-17.82,8.29,'#98917D')
+            for j in range(n):
+                h=(j+1)*rise
+                b((j+.5)*run,y+h/2,0,run+.012,h+.02,8.32,('#C4BDB1','#B2AAA2')[j%2])
+                b((j+.5)*run,y+h+.019,0,run+.016,.068,8.31,'#AAAEB0')
+                b((j+.126)*run,y+h+.048,0,run*.36,.038,8.316,'#676F78')
+            for side in (-1,1):
+                offset=4.09*side
+                m.beam((0,y+.11,offset),(length,Y+.11,offset),.19,'#9D9486',4)
+                m.beam((0,y+1.6,offset),(length,Y+1.6,offset),.087,'#E5E3D7')
+                m.beam((0,y+.92,offset),(length,Y+.92,offset),.052,'#76887A')
+                for f in (0,.333,.667,1):
+                    yl=y+f*(Y-y)
+                    m.beam((length*f,yl,offset),(length*f,yl+1.6,offset),.074,IRON)
+                # A narrow hedge flanks each run, outside the clear width.
+                for j in range(5):
+                    t=(j+.5)/5
+                    b(length*t,y+t*(Y-y)+.09,side*4.48,length/5+.12,.99,.64,
+                      ('#518349','#5C904D','#547E45')[j%3])
+    for x,z,y,w in ((54.48,150.65,20,1.91),(62.28,148.78,21.8,1.96),
+                    (70.8,146.72,23.6,3.73),(78.23,144.99,25.95,1.87),
+                    (85.5,143.3,28.3,4.1)):
+        with m.at(x,y,z,.234):
+            b(0,(17.91-y)/2,0,w,y-17.91,8.44,'#ADA294')
+            b(0,.04,0,w,.15,8.33,'#C3C5C6')
             for sign in (-1,1):
                 u=4.25*sign
-                m.beam((0,0,u),(0,4.55,u),.088,'#42645A')
+                # Keep the opening of the lab bridge free of lamps and rails.
+                if w==3.73 and sign==1:
+                    sx=1.93
+                else:
+                    sx=0
+                    m.beam((-w/2,1.6,u),(w/2,1.6,u),.084,'#E5E3D7')
+                    m.beam((-w/2,.92,u),(w/2,.92,u),.052,'#76887A')
+                m.beam((sx,0,u),(sx,4.55,u),.088,'#42645A')
                 for j in (-1,0,1):
-                    m.beam((0,4.3,u),(j*.55,4.83+.52*(j==0),u),.067,'#49655C')
-                    blob(j*.55,5.16+.52*(j==0),u,.35,.37,.35,'#FFF6DF',7,.008)
-    steps(73,164,18.16,71.6,151,27.51,3.63)
-    # A narrow return follows the contour between the retaining walls.
-    for j in range(7):
-        u=87+j*3.25
-        b(u,29.8,146.68,3.29,6.28,1.24,'#938E7E')
-        b(u,32.91,146.69,3.32,.26,1.51,'#BCB6A3')
-        for k in range(3):
-            b(u,28.22+k*1.64,147.33,3.27,.077,.14,'#6D7066')
-    b(99.5,33.12,118.9,14.5,.22,9.37,'#CD806C')
-    for j in range(7):
-        m.beam((87.5+3.25*j,33.08,146.4),(87.5+3.25*j,34.74,146.4),.075,IRON)
-    for y in (33.77,34.72):
-        m.beam((87.5,y,146.4),(107,y,146.4),.088,IRON)
-    # Paved overlook, granite outcrops and the small round tables under the trees.
-    b(97,33.09,134.55,28,.18,22.48,'#CA7767')
-    for x,z in ((88,134),(95,138),(102,136),(92,128)):
-        m.beam((x,33,z),(x,34.43,z),.29,'#B7A699')
-        m.beam((x,34.43,z),(x,34.68,z),1.27,'#E5D3BD',12)
+                    m.beam((sx,4.3,u),(sx+j*.55,4.83+.52*(j==0),u),.067,'#49655C')
+                    blob(sx+j*.55,5.16+.52*(j==0),u,.35,.37,.35,'#FFF6DF',7,.008)
+    _crossing(m)
+    steps(64.3,164,18.25,72.55,162.32,23.62,3.28)
+    m.group('01 - Terrain')
+    # Red walk and tables lie below the retaining wall behind them in the
+    # school photograph (huandeng/4).
+    plate([(77.4,128),(84.9,123.9),(96,123.7),(101.6,126.1),
+           (103,138),(105.3,146.72),(95.5,146.91),(85.1,147.58),
+           (84.1,139.11),(78.33,136.52)],28.16,17.84,'#C68370','#9D9078')
+    way([(85.5,143.3),(93.2,139.4),(93.4,132.92)],3.7,28.22,'#C67361')
+    steps(93.4,132.92,28.28,97.84,123.73,33.21,3.76)
+    # A low granite curb, rail and masonry fascia face the circular lecture room.
+    for a,c in [((87.75,147.36),(95.5,146.91)),((95.5,146.91),(105.26,146.72))]:
+        x,z=a;X,Z=c
+        length=hypot(X-x,Z-z)
+        with m.at(x,28.16,z,atan2(z-Z,X-x)):
+            b(length/2,-1.51,.12,length,3.14,.48,'#958D7E')
+            b(length/2,.15,.12,length,.29,.63,'#D1C8B6')
+            for j in range(4):
+                m.beam((length*j/3,.29,.12),(length*j/3,1.87,.12),.076,IRON)
+            for y in (.87,1.87):m.beam((0,y,.12),(length,y,.12),.088,IRON)
+    for x,z in ((85.7,133.32),(88.7,138.05),(99.8,136.7),(89.7,128.17)):
+        m.beam((x,28.14,z),(x,29.62,z),.29,'#B7A699')
+        m.beam((x,29.62,z),(x,29.89,z),1.27,'#E5D3BD',12)
         for j in range(4):
             a=j*pi/2
             u,v=x+1.85*cos(a),z+1.85*sin(a)
-            m.beam((u,33.21,v),(u,34.04,v),.46,'#B5ABA2',8)
-            m.beam((u,34.04,v),(u,34.14,v),.51,'#E4D4BD',8)
+            m.beam((u,28.145,v),(u,29.03,v),.46,'#B5ABA2',8)
+            m.beam((u,29.03,v),(u,29.14,v),.51,'#E4D4BD',8)
+    _slope(m,[(51,19.14,147.15),(58,20.74,145.4),(69,23.4,142.82),
+              (81.25,27.18,139.84),(84.1,28.1,139.11)],
+           [(42,17.85,141.8),(51,17.86,135.3),(66,17.86,135.1),
+            (78.34,17.86,136.49),(80.8,17.86,136.6)])
+    _slope(m,[(51,19.12,155.23),(58,20.67,153.81),(67.8,23.42,151.35)],
+           [(52,17.96,158.7),(60.54,17.96,158.6),(68.22,17.96,158.29)])
+    _slope(m,[(74.1,23.62,150.02),(82.92,27.47,147.70),(93,28.1,147.08),(105,28.1,146.74)],
+           [(75.35,17.92,155.3),(81.47,17.92,149.3),(94.01,17.92,149.2),(109,17.91,159.2)])
 
 
-def build(m,plate,tree,blob,way,steps):
+def build(m,plate,tree,blob,way,steps,letters):
     m.group('01 - Terrain')
-    plate([(-37,101),(8,92),(38,100),(51,132),(59,155),(54,181),
-           (21,197),(-26,197),(-36,158)],18,-3,'#91AA69','#918F78')
-    plate([(37,143),(71,136),(121,142),(138,169),(133,205),(92,209),
-           (62,199),(45,181)],18.02,-1,'#9AAE6D','#8A9373')
-    way([(32,115),(34,130),(40,154),(47,152)],4.26,18.16)
-    way([(29,170),(56,164),(73,164)],3.68,18.18)
-    way([(-18,194),(31,185),(52,185),(68,192),(101,204),(125,202)],3.6,18.16)
-    way([(114,151),(123,160),(128,175),(126,191)],3.7,18.17)
-    _upper_stair(m,steps,blob)
-    way([(85,144),(105,144),(113,144),(129,146)],4.4,33.19,'#CD7D6D')
-    way([(86,143),(93,139),(93,129),(98,121),(104,113)],3.53,33.21,'#CA7767')
-    for x,y,z,h in [(52,18,159,9),(53,18,134,8),(108,33,129,9),
-                    (100,33,125,8),(123,18,163,8),(122,18,180,9)]:
+    # The footpath behind the first block extends all the way to the lab,
+    # turning inside the old campus road rather than stopping on bare air.
+    plate([(-37,99),(-5,99),(23,102),(38,101),(51,132),(59,155),
+           (58,191),(31,190),(7,193),(-27,201),(-36,158)],
+          18,-3,'#91AA69','#918F78')
+    plate([(37,143),(71,136),(121,142),(138,169),(149,203),(152,212),
+           (122,207.2),(101,209),(65,198),(53,192),(42,186)],
+          18.02,-1,'#9AAE6D','#8A9373')
+    way([(31.7,114.6),(33.7,129.7),(39.6,154.2),(47.2,152.4)],4.26,18.16)
+    way([(37.41,168.08),(55.5,164.3),(64.3,164)],3.68,18.18)
+    # Way 579250233 returns around the west end of the separate court.
+    way([(-31.1,133.5),(-25.7,160.7),(-17.8,194),(31.3,184.5),(52,185.4),
+         (61,195.2),(68,195.4),(101,204.5),(125.5,202.4),(148,208.4)],3.6,18.16)
+    way([(118,203),(117.3,194.9)],3.68,18.17)
+    _slope(m,[(-27,17.9,201),(7,17.9,193),(31,17.9,190),(53,17.9,192),
+              (65,17.91,198),(101,17.91,209),(122,17.91,207.2),(152,17.91,212)],
+           [(-38,1,230),(2,1,216),(29,1,218),(49,1,214),(66,1,217),
+            (101,3.9,226),(123,3.9,222),(156,3.9,225)])
+    m.group('33 - Baibu stairs and laboratory footbridge')
+    _upper_stair(m,steps,blob,plate,way)
+    for x,y,z,h in [(52,18,159,9),(53,18,134,8),(113.4,33,128.8,9),
+                    (99.6,28.12,128,8),(128,18,163,8),(120.7,18,182,9)]:
         tree(x,y,z,h)
     plate([(181,204),(205,199),(223,217),(219,233),(197,235),(184,224)],
           22.01,3.8,'#8DAB63','#99947A')
     _sports_hall(m,plate)
     _lab(m)
+    _shurui(m,letters)
     m.group('01 - Terrain')
-    plate([(56,96),(66,83),(85,82),(92,94),(91,109),(86,114),(79,121),(61,113)],
-          39.49,10,'#82A462','#948F78')
-    way([(92,121),(97,120),(113,121)],3.5,33.16)
-    steps(94,122,33.24,86.6,113.8,39.63,4.1)
+    # The lookout and May building are almost level. The red walk at the
+    # head of the long stair is a separate, lower ledge below the granite.
+    plate([(57.8,96),(66,82),(84.6,82),(87.2,93),(87,107),(81.4,117.4),
+           (78.6,121.6),(63.4,117.8)],34.08,10,'#82A462','#948F78')
+    steps(88.87,121.34,33.22,81.2,113.1,34.20,4.07,False)
+    _slope(m,[(66,34.01,82),(57.8,34.01,96),(63.4,34.01,117.8),
+              (78.6,34.01,121.6),(81.4,34.01,117.4)],
+           [(60,16.72,73),(44,16.73,98),(41.44,17.85,128.1),
+            (69,17.88,139.1),(81.3,28.11,133)])
     plate([(9,83),(53,82),(74,103),(86,124),(68,148),(42,137),(22,99)],
           16.88,0,'#8AAB61','#8C8F78')
-    # Main approach skirts the separate court and heads to the foot of
-    # the long stair. The map does not show a second flight up the cliff.
-    plate([(-34,52),(-20,30),(14,25),(37,36),(48,78),(42,115),
-           (-26,110),(-34,82)],16.93,-3,'#819D5A','#849074')
-    way([(15,31),(-5,31),(-19,37),(-26,51),(-24,74),(-10,89),(18,94)],4.22,17.22)
-    steps(18,94,17.25,24,103.2,18.17,4.23,False)
-    way([(24,103.2),(32,115)],4.23,18.17)
-    steps(-10,89,17.18,-7,102,18.17,3.74,False)
-    way([(-7,102),(-6,107),(-23,111),(-20,131),(-31,134)],3.67,18.19)
-    # Broken granite shoulder, below the lookout and above the table area.
+    # Way 527044166 wraps all the way round the gym roof. The previous
+    # truncated segment did not reconnect to the path at the entrance.
+    plate([(-34,52),(-21,28),(14,25),(40,32),(54,52),(55,74),(45,91),
+           (38,115),(-26,110),(-34,82)],16.93,-3,'#819D5A','#849074')
+    _slope(m,[(-34,16.87,82),(-34,16.87,52),(-21,16.87,28),
+              (14,16.87,25),(40,16.87,32),(54,16.87,52)],
+           [(-62,-2,90),(-64,-2,41),(-37,-2,10),(17,-2,1),
+            (46,-2,9),(71,-2,33)])
+    _slope(m,[(-37,17.92,123),(-37,17.92,99),(-28,16.82,87.1)],
+           [(-51,2,121),(-61,-1,93),(-62,-2,90)])
+    way([(18.5,94.1),(-9.8,89.4),(-24.1,73.5),(-26.5,51.3),(-18.8,36.7),
+         (-5.2,31.4),(15.2,30.9),(39.4,37.6),(49.3,54),(50.1,71.5),
+         (40.5,86),(18.5,94.1)],3.76,17.14)
+    steps(18.5,94.1,17.24,24.12,102.19,18.16,4.03,False)
+    way([(24.12,102.19),(31.7,114.6)],4.03,18.17)
+    steps(-9.8,89.4,17.23,-7.5,99.3,18.17,3.74,False)
+    way([(-7.5,99.3),(-7,102.02),(-27.24,108.23),(-24.92,130.8),
+         (-31.1,133.5)],3.47,18.19)
+    # Broken granite shoulder below the lookout and above the table area.
     for j in range(18):
         a=j*pi/17
-        x,z=76-16*sin(a),106+26*cos(a)
-        blob(x,20,z,7,12,8,'#87945F',8,.15,.75)
-        blob(x-2,28,z,4.4,6.4,5,('#91897B','#ABA08C','#8E8D76')[j%3],8,.12)
+        x,z=70-13*sin(a),106+26*cos(a)
+        blob(x,20,z,7,11,8,'#87945F',8,.15,.75)
+        blob(x-2,27.3,z,4.4,5.7,5,('#91897B','#ABA08C','#8E8D76')[j%3],8,.12)
     for j in range(24):
         a=j*2.41
-        x,z=63+9*cos(a),111+25*sin(a)
-        blob(x,32.3+3.57*cos(j),z,6,5,5.4,('#638D4E','#598445','#6B9648')[j%3],7,.19,.75)
-    for x,y,z,h in [(-27,0,92,24),(-29,18,123,10),(31,17,107,13),
-                    (38,17,114,16),(42,17,106,14),(42,17,122,16),
+        x,z=60+8*cos(a),111+25*sin(a)
+        blob(x,28.2+3.57*cos(j),z,6,5,5.4,('#638D4E','#598445','#6B9648')[j%3],7,.19,.75)
+    for x,y,z,h in [(-29.1,13,92,24),(-31,18,123,10),(34.9,18,107,13),
+                    (39.35,18,114,16),(42,17,106,14),(42,17,122,16),
                     (57,17,129,16),(58,17,131,12),(58,17,102,13),
-                    (73,33,122,9),(111,33,115,6),(152,33,137,9)]:
+                    (73,32,122,9),(111.6,33,115.7,6),(152,33,137,9)]:
         tree(x,y,z,h)
     # Upper wooded brow and granite shoulder flanking the long stair.
-    for x,y,z,h in [(73,33,127,10),(82,33,121,11),(118,33,146,15),
-                    (125,32.9,146,14),(113,33,145,11),(86,33,113,7),
-                    (78,29,133,8),(114,33,101,10),(146,33,103,13)]:
+    for x,y,z,h in [(73,29,127,10),(78.45,33.8,120.1,11),(118,33,146,15),
+                    (125,32.9,146,14),(113,33,145,11),(82.4,34.08,90.5,7),
+                    (73,26,133,8),(113.8,33,104.8,10),(152,33,105,13)]:
         tree(x,y,z,h)
     for i in range(18):
         a=i*2.4
@@ -340,10 +527,10 @@ def build(m,plate,tree,blob,way,steps):
     with m.at(-32,0,6):
         _pavilion(m,plate,way,steps,blob)
     m.group('13 - Green terraces')
-    for x,y,z,h in [(-22,-1,78,22),(-21,-1,91,21),(36,17,98,12),
-                    (34,17,102,9),(-14,17,81,11),(53,17,92,8),
+    for x,y,z,h in [(-30,16,78,22),(-21,16,91,21),(36,17,98,12),
+                    (34,17,102,9),(-11,17,82,11),(53,17,92,8),
                     (66,17,83,17),(62,17,87,14),(61,21,112,16),
-                    (69,25,114,10),(112,33,97,12),(151,33,104,12)]:
+                    (69,25,114,10),(116,33,92,12),(152,33,92.3,12)]:
         tree(x,y,z,h)
     for i in range(14):
         a=pi*i/13

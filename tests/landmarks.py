@@ -60,7 +60,7 @@ checks = [
      [(-20.10, -253.47), (3.72, -253.49), (29.97, -246.46), (-19.39, -199.50)]),
     (20, 'Sports hall', 27, 5, 527044106,
      [(18.70, 44.00), (34.88, 23.55), (57.91, 60.38), (46.11, 80.01)]),
-    (21, 'Lookout', 39.6, 11, 527767781,
+    (21, 'Lookout', 34.2, 11, 527767781,
      [(-27.47, 4.82), (-5.38, 18.52), (27.68, -6.32), (26.02, -17.66)]),
     (22, 'Laboratory', 35, 6, 527044104,
      [(-76.58, -24.40), (-73.42, -37.22), (-41.81, 0.93), (-45.14, 14.40)]),
@@ -165,7 +165,7 @@ def main():
         # The old model bundled different structures in the staff and
         # peripheral groups. Only compare the 13 unchanged identities.
         if key in previous and key not in (17, 19, 25, 26, 27):
-            prior = outline(previous[key], key, name, height)
+            prior = outline(previous[key], key, name, 39.6 if key == 21 else height)
             old.append(np.linalg.norm(centre(prior) - target))
             common.append(error)
             before = f'{old[-1]:9.2f}'

@@ -1,6 +1,6 @@
 """Layout, visibility, object IDs and scene-link round-trips on the static build."""
 from playwright.sync_api import sync_playwright
-from common import browser,serve,listen
+from common import ROOT,browser,serve,listen
 
 with serve() as url, sync_playwright() as p:
     b=browser(p)
@@ -23,7 +23,7 @@ with serve() as url, sync_playwright() as p:
         print('menu',w,h,issues if any(issues) else 'ok',flush=True)
         assert not any(issues), (w,h,issues)
         tab.locator('#all').click()
-    for k in range(30):
+    for k in range(35):
         tab.locator('#all').click()
         tab.locator('#menu button',has_text=tab.evaluate('i=>scenes[i].name',k)).click()
         tab.wait_for_function('i=>loc===i&&!travel',arg=k)
@@ -37,10 +37,17 @@ with serve() as url, sync_playwright() as p:
           history.replaceState(null,'',location.pathname)
           return ok
         }""",key), k
-        if k not in (3,4,11,12,13,14,16,17,18,19,20,22,23,24,26,27,28,29):continue
+        if k not in (3,4,11,12,13,14,16,17,18,19,20,22,23,24,25,26,27,28,29,30,31,32):continue
         ids=tab.evaluate("""()=>{
           const wanted=scenes[loc].id, ids=[]
-          for(const [u,v] of [[.5,.5],[.46,.47],[.56,.54],[.52,.61],[.4,.4],[.6,.6]]){
+          const targets=[[.5,.5],[.46,.47],[.56,.54],[.52,.61],[.4,.4],[.6,.6]]
+          if(loc===32){
+            // The poles are thinner than the distance between screen probes.
+            const cam=viewer.camera(o,land.width,land.height)
+            const [x,y]=viewer.project(cam,viewer.vec(345.34,39.5,169.8))
+            targets.unshift([x/land.width,1-y/land.height])
+          }
+          for(const [u,v] of targets){
             const id=g.draw(o,land.width,land.height,mode,false,[Math.floor(u*land.width),Math.floor(v*land.height)])
             ids.push(id)
             if(id===wanted)break
@@ -50,5 +57,24 @@ with serve() as url, sync_playwright() as p:
         }""")
         print('pick',k,ids,flush=True)
         assert ids[0] in ids[1:],(k,ids)
+    # Keep the new views usable on a narrow portrait display.
+    tab.set_viewport_size({'width':390,'height':844})
+    for k, name, field in [(25, '百步梯', '梯段与名称推定'), (30, '春涛园', '园址推定'),
+                           (31, '书锐天象厅', '入口朝向推定'), (32, '旗杆', '杆高与间距推定'),
+                           (33, '校门侧坡', '坡度推定'), (34, '礼堂前坡道', '高差推定')]:
+        tab.locator('#all').click()
+        tab.locator('#menu button',has_text=name).click()
+        tab.wait_for_function('i=>loc===i&&!travel&&!queued',arg=k)
+        assert tab.locator('#caption').inner_text() == name
+        assert field in tab.locator('#credit').text_content()
+        if k in (25,30,31,32):
+            assert tab.evaluate('''()=>{
+                const [x,y]=viewer.project(viewer.camera(o,land.width,land.height),
+                    loc===32?viewer.vec(345.34,39.5,169.8):[o.x,o.y,o.z])
+                return g.draw(o,land.width,land.height,mode,false,
+                  [Math.floor(x),land.height-1-Math.floor(y)]) === scenes[loc].id
+            }'''), k
+        tab.evaluate('draw()')
+        tab.screenshot(path=ROOT/'work'/f'portrait-{k}.png')
     assert not errors,errors
     b.close()

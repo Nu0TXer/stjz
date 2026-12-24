@@ -53,13 +53,13 @@ button('zoom','俯视与旧图对照',()=>go(loc===10?0:10),'map','plan')
 button('zoom','地标名称',()=>{markers=!markers;sync();draw()},'mark','marks')
 button('zoom','放大',()=>{cancel();zoom(.79)},'plus','plus')
 button('zoom','缩小',()=>{cancel();zoom(1.2658)},'minus','minus')
-const symbols=['hill','gate','book','school','school','track','school','map','track','mark','map','school','school','hill','school','sun','school','sun','school','gate','school','hill','school','school','school','hill','school','school','school','gate']
+const symbols=['hill','gate','book','school','school','track','school','map','track','mark','map','school','school','hill','school','sun','school','sun','school','gate','school','hill','school','school','school','hill','school','school','school','gate','hill','sun','mark','gate','hill']
 const choices=[]
 for(const k of [0,1,2,4,8,14]){
  const label=({0:'全景',1:'校门',4:'一教'})[k]||scenes[k].name
  choices.push([k,button('locs',label,()=>go(k),symbols[k])])
 }
-for(const k of [0,1,13,19,29,2,9,3,26,22,23,24,4,11,12,18,20,27,28,5,6,7,8,16,17,25,14,21,15,10])
+for(const k of [0,1,33,13,19,29,2,34,9,3,26,22,23,24,4,11,12,18,31,20,27,28,5,32,6,7,8,16,25,30,17,14,21,15,10])
  choices.push([k,button('menu',scenes[k].name,()=>go(k),symbols[k])])
 const pins=viewer.tags.map(([k])=>{const b=button('pins',scenes[k].name,()=>go(k));b.className='pin';return b})
 function menu(show=false){
@@ -82,7 +82,7 @@ function sync(){
  el('compare').hidden=loc!==10||flat
  el('caption').hidden=!loc||loc===10
  el('caption').textContent=scenes[loc].name
- const note=({4:'楼高推定',11:'楼高推定',12:'侧翼推定',13:'路径推定',14:'楼间距推定',16:'轮廓推定',17:'雕塑为意绘',18:'立面推定',19:'亭址推定',20:'分界推定',22:'门廊朝向推定',23:'背面推定',24:'屋顶推定',25:'高差推定',26:'楼翼对应推定',27:'层数推定',28:'层数推定',29:'亭名对应推定'})[loc]
+ const note=({4:'楼高推定',7:'高差推定',11:'楼高推定',12:'侧翼推定',13:'路径推定',14:'楼间距推定',16:'轮廓推定',17:'雕塑为意绘',18:'立面推定',19:'亭址推定',20:'分界推定',22:'门廊朝向推定',23:'背面推定',24:'屋顶推定',25:'梯段与名称推定',26:'楼翼对应推定',27:'层数推定',28:'层数推定',29:'亭名对应推定',30:'园址推定',31:'入口朝向推定',32:'杆高与间距推定',33:'坡度推定',34:'高差推定'})[loc]
  el('credit').textContent='校园艺术示意'+(note?' · '+note:'')
  el('route').hidden=station<0;el('prev').disabled=station<=0
  el('step').textContent=String(station+1).padStart(2,'0')+' / '+route.length

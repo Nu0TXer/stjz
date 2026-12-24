@@ -307,13 +307,6 @@ def _third(m):
             box(9.55*side,-7.36-1.62*k,15.4+2.4*k,1.24,
                 11.82-3.24*k,2.48,'#A5A087')
             box(9.55*side,-1.39-3.24*k,15.4+2.4*k,1.37,.48,2.59,'#5E8757')
-    # Bare banner poles either side of the upper landing. Event banners
-    # in the reference photos are temporary.
-    for side in (-1,1):
-        x=side*9.18
-        box(x,.39,13.19,.82,.73,.82,STONE)
-        m.beam((x,.69,13.19),(x,13.8,13.19),.107,RAIL,6,.063)
-        box(x,13.81,13.19,.18,.16,.18,BRASS)
     # On the school panorama the upper arc rises above a tall columned
     # lobby. Recess the glazing behind the line of columns, at street level.
     with m.at(0,0,-7.67),m.scaled(1.82,1.17,1.31):

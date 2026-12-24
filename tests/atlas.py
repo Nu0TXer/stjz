@@ -11,7 +11,7 @@ with sync_playwright() as pw:
         tab.set_viewport_size({'width':w,'height':h})
         assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
         sites=tab.locator('nav button')
-        assert sites.count()==tab.locator('figure button').count()==33
+        assert sites.count()==tab.locator('figure button').count()==37
         for i in range(sites.count()):
             sites.nth(i).click()
             tab.evaluate("el('#view').decode()")
@@ -29,7 +29,7 @@ with sync_playwright() as pw:
         assert tab.locator('#open').get_attribute('href').startswith('../dist/index.html#v3/')
         assert tab.evaluate('''()=>{
             const [i,t,x,y,z,a,e,w,h]=el('#open').hash.slice(4).split(',').map(Number)
-            return i>=0 && i<30 && t===1 && Math.abs(x)<=98 && Math.abs(z)<=88 &&
+            return i>=0 && i<35 && t===1 && Math.abs(x)<=98 && Math.abs(z)<=88 &&
                    Math.abs(y)<=32 && Math.abs(a)<200 && e>=.11 && e<=1.571 &&
                    w>=5 && w<=231 && h>=2 && h<=200
         }''')
@@ -38,4 +38,4 @@ with sync_playwright() as pw:
     tab.wait_for_function('!!g && !flat && loc===14')
     assert not errors,errors
     engine.close()
-    print('33 hotspot targets and offline West view link passed.')
+    print('37 hotspot targets and offline West view link passed.')

@@ -8,14 +8,14 @@ from common import ROOT, browser, listen
 out = ROOT/'work'/'qa'
 preview = ROOT/'previews'
 tour=json.loads((out/'tour.json').read_text('utf8'))
-assert len(tour['route'])==29 and tour['route'][-1]==0 and not tour['errors']
+assert len(tour['route'])==34 and tour['route'][-1]==0 and not tour['errors']
 with sync_playwright() as p:
     b=browser(p)
     tab=b.new_page(offline=True,viewport={'width':390,'height':844})
     errors=listen(tab)
     tab.goto((preview/'compare'/'index.html').as_uri())
     choices=tab.locator('nav button')
-    assert choices.count()==27
+    assert choices.count()==32
     for button in choices.all():
         button.click()
         tab.evaluate('Promise.all([...document.images].map(img=>img.decode()))')
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     sheet=out/'tour.html'
     sheet.write_text('<style>body{display:grid;grid-template-columns:repeat(5,480px);'
                      'background:#153632;gap:4px;margin:0}img{width:480px;height:300px}</style>'+cells,'utf8')
-    tab.set_viewport_size({'width':2416,'height':1820})
+    tab.set_viewport_size({'width':2416,'height':2124})
     tab.goto(sheet.as_uri())
     tab.evaluate('Promise.all([...document.images].map(img=>img.decode()))')
     tab.screenshot(path=preview/'tour.jpg',quality=89)
@@ -43,4 +43,4 @@ for src,dst in [('desktop-plan.jpg','plan.jpg'),('phone-plan.jpg','mobile-plan.j
     shutil.copyfile(out/src,preview/dst)
 for name in ('stats.json','tour.json'):
     shutil.copyfile(out/name,ROOT/'docs'/name)
-print('27 comparison pairs decoded, mobile slider and tour sheet checked.')
+print('32 comparison pairs decoded, mobile slider and tour sheet checked.')

@@ -1,6 +1,7 @@
 """Two-by-two ball courts and a separate stepped footbridge. Y is up."""
 from math import sin, cos, pi, hypot, atan2, ceil, sqrt
 from random import Random
+from relief import CREEK, cross_sections
 
 
 def build(m):
@@ -50,8 +51,7 @@ def build(m):
                     with m.at(10.81*side,0,0,pi/2):
                         _fence(m,18.38,6)
     m.group('07 - Footbridge')
-    with m.at(393, 0, 220, pi/4):
-        _bridge(m)
+    _bridge(m)
     m.group('01 - Terrain')
     _road(m)
     _bank(m)
@@ -122,18 +122,24 @@ def _bridge(m):
     rng=Random(3453)
     colors=('#79746C','#888277','#817F78','#969084','#76756C','#716F66')
     pale, dark, metal = '#CBC2AE', '#635E53', '#83908E'
-    # (transverse offset, longitudinal distance, elevation, treads from previous)
-    path=[(0,-.55,22.36,0),(0,3.5,22.36,0),
-          (-1.75,13.25,21,4),(-1.75,16.84,21,0),
-          (2.50,24.7,16.3,11),(2.50,27.5,16.3,0),
-          (-.40,36.6,10.25,14),(-.40,39.5,10.25,0),
-          (7/sqrt(2),49.9,3.57,16),(7/sqrt(2),73/sqrt(2),3.57,0)]
+    # Cross the traffic lanes on a level span, turn at the far bank,
+    # then descend towards the track. Horizontal units follow the campus map.
+    path=[(410.8,204,24.6,0),(424,203.3,24.6,0),(432,202.5,24.6,0),
+          (440.8,200.3,19.49,13),(444.6,199,19.49,0),
+          (453.8,190.55,14.41,13),(458,189.8,14.41,0),
+          (461.4,191.7,14.41,0),(466.9,198.1,8.47,15),
+          (469.6,201.1,8.47,0),(475.2,207.9,3.57,13),(476.6,209.33,3.57,0)]
+    sections3=cross_sections(path)
     hwidth=2.5
-    for start,end in zip(path,path[1:]):
+    for k,(start,end) in enumerate(zip(path,path[1:])):
         x0,z0,y0,_=start
         x1,z1,y1,count=end
+        nx,nz=sections3[k][3:]
+        ux,uz=sections3[k+1][3:]
         def at(t,dx=0,dy=0):
-            return x0+(x1-x0)*t+dx,y0+(y1-y0)*t+dy,z0+(z1-z0)*t
+            return (x0+(x1-x0)*t+dx*(nx+(ux-nx)*t),
+                    y0+(y1-y0)*t+dy,
+                    z0+(z1-z0)*t+dx*(nz+(uz-nz)*t))
         # Stair tread and vertical riser, on a continuous dark soffit.
         sections=max(count,1)
         rise=(y0-y1)/sections
@@ -172,8 +178,12 @@ def _bridge(m):
             for j in range(segs+int(end==path[-1])):
                 m.box(*at(j/segs,x,1.10),.104,.88,.104,metal)
 
+    # A short unrailed landing meets the low outside kerb of the oval.
+    with m.at(476.6,3.57,209.33,pi/4):
+        m.box(0,-.31,1.77,5.03,.62,3.54,pale)
+
     # Tapered stone supports with flared caps on the creek side.
-    for x,z,h,_ in (path[3],path[5],path[7],path[-2]):
+    for x,z,h,_ in (path[2],path[4],path[6],path[9],path[-2]):
         prev=None
         for y,w,d in ((.6,2.60,1.18),(h*.55,2.17,1.03),
                       (h-2.72,2.33,1.22),(h-.75,2.47,1.76)):
@@ -190,7 +200,7 @@ def _bridge(m):
 
 def _road(m):
     """Red walkway and warm lane lines seen under the bridge in DSC_3453."""
-    points=[(238,341),(267,325),(300,304),(325,300),(352,275),(393,233),(427,199),(483,145)]
+    points=CREEK
     for idx,((x,z),(u,v)) in enumerate(zip(points,points[1:])):
         with m.at((u+x)/2,0,(v+z)/2,atan2(z-v,u-x)):
             l=hypot(u-x,v-z)
@@ -200,7 +210,7 @@ def _road(m):
             for offset in (-4.75,0,4.75):
                 m.quad((-l/2,4.67,offset-.09),(-l/2,4.67,offset+.09),
                        (l/2,4.67,offset+.09),(l/2,4.67,offset-.09),'#D0B373')
-            if idx<3:
+            if idx<4 or idx>8:
                 continue
             for y in (5.12,5.96):
                 m.box(0,y,6.49,l+.12,.11,.115,'#DCD7C5')
@@ -214,7 +224,7 @@ def _bank(m):
     # Use diagonal coordinates (x-z, x+z). Both water ends taper into
     # the original traced polygons. Keep the track's approach free at t=180.
     profile=[(50,657,670),(68,645,674),(91,636,675),(119,636,673),
-             (150,636,667),(178,636,664),(201,636,666),(235,636,667),
+             (150,647,667),(178,644,664),(201,636,666),(235,632,667),
              (262,636,665),(282,636,664),(296,639,664),(314,643,667),
              (328,648,670)]
     prev=None

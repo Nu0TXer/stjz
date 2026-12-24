@@ -42,7 +42,7 @@ def read_views():
         if len(fields) != 8 or not all(map(math.isfinite, fields)):
             raise ValueError(f'Invalid camera for {name}')
         presets.append((name, *fields))
-    if len(presets) < 30:
+    if len(presets) < 35:
         raise ValueError('Incomplete camera presets. Check the scene declarations.')
     return presets
 
@@ -73,7 +73,7 @@ def load_meshes(path):
     for obj in meshes:
         code = int(obj.name.split(' ', 1)[0])
         title = ('Distant landscape' if code in (15,16) else 'Grounds'
-                 if code in (1,2,6,7,9,13,18) else 'Architecture')
+                 if code in (1,2,6,7,9,13,18,32,33,35) else 'Architecture')
         old = list(obj.users_collection)
         groups[title].objects.link(obj)
         for collection in old:

@@ -4,8 +4,8 @@
 
 门石、国英楼、二教和图书馆的字形使用 [Noto Serif SC](https://github.com/notofonts/noto-cjk) 的本地字体生成轮廓，字体采用 SIL Open Font License。项目不附字体文件。观海平台的双线“金中”为本项目重绘的空间线架，原作出处与作者见[实拍复核](docs/实拍复核.md)。外部资料的著作权属于原作者，仅用于参考，详见[逐项出处](docs/取景与证据.md)。
 
-方位核对采用 © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright) 的地图资料。[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 适用于该来源的数据库及本项目[历史轮廓](docs/footprints.json)、宿舍生成器与复核脚本中的地图摘录数据。手绘图坐标和代码生成的校舍为艺术示意，没有在模型、贴图或网页中嵌入地图瓦片。
+方位核对采用 © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright) 的地图资料。[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 适用于该来源的数据库及本项目[历史轮廓](docs/footprints.json)、山路和宿舍生成器与复核脚本中的地图摘录数据。手绘图坐标和代码生成的校舍为艺术示意，没有在模型、贴图或网页中嵌入地图瓦片。
 
-西校区相对朝向还对照了 Esri World Imagery 的局部影像，核对时标注为 Vantor Vivid Advanced Shantou，影像日期为 2025 年 6 月 10 日。东区与北侧另取局部影像辨认屋面，未核准这几处的拍摄日期。影像只作目视参照。详见[建筑清单](docs/建筑清单.md)。参见[西区来源和判读限制](docs/西校区与山海.md)与[全校位置复核](docs/空间复核.md)。
+西校区相对朝向还对照了 Esri World Imagery 的局部影像，核对时标注为 Vantor Vivid Advanced Shantou，影像日期为 2025 年 6 月 10 日。东区与北侧另取局部影像辨认屋面，未核准这几处的拍摄日期。桥头转折另核对了未确定摄期的水道局部影像。影像只作目视参照。[园名石与山路的照片、地图和文字来源](docs/山路与高差.md)另列。详见[建筑清单](docs/建筑清单.md)。参见[西区来源和判读限制](docs/西校区与山海.md)与[全校位置复核](docs/空间复核.md)。
 
 本作品为校友视角的独立创作，未使用学校官方徽标，不代表校方发布。项目未擅自对用户原有作品指定开源许可。正式公开仓库前，由权利人决定代码、模型和预览的许可范围。

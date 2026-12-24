@@ -45,7 +45,7 @@ SITES = [
     (527767797, 2, 566, 300, 13),
     (527767803, 12, 344, 263, 18),
     (593730820, 14, 88, 457, 18),
-    (1238839944, 22, 84, 157, 26),
+    (1238839944, 34, 84, 157, 26),
 ]
 
 
@@ -94,7 +94,7 @@ def check_gate(model):
     # strokes and open spaces on a 33x33 grid for each glyph, left to right.
     # These probes target the shipped Noto Serif SC outlines, not OCR.
     tri = model[12].reshape(-1, 3, 3)
-    face = tri[(np.abs(tri[:, :, 2]-288.435) < .001).all(1), :, :2]
+    face = tri[(np.abs(tri[:, :, 2]-(287.3+.235*.66)) < .001).all(1), :, :2]
     probes = {
         '中': ([(4, 13), (16, 26), (28, 13)], [(10, 13), (22, 13), (9, 25)]),
         '金': ([(12, 7), (23, 9), (10, 25), (23, 24)], [(16, 9), (5, 23)]),
@@ -105,14 +105,37 @@ def check_gate(model):
     assert ''.join(probes)[::-1] == '廣東金中'
     grid = np.arange(-16, 17)*.1
     for i, (glyph, (ink, space)) in enumerate(probes.items()):
-        centre = 297.5 + (i-1.5)*3.29*1.123
-        mask = raster(face, centre+grid, 11.2-grid)
+        centre = 316.63 + (i-1.5)*3.29*1.123*.64
+        mask = raster(face, centre+.64*grid, 5.88+.64*(4.69-grid))
         assert all(mask[y, x] for x, y in ink), (glyph, 'missing strokes')
         assert not any(mask[y, x] for x, y in space), (glyph, 'unexpected strokes')
     print('Four traditional gate glyphs: right-to-left stroke probes passed.')
+
+
+def check_garden(model):
+    # Return the oblique rock face to its lettering plane. The front is
+    # 1.208 units from the local origin, slightly proud of the granite.
+    c, s = np.cos(1.18), np.sin(1.18)
+    tri = model[32].reshape(-1, 3, 3) - [80.83, 28.13, 130.37]
+    x, y, z = tri.transpose(2, 0, 1)
+    local = np.stack((x*c - z*s, y), axis=2)
+    face = local[(np.abs(x*s + z*c - 1.208) < .001).all(1)]
+    grid = np.arange(-16, 17)*.05
+    probes = {
+        '春': ([(14, 5), (6, 14), (25, 14), (16, 23), (11, 26)], [(6, 5), (17, 26), (26, 29)]),
+        '濤': ([(7, 5), (14, 8), (20, 11), (6, 26), (25, 29)], [(5, 14), (18, 20), (9, 29)]),
+        '園': ([(5, 11), (27, 8), (14, 14), (16, 26), (5, 29)], [(8, 14), (16, 17), (25, 26)]),
+    }
+    assert ''.join(probes) == '春濤園'
+    for i, (glyph, (ink, space)) in enumerate(probes.items()):
+        mask = raster(face, .05+grid, 6.04-1.86*i-grid)
+        assert all(mask[y, x] for x, y in ink), (glyph, 'missing strokes')
+        assert not any(mask[y, x] for x, y in space), (glyph, 'unexpected strokes')
+    print('Three traditional garden glyphs: top-to-bottom stroke probes passed.')
 
 
 if __name__ == '__main__':
     model = meshes(Path(__file__).resolve().parents[1] / 'stjz.glb')
     check_sites(model)
     check_gate(model)
+    check_garden(model)

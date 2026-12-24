@@ -2,8 +2,8 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const src=fs.readFileSync('src/renderer.js','utf8')
 const {scenes,route,tags}=vm.runInNewContext(src+'\nModelViewer')
-assert.equal(scenes.length,30)
-assert.equal(new Set(route).size,29)
+assert.equal(scenes.length,35)
+assert.equal(new Set(route).size,34)
 assert.equal(route.at(-1),0)
 assert.ok(route.every(i=>i!==10 && scenes[i]))
 assert.ok(tags.every(([i])=>scenes[i].id>0))
@@ -17,10 +17,11 @@ const image=f=>{
 }
 const gallery=fs.readFileSync('previews/compare/index.html','utf8')
 const ids=Array.from(gallery.matchAll(/\['(\d\d)','/g),m=>m[1])
-assert.equal(new Set(ids).size,27)
+assert.equal(new Set(ids).size,32)
 for(const id of ids){
  for(const sign of ['before','after'])image('compare/'+sign+'-'+id+'.webp')
 }
+for(const i of [1,2,3,4])for(const side of ['before','after'])image('terrain/'+side+'-0'+i+'.webp')
 for(let i=0;i<scenes.length;i++){
  const name=String(i).padStart(2,'0')+'.webp'
  image(name);image('fallback/'+name)

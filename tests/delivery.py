@@ -13,9 +13,9 @@ for line in targets:
   assert z.testzip() is None
   assert not any(f.startswith(('work/','private/','.git/','delivery/')) for f in z.namelist())
   if name=='stjz-project.zip':
-   for required in ('stjz.glb','stjz.blend','tests/views.py','tests/catalog.py','docs/实拍复核.md','docs/空间复核.md','docs/天梯复核.md','src/heritage.py','src/residences.py','src/guoying.py','docs/建筑清单.md','tests/buildings.py','tests/footprints.py','docs/footprints.json','previews/buildings.html','previews/buildings.jpg','previews/plan-zoom.webp','previews/inscription.webp','previews/compare/after-30.webp','previews/locations.html','previews/staff.webp','previews/activity.webp','src/atlas.py','tests/atlas.py','previews/compare/after-26.webp','docs/近期航拍.md','src/ridge.py','dist/index.html','docs/tour.json','tests/landmarks.py','.github/workflows/pages.yml'):
+   for required in ('stjz.glb','stjz.blend','tests/views.py','tests/catalog.py','docs/实拍复核.md','docs/空间复核.md','docs/天梯复核.md','src/heritage.py','src/residences.py','src/guoying.py','docs/建筑清单.md','tests/buildings.py','tests/footprints.py','docs/footprints.json','previews/buildings.html','previews/buildings.jpg','previews/plan-zoom.webp','previews/inscription.webp','previews/compare/after-30.webp','previews/locations.html','previews/staff.webp','previews/activity.webp','src/atlas.py','tests/atlas.py','previews/compare/after-26.webp','docs/近期航拍.md','src/ridge.py','src/chuntao.py','src/flags.py','previews/31.webp','previews/32.webp','previews/33.webp','previews/34.webp','previews/terrain/after-03.webp','src/relief.py','tests/terrain.py','docs/山路与高差.md','previews/30.webp','previews/compare/after-31.webp','dist/index.html','docs/tour.json','tests/landmarks.py','.github/workflows/pages.yml'):
     assert required in z.namelist()
-   assert len(json.loads(z.read('docs/tour.json'))['route'])==29
+   assert len(json.loads(z.read('docs/tour.json'))['route'])==34
    assert not any('evidence/' in f or f.endswith(('.htm','.mp4','.jpeg')) for f in z.namelist())
    print('project',len(z.namelist()),'members, SHA-256 ok')
   else:
@@ -26,10 +26,13 @@ for line in targets:
      b=browser(p); t=b.new_page(offline=True,reduced_motion='reduce')
      errors=listen(t)
      t.goto((Path(temp)/'index.html').as_uri()); t.wait_for_function('!!g && !flat')
-     t.locator('#all').click();t.locator('#menu button',has_text='观海平台').click()
-     t.wait_for_function('loc===17 && !travel && !queued')
+     for scene,label in [(25, '百步梯'), (30, '春涛园'), (17, '观海平台'),
+                         (31, '书锐天象厅'), (32, '旗杆'), (33, '校门侧坡'), (34, '礼堂前坡道')]:
+      t.locator('#all').click()
+      t.locator('#menu button',has_text=label).click()
+      t.wait_for_function('i=>loc===i && !travel && !queued',arg=scene)
      stats=json.loads((ROOT/'docs'/'stats.json').read_text('utf8'))
-     assert t.evaluate('scenes.length===30 && g.stats.triangles')==stats['runs'][0]['initial']['triangles']
+     assert t.evaluate('scenes.length===35 && g.stats.triangles')==stats['runs'][0]['initial']['triangles']
      assert not errors,errors
-     print('pages archive SHA-256, offline WebGL and lookout scene passed')
+     print('pages archive SHA-256, offline WebGL and seven hillside views passed')
      b.close()

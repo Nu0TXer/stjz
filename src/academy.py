@@ -448,5 +448,5 @@ def build(m):
     with m.at(254.4,38,104.8,-1.386), m.scaled(1.47,1,.783):
         _qiyi(m)
     m.group('05 - Auditorium')
-    with m.at(379, 22, 182):
+    with m.at(379, 24.05, 182):
         _auditorium(m)

@@ -16,7 +16,7 @@ parser=argparse.ArgumentParser(description=__doc__)
 series=parser.add_mutually_exclusive_group()
 series.add_argument('--terrain',action='store_true',help='compare the hillside paths to bf84c65')
 series.add_argument('--access',action='store_true',help='compare campus entrances and connecting paths to c1b6cc9')
-series.add_argument('--grade',action='store_true',help='compare the court grade and the split pools')
+series.add_argument('--grade',action='store_true',help='compare court grade, garage and pool details')
 series.add_argument('--coast',action='store_true',help='compare campus and coastal views to e7e549c')
 parser.add_argument('model',nargs='?',help='override the reference GLB')
 args=parser.parse_args()
@@ -56,7 +56,7 @@ elif args.coast or args.grade:
     html=(ROOT/'previews'/('grade' if args.grade else 'coast')/'index.html').read_text('utf8')
     data=html.split('<script type="application/json" id="views">')[1].split('</script>')[0]
     cameras={int(i):values for i,values in json.loads(data).items()}
-    assert list(cameras)==list(range(1,3 if args.grade else 11)) and all(len(values)==7 for values in cameras.values())
+    assert list(cameras)==list(range(1,7 if args.grade else 11)) and all(len(values)==7 for values in cameras.values())
 if cameras:
     VIEW_IDS=tuple(cameras)
 else:
@@ -97,6 +97,20 @@ def previous_model():
         raise SystemExit(f'Unexpected SHA-256 for {BASE}:stjz.glb')
     return data
 
+def garage_baseline():
+    cached=ROOT/'work/pools/start.glb'
+    digest='b51558d46e4a5c870a0779da739b822262654bda103c6208e31806075b8d1e41'
+    if cached.is_file() and hashlib.sha256(cached.read_bytes()).hexdigest()==digest:
+        return cached.read_bytes()
+    try:
+        data=subprocess.check_output(['git','show','2d4ef6532e2280124b7a67c912d9d1668d02bfa7:stjz.glb'],
+                                     cwd=ROOT,stderr=subprocess.DEVNULL)
+    except (OSError,subprocess.CalledProcessError):
+        return None  # A ZIP checkout keeps its packaged originals.
+    assert hashlib.sha256(data).hexdigest()==digest
+    return data
+
+
 old=previous_model()
 new=(ROOT/'stjz.glb').read_bytes()
 folder='compare'
@@ -116,15 +130,17 @@ with serve() as url, sync_playwright() as p:
         raise SystemExit('Rebuild dist with the 五一楼 and 一二九楼 cameras before replacing any comparison images.')
     if (args.access or args.coast) and not page.evaluate("document.title.startsWith('海关顶41号') && scenes[6]?.name==='仲和堂'"):
         raise SystemExit('Rebuild dist with the current campus and Zhonghe Hall names before capturing these views.')
-    for key,model in [('before',old),('after',new)]:
+    batches=([('before',old,VIEW_IDS[:2]),('before',garage_baseline(),VIEW_IDS[2:])]
+             if args.grade else [('before',old,VIEW_IDS)])
+    for key,model,indices in [*batches,('after',new,VIEW_IDS)]:
         if model is None:
-            assert all((out/f'before-{i:02}.webp').is_file() for i in VIEW_IDS)
+            assert all((out/f'before-{i:02}.webp').is_file() for i in indices)
             continue
         page.evaluate('''data=>{
           window.cameraCanvas=document.createElement('canvas')
           window.checkView=viewer.create(cameraCanvas,Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,false)
         }''',base64.b64encode(model).decode())
-        for k in VIEW_IDS:
+        for k in indices:
             data=page.evaluate('''([i,view])=>{
               // Image 16 has a dedicated camera. Images 17–35 use scenes[16]–scenes[34].
               let cam=i===16?{x:(557-320)/4.8,y:8/4.8,z:(286-185)/4.8,a:-2.32,e:.42,w:33,h:19}:scenes[i>16?i-1:i]
@@ -138,5 +154,6 @@ with serve() as url, sync_playwright() as p:
             }''',[k,cameras.get(k)])
             (out/f'{key}-{k:02}.webp').write_bytes(base64.b64decode(data))
     assert not errors,errors
-    print(f'{(1+int(old is not None))*len(VIEW_IDS)} matched renders, {len(VIEW_IDS)} viewpoints, no external photographs.')
+    rendered=len(VIEW_IDS)+sum(len(ids) for _,mesh,ids in batches if mesh is not None)
+    print(f'{rendered} matched renders, {len(VIEW_IDS)} viewpoints, no external photographs.')
     b.close()

@@ -184,6 +184,14 @@ def _bridge(m):
 
     # Tapered stone supports with flared caps on the creek side.
     for x,z,h,_ in (path[2],path[4],path[6],path[9],path[-2]):
+        # Offset the two inner shafts beside the garage ramp. Cantilevered
+        # caps catch the original stair landings without narrowing the lane.
+        if (x,z) in ((444.6,199),(458,189.8)):
+            d=(x+z-639.3)/2
+            with m.at(x-d/2,h-2.02,z-d/2,pi/4):
+                m.box(0,0,0,4.08,1.24,d*sqrt(2)+3.32,colors[1])
+            x-=d
+            z-=d
         prev=None
         for y,w,d in ((.6,2.60,1.18),(h*.55,2.17,1.03),
                       (h-2.72,2.33,1.22),(h-.75,2.47,1.76)):
@@ -212,21 +220,20 @@ def _road(m):
                        (l/2,4.67,offset+.09),(l/2,4.67,offset-.09),'#D0B373')
             if idx<4 or idx>8:
                 continue
+            # Gap in the rail at the service road junction, both sides of the bend.
+            start=-l/2+(12.5 if idx==7 else 0)
+            end=l/2-(5.2 if idx==6 else 0)
             for y in (5.12,5.96):
-                m.box(0,y,6.49,l+.12,.11,.115,'#DCD7C5')
-            posts=ceil(l/4.5)
-            for i in range(posts+int(idx==len(points)-2)):
-                m.box(l*(i/posts-.5),5.27,6.49,.18,1.48,.17,'#D1CBBA')
+                m.box((start+end)/2,y,6.49,end-start+.12,.11,.115,'#DCD7C5')
+            posts=ceil((end-start)/4.5)
+            for i in range(posts+int(idx in (6,8))):
+                m.box(start+(end-start)*i/posts,5.27,6.49,.18,1.48,.17,'#D1CBBA')
 
 
 def _bank(m):
-    """Follow the road at the upper bank, widening into two shallow inlets."""
-    # Use diagonal coordinates (x-z, x+z). Both water ends taper into
-    # the original traced polygons. Keep the track's approach free at t=180.
+    """Taper the creek at the retaining wall next to the service junction."""
     profile=[(50,657,670),(68,645,674),(91,636,675),(119,636,673),
-             (150,647,667),(178,644,664),(201,636,666),(235,632,667),
-             (262,636,665),(282,636,664),(296,639,664),(314,643,667),
-             (328,648,670)]
+             (150,647,667),(178,644,664),(198,647,666),(216,657,667)]
     prev=None
     for t,near,far in profile:
         def point(u,h):
@@ -238,7 +245,7 @@ def _bank(m):
             for i,c in enumerate(('#437D77','#377F7B','#41968D','#899683',
                                    '#C2B999','#91B669','#A3A088')):
                 m.quad(prev[i],prev[i+1],edge[i+1],edge[i],c)
-        if t in (50,328):
+        if t in (50,216):
             for i in range(1,len(edge)-2):
                 a,b=edge[i],edge[i+1]
                 m.quad(a,b,(b[0],1.24,b[2]),(a[0],1.24,a[2]),'#70917B')

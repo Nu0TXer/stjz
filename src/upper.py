@@ -185,12 +185,13 @@ def _second(m, letters=None):
         box(x, 28.62, -1.65, 6.85, .46, 7.12, TILE)
 
 
-def _ring(m, radius, depth, y, h, color, span=.485, n=16, centre=26):
+def _ring(m, radius, depth, y, h, color, span=.485, n=16, centre=26, opening=None):
     """Concentric ribbon with a soffit, cap and returns. Curvature in plan."""
     def point(i, r, v):
         a = span*(2*i/n-1)
         return (r*sin(a), v, centre-r*cos(a))
     for i in range(n):
+        if opening and opening[0]<=i<opening[1]:continue
         r = radius+depth
         a,b,c,d = [point(k,l,y) for k,l in
                    ((i,radius),(i+1,radius),(i+1,r),(i,r))]
@@ -199,9 +200,9 @@ def _ring(m, radius, depth, y, h, color, span=.485, n=16, centre=26):
         m.quad(d,j,g,c,color)
         m.quad(e,f,g,j,color)
         m.quad(a,d,c,b,color)
-        if i == 0:
+        if i == 0 or (opening and i==opening[1]):
             m.quad(a,e,j,d,color)
-        if i == n-1:
+        if i == n-1 or (opening and i+1==opening[0]):
             m.quad(b,c,g,f,color)
 
 
@@ -276,6 +277,80 @@ def _third_wings(m):
     box(-.4,25.64,-23.93,38.63,.75,.38,WHITE)
 
 
+def _second_floor(m):
+    """Extend the lowest arc to a straight balcony, sharing the slab vertices."""
+    y=5.7*1.17
+    edge=5.0
+    def arc(i):
+        a=.485*(i/8-1)
+        return (21.42*sin(a)*1.82, y, (26-21.42*cos(a))*1.31-7.67)
+    def below(p):
+        return (p[0],y-.45*1.17,p[2])
+    # The passage opens across the middle twelve bays. The two outer pairs
+    # receive short solid returns where the original radial balustrade ends.
+    for i in range(2,14):
+        a,b=arc(i),arc(i+1)
+        c,d=(b[0],y,edge),(a[0],y,edge)
+        m.quad(a,d,c,b,'#DED6C7')
+        m.quad(*map(below,(a,b,c,d)),STONE)
+        m.quad(d,below(d),below(c),c,TRIM)
+        if i in (2,13):
+            l,r=(a,d) if i==2 else (c,b)
+            m.quad(l,below(l),below(r),r,TRIM)
+    half=arc(14)[0]
+    for side in (-1,1):
+        # Two extra posts under the leading beam, aligned to the inner piers.
+        x=side*21.98*sin(.226)*1.82
+        m.box(x,3.08,3.95,1.02,6.16,1.08,STONE)
+        m.box(x,5.96,3.95,1.44,.45,1.47,TRIM)
+        m.box(x,.28,3.95,1.27,.48,1.32,'#9C9D95')
+    m.box(0,6.01,4.0,2*half,.34,.92,SHADE)
+    # Stone parapet and slender inset top rail, with unbroken end returns.
+    def trim(length):
+        m.box(0,y+.45,0,length,.90,.39,MARBLE)
+        m.box(0,y+.91,0,length+.035,.13,.48,WHITE)
+        m.box(0,y-.32,0,length,.14,.46,SHADE)
+        m.box(0,y+1.34,0,length,.10,.11,RAIL)
+        n=round(length/2.33)
+        for j in range(n+1):
+            m.box((length-.16)*(j/n-.5),y+1.12,0,.085,.48,.085,RAIL)
+    with m.at(0,0,edge-.14):
+        trim(2*half+.16)
+    for side in (-1,1):
+        back=arc(14)[2]-.13
+        with m.at(side*(half-.12),0,(edge+back-.33)/2,pi/2):
+            trim(edge-back-.33)
+
+
+def _sail_pool(m):
+    """Rectangular pool around the sail. OSM way 527767729, fitted to its axis."""
+    # Local height .075 is the court. Return both inner faces to the wet ledge.
+    m.box(0,.14,0,10.16,.17,4.55,'#635B53')
+    m.box(0,.26,0,9.68,.13,4.1,'#317D7D')
+    m.box(0,.316,0,9.02,.047,3.54,'#4EABA7')
+    for s in (-1,1):
+        for x,z,w,d in [(0,s*2.1,10.2,.4),(s*4.9,0,.4,3.80)]:
+            m.box(x,.285,z,w,.42,d,'#8B5246')
+            m.box(x,.49,z,w+.028,.095,d+.058,'#B17358')
+            m.box(x,.55,z,w+.058,.055,d+.078,'#D09B79')
+        for j in range(-4,5):
+            m.box(j*1.06,.581,2.1*s,.026,.014,.451,'#925A48')
+        for j in (-1,0,1):
+            m.box(s*4.9,.581,1.07*j,.448,.014,.026,'#925A48')
+    # Interrupted arcs of reflected sky alongside the plinth.
+    for k,(rx,rz) in enumerate([(2.71,1.31),(3.16,1.49),(3.96,1.65)]):
+        def ripple(a,t):
+            return (rx*t*cos(a),.354+.005*k,rz*t*sin(a))
+        for j in range(48):
+            if (j*3+k*8)%19<8:continue
+            a=j*pi/24
+            b=a+pi/24
+            m.quad(ripple(a,1),ripple(b,1),ripple(b,.972),ripple(a,.972),
+                   ('#A2DCD2','#72C4BF','#9AD7C8')[k])
+    m.box(0,.40,0,4.54,.65,2.12,'#A4A69C')
+    m.box(0,.73,0,4.64,.115,2.22,'#D2CBB6')
+
+
 def _third(m):
     """Set the courtyard axis at x=352, with the sail in the inner court."""
     box = m.box
@@ -336,20 +411,19 @@ def _third(m):
         for k in range(4):
             y = 5.25+5.17*k
             _ring(m, 21.42, 3.89, y, .45, MARBLE)
-            _ring(m, 21.32, .39, y+.47, 1.16, '#DFDCD5')
-            _ring(m, 21.21, .55, y+1.63, .15, WHITE)
-            _ring(m, 21.18, .61, y+.09, .17, SHADE)
+            ends=(2,14) if k==0 else None
+            _ring(m, 21.32, .39, y+.47, 1.16, '#DFDCD5', opening=ends)
+            _ring(m, 21.21, .55, y+1.63, .15, WHITE, opening=ends)
+            _ring(m, 21.18, .61, y+.09, .17, SHADE, opening=ends)
         _ring(m, 21.38, 13.03, 21.24, .23, SLATE)
         _ring(m, 34.21, .37, 21.29, .89, STONE)
-    # Narrow canopy over the portal and the tapered sculpture at the landing.
-    box(0,5.52,3.31,15.2,.46,8.72,STONE)
-    for i in range(-4,5):
-        box(i*1.73,5.87,3.31,.16,.3,8.78,WHITE)
-    box(0,.38,9.33,4.54,.66,2.12,'#ACADA1')
+    _second_floor(m)
+    with m.at(0,0,9.33):
+        _sail_pool(m)
     for s in (-1,1):
         for j in range(9):
             def p(t):
-                return (s*(.53+sin(t*pi)*.49)-t*t*1.56,.67+8.09*t,9.33)
+                return (s*(.53+sin(t*pi)*.49)-t*t*1.56,.76+8.09*t,9.33)
             m.beam(p(j/9), p((j+1)/9), .39-.035*j, WHITE, 5, .355-.035*j)
     for i in range(18):
         def point(j):

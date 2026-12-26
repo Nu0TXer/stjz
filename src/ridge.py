@@ -122,7 +122,45 @@ def _lattice(m):
         m.beam((x,0,0),(x,h,0),.081,IRON,6)
 
 
-def _deck_furniture(m):
+def _lookout_pool(m, blob):
+    """Round basin on the garden side of the deck (OSM way 527767795).
+
+    The 2025 side view shows rocks and planting along the near edge of the
+    plaza. The low stone courses, water level and planting detail are inferred.
+    """
+    # Sweep a bevelled stone rim down to the water, including its darker edge.
+    stone=('#C6AE93','#BDAC98','#D7C2A6','#C6B5A1','#BCA18A')
+    sections=32
+    def point(i,r,y):
+        t=2*pi*i/sections
+        return r*sin(t),y,r*cos(t)
+    for i in range(sections):
+        profile=[
+            (2.65,-.02,None), (2.65,.19,stone[i%5]), (2.65,.35,stone[(i+2)%5]),
+            (2.72,.39,'#967E69'), (2.72,.51,'#D3BEA5'), (2.68,.55,'#F0D9BA'),
+            (2.36,.55,stone[(i//2)%5]), (2.31,.50,'#E2CCB3'), (2.31,.39,'#877E6C'),
+            (2.14,.39,'#358880'), (1.83,.39,'#439E95')]
+        last=None
+        for r,y,color in profile:
+            a,b=point(i,r,y),point(i+1,r,y)
+            if last:
+                m.quad(*last,b,a,color)
+            last=a,b
+        m.tri((0,.39,0),a,b,'#53ADA4')
+    for x,z,w in [(-1.49,.12,.50),(-.93,.21,.32),(.43,-1.30,.84),
+                  (.98,-1.13,.38),(.71,.95,.60),(.13,1.03,.33)]:
+        m.quad((x-w/2,.405,z),(x-.07,.405,z+.033),
+               (x+w/2,.405,z),(x+.10,.405,z-.023),'#A8DBCC')
+    # Small outcrops on one arc leave the water open towards the steps.
+    for j,t in enumerate((2.33,2.57,2.74,2.94,3.15,3.43,3.66)):
+        x,z=2.5*sin(t),2.5*cos(t)
+        r=(.29,.39,.24,.32,.43,.35,.27)[j]
+        blob(x,.55,z,r,r*.86,r,stone[(j+1)%5],6)
+        if j in (1,3,4):
+            blob(1.09*x,.76,1.09*z,.26,.41,.24,'#7E9C57',5)
+
+
+def _deck_furniture(m, blob):
     """Jointed pale stone plinth and irregular planting pockets in 2025 views.
 
     The plaque is represented by its shape, without invented inscriptions.
@@ -147,6 +185,9 @@ def _deck_furniture(m):
                 m.beam((-.13+1.495*side,.748+k*.401,1.21),
                        (-.13+1.495*side,.748+k*.401,1.246),.036,'#BCC8C6',6)
         with m.at(0,1.53,0):_lattice(m)
+    # Seven-anchor projection gives (80.59, 107.42) in the drawing frame.
+    with m.at(-1.47,0,7.65):
+        _lookout_pool(m,blob)
     setstate(state)
 
 
@@ -203,7 +244,7 @@ def _lookout(m, plate, blob, tree):
             for j in range(4):
                 beam((x,4.4+j*.13,3.32),(x,4.48+j*.13,3.32),.77,'#A78C6C',8)
         setstate(state)
-        _deck_furniture(m)
+        _deck_furniture(m,blob)
 
 
 def _lab(m):

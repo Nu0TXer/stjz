@@ -5,7 +5,7 @@ Plan adapted from OpenStreetMap contributors (ODbL 1.0) ways 519262166,
 at its neck. The inclined path and all vertical dimensions are inferred.
 """
 from math import hypot
-from random import Random, getstate, seed, setstate
+from random import Random, getstate, random, seed, setstate
 from relief import cross_sections, lane, slope
 
 # The longitudinal datum at the first bend is shared with relief.CREEK.
@@ -33,10 +33,6 @@ POND=[(499.7,122.7),(498,115.1),(504,103.4),(511.8,94),
       (613,95.3),(595.8,101.5),(583.3,110.2),(580.2,120.5),
       (558.2,125.3),(523,128.4),(509.6,128.8),(502.1,127.5)]
 
-# The last two corners of the diagonal bank in courts._bank end at
-# (488,160) and (499,171). Round the cove off well before the road toe.
-COVE=[(488,160),(491.8,156.8),(496.8,155.4),(501.9,155.2),
-      (505.1,156.6),(506,159),(505.6,162),(503,166.1),(499,171)]
 TRACK_PATH=[(498,184,3.19),(505,174,3.22),(510.3,165.1,3.27),
             (511.2,156.5,3.36),(510,150.2,3.73),(511.8,145.58,4.65)]
 BANK_PATH=[(480,145.54,4.66),(484,149.6,3.51),(492.7,150.8,3.42),
@@ -44,21 +40,13 @@ BANK_PATH=[(480,145.54,4.66),(484,149.6,3.51),(492.7,150.8,3.42),
 
 
 def _dry_shore(m,tree,blob,plate):
-    """Two closed banks, with a broad planted strip between water and kerb."""
+    """Only the hillside pond reaches the road. Keep the garage side dry."""
     rng=Random(140495)
-    # The track-side path and the lower pool both end at a dry bank.
-    # Continue the same boulder and grass profile used at the last section.
-    lower=[(x,z,2.085) for x,z in COVE]
-    rim=[(487.2,158.4,2.7),(491,155,2.84),(496.6,153.6,3),
-         (502.3,153.5,3.02),(506.4,155.3,3.04),(507.8,159,2.99),
-         (507.4,162.5,2.87),(504.6,167,2.7),(500.91,172.91,2.60)]
-    # Share the entire rim rather than approximating the curve twice:
-    # a tiny difference here opens a crevice through the grass at the turn.
-    plate([(471,142),(520,132),(564,134),(574,143),(549,156),(518,170)]
-          +[(x,z) for x,z,h in reversed(rim[:-1])]+[(478,158.54),(473,157.94)],
-          2.98,1.11,'#88A957','#897D66')
-    # Keep both shores flush with the basin edges. The colour break below
-    # the grass delineates the end of the water even when seen from above.
+    plate([(471,142),(520,132),(564,134),(574,143),(549,156),(518,170),
+           (510,178),(500,173),(488,160),(478,158.54),(473,157.94)],
+          2.98,1.11,'#88A957','#897D66',shade_edges=11)
+    # Match the seed position of the previous, more finely divided bank.
+    for _ in range(5):random()
     def shore(wet,dry):
         last=None
         for (x,z,y),(a,b,h) in zip(wet,dry):
@@ -68,10 +56,6 @@ def _dry_shore(m,tree,blob,plate):
                 for j,col in enumerate(('#6D776B','#9E9B81','#88A95C','#778F53')):
                     m.quad(last[j],row[j],row[j+1],last[j+1],col)
             last=row
-    shore(lower,rim)
-    # Feather the grassy ends into the surrounding low ground.
-    slope(m,[(473,157.94,2.98),(478,158.56,2.98),(487.2,158.4,2.98)],
-            [(470,162.7,1.44),(478,162.9,1.44),(488,160,1.94)])
     top=[(x,z,2.28) for x,z in POND[-4:]+POND[:1]]
     lip=[(558.4,127.8,2.96),(523,131.72,3.14),(509.2,132,3.05),
          (501.1,130.26,2.95),(497.6,124.1,2.79)]

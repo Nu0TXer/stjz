@@ -14,12 +14,18 @@
 
 **按住鼠标左键或用单指滑动，松手后视角停在当前位置。** 放大后可以沿路查看，点过建筑后也能直接滑走。需要改变朝向时，用鼠标右键拖动，或点右侧环绕按钮。按 0 回全景。
 
-点击下方两张近景，直接从同一角度开始漫游。下载工程后，还可以[切换查看修订前后的画面](previews/grade/index.html)。
+点击下方六幅近景，可从同一角度开始漫游。下载工程后可[切换查看修订前后的画面](previews/grade/index.html)。[查看水池、平台和车库的定位依据](docs/水池与车库.md)
 
-| 从图书馆旁的长凳下坡，走向仲和堂 | 运动场水湾与山脚水塘之间的公路 |
+| 从图书馆旁的长凳下坡，走向仲和堂 | 山脚水塘与运动场之间的公路 |
 |:---:|:---:|
-| [![篮球场挡墙旁的路从左上方长凳处下坡，在右下方仲和堂路口接平](previews/grade/after-01.webp)](https://nu0txer.github.io/stjz/#v3/0,1,1.25,5.3125,2.083333,0.86,0.63,14.5,9.06) | [![运动场水湾和山脚水塘各有独立岸线，中间是草岸、步道和公路](previews/grade/after-02.webp)](https://nu0txer.github.io/stjz/#v3/0,1,40.416667,0.833333,-12.5,2.44,0.7,21,13.125) |
+| [![篮球场挡墙旁的路从左上方长凳处下坡，在右下方仲和堂路口接平](previews/grade/after-01.webp)](https://nu0txer.github.io/stjz/#v3/0,1,1.25,5.3125,2.083333,0.86,0.63,14.5,9.06) | [![山脚水塘止于公路内侧，运动场弯头一侧为步道和绿地](previews/grade/after-02.webp)](https://nu0txer.github.io/stjz/#v3/0,1,40.416667,0.833333,-12.5,2.44,0.7,21,13.125) |
+| **天桥下 · 从左向右下坡** | **沿坡道望向地下车库入口** |
+| [![左侧水面止于挡墙，车道沿天桥下方往右侧弯头下降](previews/grade/after-03.webp)](https://nu0txer.github.io/stjz/#v3/0,1,27.916667,1.25,2.083333,0.89,0.58,28,17.5) | [![从桥墩间看向坡道末端的地下车库门洞](previews/grade/after-04.webp)](https://nu0txer.github.io/stjz/#v3/0,1,31.875,0.416667,-1.458333,-0.79,0.145,7.6,4.75) |
+| **三教 · 白帆水池与二楼平台** | **观海平台 · 圆池与红色雕塑** |
+| [![帆形雕塑下的长方池和二楼向外伸出的平台](previews/grade/after-05.webp)](https://nu0txer.github.io/stjz/#v3/0,1,6.666667,8.458333,-10.833333,0.26,0.49,8.25,5.15625) | [![观海平台圆池后方是金中雕塑和体艺馆](previews/grade/after-06.webp)](https://nu0txer.github.io/stjz/#v3/0,1,-51.041667,7.645833,-17.083333,0.89,0.23,5.87,3.67) |
+
 | **校门前的车行桥** | **图书馆的扇形屋面与雨篷** |
+|:---:|:---:|
 | ![校门口沿岸道路和通往运动场一侧的车行桥](previews/coast/after-01.webp) | ![图书馆直角楼翼、弧窗和门前平台](previews/coast/after-09.webp) |
 | **运动场上游 · 林间水塘** | **林坡外的两座丁字形栈桥** |
 | ![水塘、塘岸支路和跑道转弯处](previews/coast/after-02.webp) | ![礐石岸边的屋顶、滨海道路和内海湾](previews/coast/after-03.webp) |
@@ -56,7 +62,7 @@
 |:---:|:---:|
 | ![坡道从题石绿岛左侧绕到校门](previews/tour-33.jpg) | ![图书馆的雨篷、上坡道路和仲和堂](previews/tour-34.jpg) |
 | **仲和堂 · 三教与桥头之间** | **景观天桥 · 通往运动场** |
-| ![仲和堂的灰色屋脊、侧窗和门前平台](previews/tour-06.jpg) | ![景观天桥从仲和堂外跨过道路与水道，在跑道旁落地](previews/tour-07.jpg) |
+| ![仲和堂的灰色屋脊、侧窗和门前平台](previews/tour-06.jpg) | ![景观天桥从仲和堂外跨过道路与车库坡道，在跑道旁落地](previews/tour-07.jpg) |
 
 ## 逐栋核对
 
@@ -138,7 +144,7 @@ python src/package.py
 python tests/delivery.py
 ```
 
-如有模型变更，请先按下节说明重建 Blender 场景，再打包。重拍修订对照时，在运行 tests/render.cjs 前执行 `python tests/compare.py`、`python tests/compare.py --terrain`、`python tests/compare.py --access` 和 `python tests/compare.py --coast`。脚本校验本地缓存，找不到时从本地 Git 历史分别读取 `5917842:stjz.glb`、`bf84c65:stjz.glb`、`c1b6cc9:stjz.glb` 和 `e7e549c:stjz.glb`。只有工程压缩包时，可以保留已附的对照图，或运行 `python tests/compare.py D:\models\previous.glb` 指定对照模型。另用 `python tests/compare.py --grade` 复拍球场坡道与水岸。对照的原版为修订前的本地快照，若本地没有该 GLB，脚本保留工程中两张原图，只刷新修订后画面。对照输出与正式网页分离。回归缓存写入 work。运行 `python tests/catalog.py` 可从导览实测截图更新上方四幅选景和[完整导览图](previews/tour.jpg)。
+如有模型变更，请先按下节说明重建 Blender 场景，再打包。重拍修订对照时，在运行 tests/render.cjs 前执行 `python tests/compare.py`、`python tests/compare.py --terrain`、`python tests/compare.py --access` 和 `python tests/compare.py --coast`。脚本校验本地缓存，找不到时从本地 Git 历史分别读取 `5917842:stjz.glb`、`bf84c65:stjz.glb`、`c1b6cc9:stjz.glb` 和 `e7e549c:stjz.glb`。只有工程压缩包时，可以保留已附的对照图，或运行 `python tests/compare.py D:\models\previous.glb` 指定对照模型。另用 `python tests/compare.py --grade` 复拍坡道、车库、三教和观海平台。前两组采用球场坡道修订前的本地快照，后四组采用 `2d4ef65:stjz.glb`。缺少对应历史模型时，保留工程中的原图，只刷新修订后画面。对照输出与正式网页分离。回归缓存写入 work。运行 `python tests/catalog.py` 可从导览实测截图更新上方四幅选景和[完整导览图](previews/tour.jpg)。
 
 ### Blender
 
@@ -166,7 +172,7 @@ $env:BLENDER_USER_RESOURCES = Join-Path (Resolve-Path .) 'work/bpy-profile'
 | src/ridge.py、chuntao.py | 体艺馆、观海平台、实验楼、书锐天象厅、百步梯、春涛园与守素亭 |
 | src/flags.py | 三教阶旁的旗杆、旗面和浮雕石墙 |
 | src/relief.py、tests/terrain.py、tests/entrances.py | 台地、坡道、步道及导出网格上的路线与入口检查 |
-| src/courts.py、sports.py、context.py | 桥与球场、田径场、西区宿舍、教师公寓、山海与城市 |
+| src/courts.py、garage.py、sports.py、context.py | 天桥、地下车库坡道与球场、田径场、西区宿舍、教师公寓、山海与城市 |
 | src/renderer.js、control.js、site.css、template.html | WebGL 2、机位、拾取、导览、手势和页面 |
 | src/shade.cjs、build.py、worker.js | 离线计算环境遮蔽、GZip 合包、同路径缓存 |
 | tests、src/check.py | 结构、相机净空、资源、桌面及移动端交互测试 |

@@ -1,6 +1,6 @@
 // Each Pages project gets its own cache. Cache only the local viewer document.
 const prefix='ssj-'+self.registration.scope+'-'
-const key=prefix+'15b53ed5b12788'
+const key=prefix+'2a230943fc8d24'
 const page=new URL('index.html',self.registration.scope).href
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(key)

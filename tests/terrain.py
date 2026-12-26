@@ -69,7 +69,7 @@ ROUTES.update(
     LAB_STEPS=(33, [(64.3,164,18.25),(72.55,162.32,23.62,9),(74.24,161.93,23.71)]),
     GARDEN=(1, [(85.5,143.3,28.30),(93.2,139.4,28.30),(93.4,132.92,28.30)]),
     LOOKOUT_STEPS=(1, [(89.7,121,33.38),(88.87,121.34,33.22),(81.2,113.1,34.20,10)]),
-    LOOKOUT=(21, [(81.2,113.1,34.20),(79.8,108,34.23),(78,105,34.23)]),
+    LOOKOUT=(21, [(81.2,113.1,34.20),(77,112,34.23),(75,108,34.23),(78,105,34.23)]),
     GARDEN_UP=(1, [(93.4,132.92,28.28),(97.84,123.73,33.21,9),(97.8,121,33.39)]),
     GYM=(1, [(31.7,114.6,18.19),(33.7,129.7,18.19),(39.6,154.2,18.19),(47.2,152.4,18.2)]),
     GYM_LOWER=(1, [(37.41,168.08,18.19),(55.5,164.3,18.21),(64.3,164,18.21)]),
@@ -216,17 +216,81 @@ def check_court_and_pond(surface):
         # Ignore paving joints, but reject a level run along the wall.
         assert (np.diff(y[100:481:20])<-.12).all(), 'Court incline lost'
         print(f'Court at z={z:.1f}: {y[0]:.2f} to {y[-1]:.2f}')
-    # Test both water levels *and* the dry bank between them. Check below
-    # the paving too, so drawing a deck across a continuous pool cannot pass.
+    # Across the road from the upper pond, the track-side verge is dry.
+    # Reject a hidden water face as well as a visible strip of the old cove.
     for x in np.linspace(500,505,21):
-        z=np.r_[121.,np.linspace(130,154,241),161.]
+        z=np.r_[121.,np.linspace(130,164,341)]
         _,hits=surface.hits(np.column_stack((np.full(len(z),x),z)))
         y=hits.max(axis=1)
-        assert np.allclose(y[[0,-1]],[2.28,2.085],atol=.005), 'Missing water'
-        assert y[1:-1].min()>2.62, f'Dry bank gap at x={x}'
+        assert np.isclose(y[0],2.28,atol=.005), 'Upper pond lost'
+        assert y[1:].min()>2.62, f'Dry bank gap at x={x}'
         for h in (1.96,2.04,2.085,2.28):
-            assert not np.isclose(hits[1:-1],h,atol=.0001).any(), 'Water under road'
-    print('Upper pond and track cove separated on 21 sections')
+            assert not np.isclose(hits[1:],h,atol=.0001).any(), 'Water under road'
+    print('Upper pond, road and dry garage side checked on 21 sections')
+
+
+def check_garage(model):
+    # Follow the traffic in the same direction as the user's track-side view.
+    # Compare with the *export*, including the bridge, base terrain and planting.
+    ground=Surface(model,tuple(model))
+    path=[(201,633,4.69),(205,641.7,4.67),(212,648,4.62),(219,650.45,4.53),
+          (227,651,4.22),(235,651,3.74),(245,651,2.89),(256,651,1.93),
+          (268,651,.94),(280,651,.12),(290,651,-.24),(297,651,-.32),
+          (319,651,-.32)]
+    route=[((a+b)/2,(b-a)/2,h) for a,b,h in path]
+    frames=relief.cross_sections(route)
+    count=0
+    for r in np.linspace(-3.6,3.6,13):
+        def shift(x,h,z,nx,nz):
+            return x+nx*r,z+nz*r,h
+        for a,b in zip(frames,frames[1:]):
+            p=np.linspace(shift(*a),shift(*b),61)
+            gr,h=ground.hits(p)
+            delta=h-p[:,2,None]
+            # A triangulated bend differs slightly from linear interpolation across a mitre.
+            assert (np.abs(delta[:,gr==1]).min(axis=1)<.025).all(), ('pavement',r,a)
+            # Include traffic markings but allow no mesh inside the driveable gap.
+            bad=(delta>.12)&(delta<2.86)
+            if bad.any():
+                j,k=np.argwhere(bad)[0]
+                raise AssertionError(('obstruction',r,p[j],gr[k],h[j,k]))
+            count+=len(p)
+    # A physical entrance has a roof beyond the mouth and a road below it.
+    _,h=ground.hits(np.array([[(t+u)/2,(u-t)/2] for t in (299,302,306,314)
+                              for u in (647,651,655)]))
+    assert np.isclose(h,2.9,atol=.01).any(axis=1).all(), 'Missing garage ceiling'
+    # No legacy water plane, even underneath the carriageway.
+    for u in range(639,670,2):
+        _,h=ground.hits(np.array([[(t+u)/2,(u-t)/2] for t in range(220,329)]))
+        for level in (1.96,2.085):
+            assert not np.isclose(h,level,atol=.0001).any(), ('old creek',u,level)
+    print(f'Garage: 13 profiles, {count} probes, fall 4.69 to -0.32, clear through portal')
+
+
+def check_pools(model):
+    court=Surface(model,(11,))
+    lookout=Surface(model,(21,))
+    def level(s,pts,y,tol=.008):
+        _,hits=s.hits(np.asarray(pts))
+        ok=(np.abs(hits-y)<tol).any(axis=1)
+        assert ok.all(), (y,np.asarray(pts)[~ok][:3])
+    # Both pools have a distinct raised rim and a pavement outside the coping.
+    t=np.linspace(0,2*np.pi,32,endpoint=False)
+    level(lookout,[(80.59+1.6*np.cos(a),107.43+1.6*np.sin(a)) for a in t],34.59,.02)
+    level(lookout,[(80.59,109.94)],34.75)
+    level(lookout,[(80.59,110.53)],34.228)
+    for side in (-1,1):
+        level(court,[(352+side*3.5,135.33+z) for z in (-1,0,1)],35.6595)
+        level(court,[(352+side*4.9,135.33),(352,135.33+side*2.1)],35.8975)
+        level(court,[(352+side*5.5,135.33)],35.395)
+    # Travel from inside the gallery across the old parapet line to the new rail.
+    for x in (345,350,354,359):
+        pts=[(x,z) for z in np.linspace(123.4,130.45,71)]
+        level(court,pts,41.989)
+        _,h=court.hits(np.asarray(pts))
+        assert not ((h>42.05)&(h<44.55)).any(), ('gallery blocked',x)
+        level(court,[(x,130.86)],43.379)
+    print('Two pools, coping, paving and four unobstructed second-floor crossings')
 
 
 def check_crossing(surface):
@@ -293,6 +357,8 @@ def check(model, vegetation=False):
     check_grades(surface)
     check_crossing(surface)
     check_court_and_pond(surface)
+    check_garage(model)
+    check_pools(model)
 
 
 if __name__ == '__main__':

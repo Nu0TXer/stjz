@@ -266,7 +266,10 @@ def strip(x,y,z,w,d,col):b(x,y+.05,z,w,.1,d,col)
 # along the lower diagonal, not around the school.
 outline=[(13,122),(40,55),(97,16),(159,-3),(241,7),(301,9),(378,-8),(416,-2),(460,44),(496,107),(544,113),(587,130),(632,170),(647,225),(633,281),(580,330),(530,363),(461,379),(394,366),(330,351),(270,359),(198,345),(132,351),(66,328),(37,287),(40,244),(63,211),(29,180)]
 plate(outline,-1,-15,'#a0b675','#ccba94')
-plate([(320+(x-320)*.992,185+(z-185)*.985)for x,z in outline],1.45,-1.01,'#8bad5d','#838e66')
+import garage
+# The garage physically cuts through the grass stratum to the base layer.
+shelf=[(320+(x-320)*.992,185+(z-185)*.985)for x,z in outline]
+plate(garage.cut(shelf,11),1.45,-1.01,'#8bad5d','#838e66',shade_edges=len(shelf))
 plate([(29,119),(112,28),(221,25),(395,12),(473,114),(484,136),(332,290),(294,305),(248,337),(190,331),(97,327),(49,283),(83,210)],4,1,'#91b364','#758354')
 # Irregular benches follow the occupied edges instead of burying the
 # connecting road. Local support underneath the sloping walks is in relief.
@@ -304,14 +307,15 @@ with m.at(523,2.75,247,pi/4):
  terrace(0,0,120,63,.35,-.03,'#e5d1ab','#b5aa8f',3.02,0,.005)
  for s in (-1,1):
   for j in range(5):tree(120*s,0,(j-2)*10,R(7,10))
-# Creek and its two ponds
+# The creek ends against the cross wall before the garage slip road.
 water='#41968d'
-plate([(348,310),(343,301),(361,277),(407,234),(452,195),(476,179),(484,184),(482,197),(435,243),(396,286),(360,314)],1.96,1.22,water,'#7c9975')
-# Finish the last cross-section of courts._bank at the track. The far
-# pond is a separate basin beyond the road, without water under the road.
-plate(upstream.COVE,2.085,1.38,water,jade,shade_edges=8)
+plate([(348,310),(343,301),(361,277),(407,234),(421,220),(425,224),
+       (429,228),(434,233),(422,253),(396,286),(360,314)],1.96,1.22,water,'#7c9975')
+# Preserve the random sequence of the surrounding woods when retiring the cove.
+for _ in range(8):R(.94,1.03)
 for i in range(52):
- t=R(.1,.94);strip(350+130*t+R(-5,5),2.1,305-122*t+R(-5,5),R(1.6,6),.27,'#84c2b1')
+ t=R(.1,.94);x=350+130*t+R(-5,5);z=305-122*t+R(-5,5);w=R(1.6,6)
+ if x-z<209 and 645<x+z<663:strip(x,2.1,z,w,.27,'#84c2b1')
 way(relief.CREEK,13,4.27,'#9d9f94')
 way(relief.CREEK,10.5,4.52,'#8a9291')
 relief.lane(m,[(229,292,4.32),(231.45,291.21,4.32),(248,280,4.35),(266,274,4.38),(277,273,4.47)],4.06,base=2.41)
@@ -322,6 +326,7 @@ with m.at(523,3.11,247,pi+pi/4):
  for a,c,d,col in sport.items:tri(sv(a),sv(c),sv(d),col)
 academy.build(m)
 courts.build(m)
+garage.build(m,plate,blob,tree)
 # Lower apron attached to the auditorium, separate from the sea terrace.
 m.group('05 - Zhonghe Hall')
 b(379,21,182,25.08,6.09,50.69,'#A59884')
@@ -846,7 +851,7 @@ m.group('13 - Green terraces')
 for i in range(16):
  x=356+i*7.6;z=314-i*7.79
  if 424<x<446:continue
- r=R(1.35,2.6);blob(x,2.59,z,r,r*.77,r*1.2,C(['#888c77','#9e937f','#9b9d8d','#b6b192']),6)
+ r=R(1.35,2.6);blob(x,2.59 if x-z<215 else 3.04,z if x-z<215 else z+3,r,r*.77,r*1.2,C(['#888c77','#9e937f','#9b9d8d','#b6b192']),6)
  if i%2==0 and x<399:palm(x+7,2.5,z+4,R(14,18))
 for i in range(12):
  x=364+i*8.6;z=252.7-i*8.64

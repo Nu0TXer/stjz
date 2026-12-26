@@ -37,12 +37,13 @@ with sync_playwright() as p:
         slider.press('Home')
         assert slider.input_value()=='0'
         assert not errors,errors
+    grade_count=6
     tab.goto((preview/'grade'/'index.html').as_uri())
     for w,h in ((1440,900),(320,568),(390,844)):
         tab.set_viewport_size({'width':w,'height':h})
         assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
         cards=tab.locator('main article')
-        assert cards.count()==2
+        assert cards.count()==grade_count
         for i,card in enumerate(cards.all(),1):
             for side in ['after','before']:
                 image=card.locator('img')
@@ -53,7 +54,7 @@ with sync_playwright() as p:
             if w==390:
                 start_links.append(card.locator('a').evaluate('a=>a.href'))
     # The comparison images also act as bookmarks into the free camera.
-    assert len(set(start_links))==12
+    assert len(set(start_links))==10+grade_count
     for link in start_links:
         tab.goto(link)
         tab.wait_for_function('!!g && !flat && loc===0')
@@ -62,7 +63,7 @@ with sync_playwright() as p:
         tab.keyboard.press('d')
         assert tab.evaluate('v=>Math.hypot(o.x-v[0],o.z-v[2])>.001 && !travel',expect)
     assert not errors,errors
-    print('12 offline free camera bookmarks opened and panned.')
+    print('16 offline free camera bookmarks opened and panned.')
     cells=''.join(f'<img src="stop{i:02}.jpg">' for i in range(len(tour['route'])))
     cells+='<img src="../../previews/10.webp">'
     sheet=out/'tour.html'
@@ -83,4 +84,4 @@ for scene in (33,34,6,7):
     shutil.copyfile(out/f'stop{stop:02}.jpg',preview/f'tour-{scene:02}.jpg')
 for name in ('stats.json','tour.json'):
     shutil.copyfile(out/name,ROOT/'docs'/name)
-print(f'{2+sum(n for _,n in series)} comparison pairs decoded, mobile slider and tour sheet checked.')
+print(f'{grade_count+sum(n for _,n in series)} comparison pairs decoded, mobile slider and tour sheet checked.')

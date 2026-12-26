@@ -4,6 +4,7 @@ Deliberately independent of the hall's lower apron.  Geometry is drawn from
 public views, not surveyed footprints. See docs/实拍复核.md for uncertainties.
 """
 from math import sin, cos, pi, hypot, atan2
+from random import getstate, setstate, Random
 from academy import _window, _panel, WHITE, STONE, TRIM, SHADE
 
 IRON = '#536466'
@@ -22,7 +23,7 @@ def _sports_hall(m, plate):
         for i in range(-5,6):box(i*2.25,.06,25.85,.056,.025,11.25,'#BAB7AB')
         for i in range(5):box(0,.059,22.65+i*2.14,23,.024,.063,'#B6B5AA')
         for s in (-1,1):
-            for x,z,w,d in [(18.8,19.5,11.9,2.37),(29.88,12.6,1.54,6.84),(15.65,23.45,5.2,1.81)]:
+            for x,z,w,d in [(18.8,19.5,11.9,2.37),(29.05,11.92,1.54,5.63),(15.65,23.45,5.2,1.81)]:
                 box(s*x,.32,z,w,.73,d,'#989C8D')
                 box(s*x,.97,z,w-.27,.92,d-.27,'#718B52')
         n=52
@@ -59,7 +60,29 @@ def _sports_hall(m, plate):
         box(0,2.69,16.5,16,5.4,3.3,'#486975')
         box(0,5.59,18.8,18,.57,6.2,WHITE)
         for i in (-8,-4,0,4,8):box(i,2.68,18.2,.48,5.4,.59,WHITE)
-        for i in range(4):box(0,.16+i*.32,22-i,17-i,.32,1.1,STONE)
+        # Align both sides of the entrance with a single top landing.
+        # The outer walk crosses the apron at z ~29 in this frame.
+        for i in range(4):
+            box(0,.18+.16*i,22-i,17-i,.36+.32*i,1.03,STONE)
+            box(0,.36+.32*i,22.47-i,17.04-i,.065,.11,'#E0DBD0')
+        box(0,.66,18.07,14,1.32,.89,STONE)
+        for side in (-1,1):
+            x=6.69*side
+            beam((x,1.64,22.45),(x,2.65,19.35),.078,IRON,6)
+            for j in range(4):
+                box(x,1.01+.32*j,22.3-j,.113,1.33,.125,IRON)
+        # The apron is slightly below the loop road. Blend the two
+        # instead of leaving a low lip across the entire entrance.
+        m.quad((-10,.071,22.5),(10,.071,22.5),(10,.251,29),(-10,.251,29.74),'#D7CDB7')
+        for i in range(6):
+            x=-6.5+2.6*i
+            box(x,3,18.21,.105,3.42,.157,'#C8CDC6')
+        for z in (-16.5,16.5):
+            for x in range(-18,19,6):
+                t=x/31
+                zz=z*(1-t*t)**.5
+                with m.at(x,0,zz,atan2(z*x,31**2*(1-t*t)**.5)):
+                    box(0,12.86,1.13*(1 if z>0 else -1),4.69,.16,.98,'#D9DBD0')
 
 
 def _lattice(m):
@@ -99,6 +122,34 @@ def _lattice(m):
         m.beam((x,0,0),(x,h,0),.081,IRON,6)
 
 
+def _deck_furniture(m):
+    """Jointed pale stone plinth and irregular planting pockets in 2025 views.
+
+    The plaque is represented by its shape, without invented inscriptions.
+    The perimeter drawn in OSM 527767781 includes the adjoining garden;
+    it is not the outline of the paved deck.
+    """
+    state=getstate()
+    rng=Random(417)
+    stone=('#C4A293','#D7C1B5','#BF9D88','#D2B8AE','#E1C9B6')
+    with m.at(0,0,-4.8,.155):
+        for row in range(3):
+            for i in range(-4,4):
+                x=1.91*i+(row%2)*.96
+                a,b=max(-6.75,x),min(6.75,x+1.91)
+                if a>=b:continue
+                m.box((a+b)/2,.287+.462*row,0,b-a-.027,.443,2.25,rng.choice(stone))
+        m.box(0,1.485,0,13.66,.142,2.39,'#E3CFC6')
+        m.box(-.13,.748,1.162,3.28,1.052,.09,'#98A3A5')
+        m.box(-.13,.748,1.207,3.04,.834,.015,'#7B8A90')
+        for side in (-1,1):
+            for k in (-1,1):
+                m.beam((-.13+1.495*side,.748+k*.401,1.21),
+                       (-.13+1.495*side,.748+k*.401,1.246),.036,'#BCC8C6',6)
+        with m.at(0,1.53,0):_lattice(m)
+    setstate(state)
+
+
 def _lookout(m, plate, blob, tree):
     m.group('21 - Sea terrace / red lattice')
     box, beam = m.box, m.beam
@@ -109,23 +160,25 @@ def _lookout(m, plate, blob, tree):
             return 17*sin(a),5-16*cos(a)
         outline=[rim(i) for i in range(25)]+[(7,10),(-12,14)]
         plate(outline,0,-10,'#DBA490','#ABA298')
+        for i,j in (rim(0),rim(24)):
+            beam((i,0,j),(i,2.95,j),.113,IRON,6)
         for k in range(24):
             x,z=rim(k);u,v=rim(k+1)
             beam((x,.12,z),(u,.12,v),.24,'#E2D3C0',4)
-            if k%2==0:beam((x,0,z),(x,2.95,z),.107,IRON,6)
+            if k and k%3==0:beam((x,0,z),(x,2.95,z),.107,IRON,6)
             for y in (.71,1.43,2.14,2.89):
                 beam((x,y,z),(u,y,v),.112 if y>2.8 else .066,IRON,5)
         # Rows of flush, alternating hexagonal pavers in the central area.
-        for r in range(-6,8):
-            for c in range(-9,10):
-                x=1.51*c+.755*(r%2);z=2+r*1.31
+        for r in range(-10,14):
+            for c in range(-15,16):
+                x=.908*c+.454*(r%2);z=2+r*.787
                 if x*x+(z-5)**2>219 or z>10.6-.21*x or .52*x+z>12.7:continue
                 def p(i):
                     t=i*pi/3
-                    return x+.845*sin(t),.028,z+.845*cos(t)
+                    return x+.507*sin(t),.028,z+.507*cos(t)
                 for k in range(4):
                     m.tri(p(0),p(k+1),p(k+2),('#D9AC99','#DFB4A3','#D4978B','#D1A99A')[(r*r+c*3)%4])
-        for x in (-15.3,15.1):
+        for x in (-13.36,13.32):
             tree(x,0,3.32,13.7 if x<0 else 12.34)
             for j in range(3):
                 t=j*pi*2/3
@@ -133,10 +186,24 @@ def _lookout(m, plate, blob, tree):
             for j in range(9):
                 t=j*pi/5
                 blob(x+2.3*sin(t),.45,3.32+2.38*cos(t),.81,.66,.8,'#94826F',6)
-        box(0,.66,-4.8,13.5,1.31,2.2,'#BB9781')
-        box(0,1.42,-4.8,13.77,.25,2.48,'#E3CBBD')
-        box(0,.74,-3.67,3.43,.92,.09,'#68757D')
-        with m.at(0,1.52,-4.8):_lattice(m)
+        # Support stays, a stone-edged planting bed and the return rails
+        # at each tree. Leave a clear walk between the trees.
+        state=getstate()
+        for side in (-1,1):
+            x=13.34*side
+            beam((x,.025,3.32),(x,.14,3.32),2.22,'#7B9258',14)
+            for j in range(8):
+                angle=j*.34+.45
+                blob(x-side*2.42*sin(angle),.57,3.32+2.31*cos(angle),
+                     .54,.62,.61,('#63814A','#7C9949','#95AF66')[j%3],5)
+            for j in range(5):
+                t=j*.94
+                beam((x+.87*cos(t),.03,3.32+.75*sin(t)),
+                     (x+.12,3.03,3.22),.22,'#D8CCB9',5,.13)
+            for j in range(4):
+                beam((x,4.4+j*.13,3.32),(x,4.48+j*.13,3.32),.77,'#A78C6C',8)
+        setstate(state)
+        _deck_furniture(m)
 
 
 def _lab(m):
@@ -582,7 +649,7 @@ def build(m,plate,tree,blob,way,steps,letters):
     for j in range(24):
         a=j*2.41
         x,z=60+8*cos(a),111+25*sin(a)
-        blob(x,28.2+3.57*cos(j),z,6,5,5.4,('#638D4E','#598445','#6B9648')[j%3],7,.19,.75)
+        blob(x-2.4,26.7+3.15*cos(j),z,5.2,4.5,5.4,('#638D4E','#598445','#6B9648')[j%3],7,.19,.75)
     for x,y,z,h in [(-29.1,13,92,24),(-31,18,123,10),(34.9,18,107,13),
                     (39.35,18,114,16),(42,17,106,14),(42,17,122,16),
                     (57,17,129,16),(58,17,131,12),(58,17,102,13),
@@ -603,8 +670,8 @@ def build(m,plate,tree,blob,way,steps,letters):
     m.group('13 - Green terraces')
     for x,y,z,h in [(-30,16,78,22),(-21,16,91,21),(36,17,98,12),
                     (34,17,102,9),(-11,17,82,11),(53,17,92,8),
-                    (66,17,83,17),(62,17,87,14),(61,21,112,16),
-                    (69,25,114,10),(116,33,92,12),(152,33,92.3,12)]:
+                    (66,17,83,17),(62,17,87,14),(58,19,114,16),
+                    (63,23,116,10),(116,33,92,12),(152,33,92.3,12)]:
         tree(x,y,z,h)
     for i in range(14):
         a=pi*i/13

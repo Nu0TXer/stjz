@@ -8,7 +8,23 @@
 
 ![午后的礐石校园全景，左下是西校区，右侧是田径场](previews/desktop.png)
 
-[操作说明](#直接浏览) · [贡献者](#贡献者) · [建筑清单](docs/建筑清单.md) · [台阶与入口](docs/台阶与入口.md) · [山路与高差](docs/山路与高差.md) · [空间复核](docs/空间复核.md) · [影像出处](docs/取景与证据.md) · [测试记录](docs/验收记录.md)
+[操作说明](#直接浏览) · [贡献者](#贡献者) · [山海与水岸](docs/山海与水岸.md) · [建筑清单](docs/建筑清单.md) · [台阶与入口](docs/台阶与入口.md) · [山路与高差](docs/山路与高差.md) · [空间复核](docs/空间复核.md) · [影像出处](docs/取景与证据.md) · [测试记录](docs/验收记录.md)
+
+## 从校门前的水道看到内海湾
+
+**按住鼠标左键或用单指滑动，松手后视角停在当前位置。** 放大后可以沿路查看，点过建筑后也能直接滑走。需要改变朝向时，用鼠标右键拖动，或点右侧环绕按钮。按 0 回全景。
+
+点击下方两张近景，直接从同一角度开始漫游。下载工程后，还可以[切换查看修订前后的画面](previews/grade/index.html)。
+
+| 从图书馆旁的长凳下坡，走向仲和堂 | 运动场水湾与山脚水塘之间的公路 |
+|:---:|:---:|
+| [![篮球场挡墙旁的路从左上方长凳处下坡，在右下方仲和堂路口接平](previews/grade/after-01.webp)](https://nu0txer.github.io/stjz/#v3/0,1,1.25,5.3125,2.083333,0.86,0.63,14.5,9.06) | [![运动场水湾和山脚水塘各有独立岸线，中间是草岸、步道和公路](previews/grade/after-02.webp)](https://nu0txer.github.io/stjz/#v3/0,1,40.416667,0.833333,-12.5,2.44,0.7,21,13.125) |
+| **校门前的车行桥** | **图书馆的扇形屋面与雨篷** |
+| ![校门口沿岸道路和通往运动场一侧的车行桥](previews/coast/after-01.webp) | ![图书馆直角楼翼、弧窗和门前平台](previews/coast/after-09.webp) |
+| **运动场上游 · 林间水塘** | **林坡外的两座丁字形栈桥** |
+| ![水塘、塘岸支路和跑道转弯处](previews/coast/after-02.webp) | ![礐石岸边的屋顶、滨海道路和内海湾](previews/coast/after-03.webp) |
+
+在[新旧画面对照页](previews/coast/index.html)选择场景，点击「从这里自由漫游」就能从同一角度进入三维校园。可从[内海湾栈桥](previews/coast/index.html#03)开始，沿林坡滑回校门。[查看航拍时间码、影像来源和推定范围](docs/山海与水岸.md)
 
 ## 校园近景
 
@@ -60,8 +76,8 @@
 
 双击 `dist/index.html`，不用安装依赖。当前版本把模型、环境遮蔽数据、图标、脚本与 35 张回退图都放在这一个文件里。有 WebGL 2 和 DecompressionStream 时显示三维画面，缺少支持时显示可切换的预渲染图。通过 localhost 或 HTTPS 打开并成功缓存后，支持断网刷新。
 
-- 单指或鼠标左键拖动环绕，双指或滚轮缩放，双指同向拖动、右键或 Shift 拖动平移。点击楼体、地标或“全部机位”可聚焦。地标只在全景、临湾鸟瞰、远眺和俯视出现。
-- “上山导览”可暂停、前后跳站、继续或退出，拖动或缩放直接接管。跟随系统减少动态效果的偏好。点击右侧复位按钮或按 0 回到全景。1–9 切换常用视角，方向键旋转，M 打开俯视，空格在画布模式控制播放。
+- 单指或鼠标左键拖动平移，双指捏合或滚轮缩放。右键或 Shift 加拖动可环绕，手机支持双指扭转。开启右侧环绕按钮后，单指或左键也能调角度，再点一次恢复平移。点击楼体、地标或“全部机位”可聚焦。地标只在全景、临湾鸟瞰、远眺和俯视出现。
+- “上山导览”可暂停、前后跳站、继续或退出，拖动或缩放直接接管。跟随系统减少动态效果的偏好。点击右侧复位按钮或按 0 回到全景。1–9 切换常用视角，WASD 平移，方向键旋转，M 打开俯视，空格在画布模式控制播放。
 - 俯视可叠合 2017 年图集中的手绘轮廓。只用于比较相对位置。入口朝图幅下方，图幅上方不代表正北。
 - 相机导出不含界面与标注的画面。在线分享复制带 `#v3/` 的视角链接，本地文件显示可粘贴到地址末尾的视角代码。沿用第二版编号 0–10 并接受 `#v2/`，渲染透视已经改变。旧版没有后端，链接不会自动上传文件。
 
@@ -122,7 +138,7 @@ python src/package.py
 python tests/delivery.py
 ```
 
-如有模型变更，请先按下节说明重建 Blender 场景，再打包。重拍修订对照时，在运行 tests/render.cjs 前执行 `python tests/compare.py`、`python tests/compare.py --terrain` 和 `python tests/compare.py --access`。脚本校验本地缓存，找不到时从本地 Git 历史分别读取 `5917842:stjz.glb`、`bf84c65:stjz.glb` 和 `c1b6cc9:stjz.glb`。只有工程压缩包时，可以保留已附的对照图，或运行 `python tests/compare.py D:\models\previous.glb` 指定对照模型。对照输出与正式网页分离。回归缓存写入 work。运行 `python tests/catalog.py` 可从导览实测截图更新上方四幅选景和[完整导览图](previews/tour.jpg)。
+如有模型变更，请先按下节说明重建 Blender 场景，再打包。重拍修订对照时，在运行 tests/render.cjs 前执行 `python tests/compare.py`、`python tests/compare.py --terrain`、`python tests/compare.py --access` 和 `python tests/compare.py --coast`。脚本校验本地缓存，找不到时从本地 Git 历史分别读取 `5917842:stjz.glb`、`bf84c65:stjz.glb`、`c1b6cc9:stjz.glb` 和 `e7e549c:stjz.glb`。只有工程压缩包时，可以保留已附的对照图，或运行 `python tests/compare.py D:\models\previous.glb` 指定对照模型。另用 `python tests/compare.py --grade` 复拍球场坡道与水岸。对照的原版为修订前的本地快照，若本地没有该 GLB，脚本保留工程中两张原图，只刷新修订后画面。对照输出与正式网页分离。回归缓存写入 work。运行 `python tests/catalog.py` 可从导览实测截图更新上方四幅选景和[完整导览图](previews/tour.jpg)。
 
 ### Blender
 
@@ -146,6 +162,7 @@ $env:BLENDER_USER_RESOURCES = Join-Path (Resolve-Path .) 'work/bpy-profile'
 | src/guoying.py、residences.py | 国英楼外廊、屋顶校名、东区及北侧宿舍 |
 | src/atlas.py、atlas.html、buildings.html | 本地建筑索引、轮廓叠合与专用近景 |
 | docs/footprints.json、建筑清单.md | 旧图轮廓、模型组号、建筑判读与未核实项目 |
+| src/waterfront.py、upstream.py、context.py | 校门车行桥、两岸民居、运动场上游水塘、林坡和海湾 |
 | src/ridge.py、chuntao.py | 体艺馆、观海平台、实验楼、书锐天象厅、百步梯、春涛园与守素亭 |
 | src/flags.py | 三教阶旁的旗杆、旗面和浮雕石墙 |
 | src/relief.py、tests/terrain.py、tests/entrances.py | 台地、坡道、步道及导出网格上的路线与入口检查 |

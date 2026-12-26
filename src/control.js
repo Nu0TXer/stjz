@@ -11,9 +11,11 @@ function preset(i){
  return i===0 && innerWidth<.8*innerHeight?{...scenes[0],x:-7,z:11,a:1.29,e:.92,w:117}:scenes[i]
 }
 let g,o={...preset(0)},loc=0,mode=1,markers=true,overlay=false,move=0,queued=false,tid=0,note=0,flier=0
+let rotateDrag=false,freeView=false
 let station=-1,playing=false,flat=false,images,travel=false
 const msg=(s,time=1900)=>{clearTimeout(note);el('toast').textContent=s;el('toast').hidden=false;note=setTimeout(()=>el('toast').hidden=true,time)}
 const paths={
+ orbit:'M4 9c-1.3.8-2 1.8-2 3 0 3 4.5 5 10 5s10-2 10-5-4.5-5-10-5H8m3-3L8 7l3 3M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
  morning:'M2 18h20M5 21h14M6 15a6 6 0 0 1 12 0M3 11 1 10m5-4L5 4m16 7 2-1M18 6l1-2M12 4V1',
  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5 20 20M4 20l1.5-1.5M18 6l2-2',
  sunset:'M2 17h20M5 21h14M6 17a6 6 0 0 1 12 0M3 11 1 10m5-3L4 5m17 6 2-1M18 7l2-2M12 1v6m-3-3 3 3 3-3',
@@ -51,6 +53,24 @@ button('tools','漫游指南',()=>{pause();el('info').showModal()},'help','help'
 button('zoom','回到全景',()=>go(0),'home','home')
 button('zoom','俯视与旧图对照',()=>go(loc===10?0:10),'map','plan')
 button('zoom','地标名称',()=>{markers=!markers;sync();draw()},'mark','marks')
+const toggleOrbit=button('zoom','环绕模式',()=>{
+ rotateDrag=!rotateDrag
+ sync();msg(rotateDrag?'拖动环绕 · 再点一次恢复平移':'拖动平移 · 双指或滚轮缩放',1500)
+},'orbit','orbit')
+// Some touch browsers omit the compatibility click immediately after a swipe.
+// Handle a short touch on the mode switch once, keeping keyboard/mouse click.
+let orbitTouch=null
+toggleOrbit.addEventListener('touchstart',e=>{
+ orbitTouch=e.touches.length===1?e.touches[0]:null
+},{passive:true})
+toggleOrbit.addEventListener('touchcancel',()=>{orbitTouch=null})
+toggleOrbit.addEventListener('touchend',e=>{
+ const start=orbitTouch,end=e.changedTouches[0]
+ orbitTouch=null
+ if(!e.cancelable)return
+ e.preventDefault()
+ if(start&&start.identifier===end.identifier&&Math.hypot(start.clientX-end.clientX,start.clientY-end.clientY)<10)toggleOrbit.click()
+},{passive:false})
 button('zoom','放大',()=>{cancel();zoom(.79)},'plus','plus')
 button('zoom','缩小',()=>{cancel();zoom(1.2658)},'minus','minus')
 const symbols=['hill','gate','book','school','school','track','school','map','track','mark','map','school','school','hill','school','sun','school','sun','school','gate','school','hill','school','school','school','hill','school','school','school','gate','hill','sun','mark','gate','hill']
@@ -89,6 +109,8 @@ function sync(){
  el('tour').innerHTML=icon(playing?'pause':'play')+(playing?'暂停导览':station>=0?'继续导览':'上山导览')
  el('marks').hidden=![0,10,15,21].includes(loc)||overlay
  document.body.classList.toggle('touring',station>=0)
+ check(el('orbit'),rotateDrag)
+ el('orbit').title=rotateDrag?'切回拖动平移':'切换为拖动环绕'
  check(el('marks'),markers);check(el('plan'),loc===10);check(el('trace'),overlay)
  el('trace').textContent=overlay?'隐藏旧图轮廓':'叠合旧图轮廓'
 }
@@ -124,7 +146,7 @@ function plotPlan(cam,ratio){
 }
 
 el('trace').onclick=()=>{
- cancel();o={...scenes[10]};loc=10;overlay=!overlay;sync();draw()
+ cancel();overlay=!overlay;sync();draw()
 }
 function paintPins(cam,fast){
  const W=innerWidth,H=innerHeight,small=W<750,occupied=[]
@@ -165,7 +187,8 @@ function jump(step){
 function go(n,auto=false){
  if(!auto)cancel()
  clearTimeout(flier);cancelAnimationFrame(move);clearTimeout(tid);menu()
- overlay=false
+ overlay=false;freeView=false
+ if(n===0)rotateDrag=false
  const prev={...o},dest=preset(n),start=performance.now(),dur=(reduced||flat)?0:auto?3100:1030
  loc=n;travel=true;sync()
  function frame(time){
@@ -182,19 +205,46 @@ function go(n,auto=false){
  }
  if(dur)move=requestAnimationFrame(frame);else frame(start)
 }
-function zoom(f){
- const wide=limit(o.w*f,5,230);o.h*=wide/o.w;o.w=wide;request()
+// Unproject the gesture into a plane through the current focus. At low
+// angles tilt the plane toward the viewer so a swipe near the skyline
+// cannot shoot the camera to the edge of the scene.
+function offsetAt(px,py){
+ const c=viewer.camera(o,innerWidth,innerHeight)
+ const u=(px-c.cx)/c.k,v=(py-c.cy)/c.k
+ const slope=Math.max(.54,o.e)
+ const depth=v/Math.tan(slope)
+ const weight=1/limit(1+c.inv*depth,.55,2.4)
+ return c.b[0].map((x,i)=>(x*u-c.b[1][i]*v+c.b[2][i]*depth)*weight)
 }
-function pan(dx,dy){
- const s=viewer.camera(o,innerWidth,innerHeight).k
- const x=dx/s,z=dy/s/Math.max(.38,Math.sin(o.e))
- o.x=limit(o.x-Math.cos(o.a)*x-Math.sin(o.a)*z,-95,68)
- o.z=limit(o.z+Math.sin(o.a)*x-Math.cos(o.a)*z,-44,85)
+function shiftFocus(before,after){
+ o.x=limit(o.x+before[0]-after[0],-194,122)
+ o.y=limit(o.y+before[1]-after[1],.7,21)
+ o.z=limit(o.z+before[2]-after[2],-145,115)
+}
+function releasePreset(){
+ freeView=true
+ if(loc!==0&&loc!==10){loc=0;sync()}
+}
+function scaleView(f){
+ const wide=limit(o.w*f,3.25,250)
+ o.h*=wide/o.w;o.w=wide
+}
+function zoom(f,x,y){
+ freeView=true
+ const fixed=x==null?null:offsetAt(x,y)
+ scaleView(f)
+ if(fixed)shiftFocus(fixed,offsetAt(x,y))
+ request()
+}
+function pan(x,y,X,Y){
+ releasePreset()
+ shiftFocus(offsetAt(x,y),offsetAt(X,Y))
  request()
 }
 function orbit(dx,dy){
+ freeView=true
  if(loc===10){loc=0;overlay=false;sync()}
- o.a-=dx*.007;o.e=limit(o.e+dy*.005,.115,1.549)
+ o.a-=dx*.007;o.e=limit(o.e+dy*.005,.09,1.549)
  request()
 }
 function pick(x,y){
@@ -209,13 +259,17 @@ const fingers=new Map()
 let tap=null
 function pair(){
  const [a,b]=[...fingers.values()]
- return [(a.x+b.x)*.5,(a.y+b.y)*.5,Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))]
+ return [(a.x+b.x)*.5,(a.y+b.y)*.5,Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),Math.atan2(b.y-a.y,b.x-a.x)]
 }
 land.oncontextmenu=e=>e.preventDefault()
-land.onpointerdown=e=>{
+// Capture pin gestures on the canvas too, so dragging across a label never
+// turns into a click or pins the view to that building.
+el('pins').onpointerdown=land.onpointerdown=e=>{
+ if(fingers.size>=2)return
+ const pin=pins.indexOf(e.target.closest('.pin'))
  const dismiss=!el('menu').hidden||station>=0
  cancel();land.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
- tap=!dismiss&&fingers.size===1&&e.button===0?[e.clientX,e.clientY]:null
+ tap=!dismiss&&fingers.size===1&&e.button===0?[e.clientX,e.clientY,pin]:null
 }
 land.onpointermove=e=>{
  const last=fingers.get(e.pointerId)
@@ -225,19 +279,30 @@ land.onpointermove=e=>{
  const before=fingers.size===2?pair():null
  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
  if(before){
-  const after=pair();pan(after[0]-before[0],after[1]-before[1]);zoom(before[2]/after[2])
+  const after=pair(),anchor=offsetAt(...before)
+  releasePreset()
+  if(loc!==10&&Math.min(before[2],after[2])>24){
+   const turn=after[3]-before[3]
+   o.a+=Math.atan2(Math.sin(turn),Math.cos(turn))
+  }
+  scaleView(before[2]/after[2])
+  shiftFocus(anchor,offsetAt(...after))
+  request()
  }else if(fingers.size===1){
-  if(e.shiftKey||e.buttons===2)pan(e.clientX-last.x,e.clientY-last.y)
-  else orbit(e.clientX-last.x,e.clientY-last.y)
+  if(rotateDrag||e.shiftKey||e.buttons===2)orbit(e.clientX-last.x,e.clientY-last.y)
+  else pan(last.x,last.y,e.clientX,e.clientY)
  }
 }
 land.onpointerup=land.onpointercancel=land.onlostpointercapture=e=>{
  if(!fingers.delete(e.pointerId))return
- if(tap&&e.type==='pointerup')pick(...tap)
+ if(tap&&e.type==='pointerup'){
+  if(tap[2]>=0)go(viewer.tags[tap[2]][0])
+  else pick(tap[0],tap[1])
+ }
  else if(!fingers.size)request()
  tap=null
 }
-land.addEventListener('wheel',e=>{e.preventDefault();cancel();zoom(Math.exp(limit(e.deltaY,-170,170)*.00165))},{passive:false})
+land.addEventListener('wheel',e=>{e.preventDefault();cancel();zoom(Math.exp(limit(e.deltaY,-170,170)*.00165),e.clientX,e.clientY)},{passive:false})
 addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return
  if(/^[0-9]$/.test(e.key))go(+e.key)
@@ -245,6 +310,11 @@ addEventListener('keydown',e=>{
  else if(e.key==='Escape'&&!el('menu').hidden)menu()
  else if(e.key==='Home'||e.key==='Escape')go(0)
  else if(e.key===' '&&!flat&&e.target.tagName!=='BUTTON'){e.preventDefault();el('tour').click()}
+ else if(!flat&&'wasd'.includes(e.key.toLowerCase())&&e.key.length===1){
+  e.preventDefault();cancel()
+  const [dx,dy]=({w:[0,50],a:[50,0],s:[0,-50],d:[-50,0]})[e.key.toLowerCase()]
+  pan(innerWidth/2,innerHeight/2,innerWidth/2+dx,innerHeight/2+dy)
+ }
  else if(e.key.startsWith('Arrow')){
   e.preventDefault();cancel()
   if(flat)go((loc+(e.key==='ArrowLeft'?-1:1)+scenes.length)%scenes.length)
@@ -255,7 +325,7 @@ addEventListener('keydown',e=>{
 let pending,wasPortrait=innerWidth<.8*innerHeight
 addEventListener('resize',()=>{clearTimeout(pending);pending=setTimeout(()=>{
  const portrait=innerWidth<.8*innerHeight
- if(portrait!==wasPortrait&&loc===0&&!travel&&!location.hash)o={...preset(0)}
+ if(portrait!==wasPortrait&&loc===0&&!travel&&!location.hash&&!freeView)o={...preset(0)}
  wasPortrait=portrait;draw()
 },90)})
 addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()})
@@ -267,7 +337,7 @@ function readView(){
  if(!/^#v[23]\//.test(location.hash))return false
  const values=location.hash.slice(4).split(',').map(Number)
  const [i,t,x,y,z,a,e,w,h]=values
- if(values.length!==9||!values.every(Number.isFinite)||!scenes[i]||!themes[t]||Math.abs(x)>98||Math.abs(y)>32||Math.abs(z)>88||Math.abs(a)>200||e<.11||e>1.571||w<5||w>231||h<2||h>200)return false
+ if(values.length!==9||!values.every(Number.isFinite)||!scenes[i]||!themes[t]||Math.abs(x)>200||Math.abs(y)>32||Math.abs(z)>160||Math.abs(a)>200||e<.08||e>1.571||w<3||w>261||h<1||h>360)return false
  loc=i;mode=t;o={x,y,z,a,e,w,h};return true
 }
 addEventListener('hashchange',()=>{cancel();overlay=false;if(!readView()){loc=0;o={...preset(0)}}sync();draw()})

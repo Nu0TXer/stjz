@@ -194,7 +194,9 @@ def _west(m, tree, block, plate, way, steps):
     way(road,10.5,4.532,'#8A9291')
     _road_detail(m,road)
     way([(x-1,z-1) for x,z in bank],1.57,4.48,'#D2C8B3')
-    for (x,z),(X,Z) in zip(bank,bank[1:]):
+    # Leave the service bridge approach open at the top of the west bank.
+    fenced = bank[:-2] + [(340.7,315.3)]
+    for (x,z),(X,Z) in zip(fenced,fenced[1:]):
         for y in (4.81,5.65):
             m.beam((x-.61,y,z-.64),(X-.61,y,Z-.64),.102,
                    '#475758' if x<180 else '#D3C9B6',4)
@@ -318,7 +320,7 @@ def _west(m, tree, block, plate, way, steps):
             (96,412,11.54,16),(86,419,11.54,18),(103,388,11.54,15),
             (113,377,11.54,15),(110,363,11.54,16),(122,356,11.54,18),
             (131,344,11.54,15),(147,352,11.54,16),(133,386,11.54,17),
-            (121,402,11.54,13),(105,419,11.54,12),(118,410,11.54,12),
+            (121,402,11.54,13),(109,422,11.54,12),(118,410,11.54,12),
             (107,401,11.54,11),(116,370,11.54,13),(141,360,11.54,16),
             (90,419,11.54,13),(93,376,10.1,20),(86,356,17.34,18),
             (182,311,17.04,12),(184,320,4,19),(194,314,4,16),
@@ -525,8 +527,24 @@ def _landscape(m, blob):
         t=max(0,min(1,v))
         return t*t*(3-2*t)
 
+    # The school drawing points roughly south along +x and west along +z.
+    # A headland projects into the channel beyond the sports hall, with a
+    # much longer wooded flank behind the track. Compress both outer shores.
+    state=getstate()
+    shore=[(-690,1310),(-572,868),(-528,554),(-506,300),(-482,140),
+           (-478,-118),(-444,-232),(-376,-329),(-277,-393),(-165,-447),
+           (-81,-461),(9,-493),(121,-556),(321,-635),(625,-837),
+           (962,-938),(1340,-956),(1620,-1020)]
     def coast(x):
-        return -198-.32*(x-320)+28*sin(x*.009)-17*sin(x*.018)
+        for (a,b),(c,d) in zip(shore,shore[1:]):
+            if x<=c:return b+(x-a)*(d-b)/(c-a)
+        return shore[-1][1]
+    def setback(x,z):
+        gap=1e6
+        for (a,b),(c,d) in zip(shore,shore[1:]):
+            t=max(0,min(1,((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2)))
+            gap=min(gap,hypot(x-a-t*(c-a),z-b-t*(d-b)))
+        return gap
 
     def hill(x,z):
         def peak(px,pz,rx,rz,h):
@@ -540,19 +558,25 @@ def _landscape(m, blob):
                  max(-x-45,x-96,18-z,z-205),
                  max(-x-9,x-186,448-z,z-623),
                  max(-x+155,x-360,317-z,z-518))
-        mask=ease(min(dist,track,west)/92)*ease((z-coast(x))/82)
+        gap=setback(x,z)
+        mask=ease(min(dist,track,west)/92)*ease((gap-51)/117)
         base=(peak(667,-32,260,190,134)+peak(916,210,260,300,118)
               +peak(1140,-240,310,270,104)+peak(394,-141,120,87,63)
               +peak(109,-73,129,95,45)+peak(-209,151,184,93,57)
               +peak(-410,341,224,221,112)+peak(-83,505,125,115,56)
               +peak(560,550,174,135,29)+peak(820,688,302,221,78)
+              +peak(263,-304,194,148,82)+peak(6,-238,107,108,42)
               +peak(225,721,245,167,47)+peak(-427,865,307,245,106))
         texture=(.97+.071*cos(x*.062-z*.024)+.081*sin(x*.029+z*.044)
                  +.093*cos(z*.015+x*.034)+.04*sin(z*.091-x*.126))
-        return -.76+mask*(base*texture+5.6)+.26*sin(x*.092)*cos(z*.12)
+        height=-.76+mask*(base*texture+5.6)+.26*sin(x*.092)*cos(z*.12)+3.4*(1-ease((gap-61)/92))
+        # The stream above the running track lies in a wooded hollow. Leave
+        # room for the narrow dam, island and north-bank path in upstream.py.
+        edge=max(455-x,x-791,-36-z,z-159)
+        return min(height,1.36+ease(edge/126)*212)
 
-    xs=[-950,-726,-555,-445,-352,-245,-168,-114]+list(range(-75,786,24))+[810,862,925,1000,1090,1210,1340,1480,1620]
-    zs=[-640,-500,-390,-310,-240,-187,-140,-107,-79,-55]+list(range(-34,515,23))+[561,627,714,809,956,1145,1360]
+    xs=sorted(set([a for a,_ in shore]+[-405,-352,-312,-245,-205,-114]+list(range(-75,786,24))+[810,862,925,1000,1090,1210,1480]))
+    zs=[-911,-771,-640,-560,-504,-458,-409,-364,-314,-265,-218,-180,-141,-107,-79,-55]+list(range(-34,515,23))+[561,627,714,809,956,1145,1360]
     boundary=[(x,-1.31,coast(x)) for x in xs]
     row=boundary
     woods=['#608c5f','#669361','#629265','#729a63','#679267','#799e69']
@@ -562,7 +586,9 @@ def _landscape(m, blob):
         nxt=[]
         for i,x0 in enumerate(xs):
             x=x0+(rnd(-6,6) if 0<i<len(xs)-1 else 0)
-            z=max(coast(x)+6+j*3,z0+rnd(-6,6))
+            z=max(coast(x)+5+j*2,z0+rnd(-6,6))
+            if x0<=-444:
+                z=coast(x)+6+(1470-coast(x)-6)*j/(len(zs)-1)
             y=hill(x,z)
             nxt.append((x,y,z))
             if not i:
@@ -600,38 +626,161 @@ def _landscape(m, blob):
             x=min(x,73-r*1.16)
         blob(x,y-6,z,r,r*.91,r*.95,pick(woods+deep),7,.18,.72)
     for x,z in [(-74,344),(-28,414),(1,411),(34,403),(67,381),
-                (90,358),(200,330),(218,320),(377,365),(532,373),(595,328)]:
+                (90,358),(200,330),(218,320),(374,399),(532,373),(595,328)]:
         blob(x,hill(x,z)+1,z,17,11,15,pick(woods),6,.12,.8)
+    # Alternating canopy clusters behind the low roofs along the far bank.
+    # The flat walks above the dam pass under gaps in this wooded shoulder.
+    for j in range(220):
+        x=rnd(151,414)
+        z=rnd(382,560)
+        if x+.96*z<707 or (x<320 and z<412) or (x>385 and z<395):
+            continue
+        r=rnd(7,19)
+        y=hill(x,z)
+        blob(x,y+r*.31,z,r,r*rnd(.64,.94),r*.91,pick(woods+deep),6,.21,.7)
+        if j%4==0:
+            blob(x+r*.6,y+r*.74,z-2,r*.59,r*.52,r*.61,pick(woods),5,.17,.7)
     m.group('16 - Inner bay / opposite skyline')
-    # Four strips of water have identical shared edges, never coplanar overlaps.
-    def far(x):
-        return coast(x)-445+35*cos(x*.007)
-    row=boundary
-    for t,col in ((.065,'#72b4b0'),(.26,'#72b4ba'),(.83,'#7cb4c0'),(1,'#88bfc2')):
-        nxt=[(x,-1.31,(1-t)*coast(x)+t*far(x)) for x in xs]
-        for i in range(1,len(xs)):
-            m.quad(row[i-1],row[i],nxt[i],nxt[i-1],col)
-        row=nxt
-    for i in range(1,len(xs)):
-        a,b=row[i-1],row[i]
-        m.quad(a,b,(b[0],-1.31,b[2]-171),(a[0],-1.31,a[2]-171),'#96b8ae')
-    # Thin broken reflections in the channel.
-    for _ in range(208):
-        x=rnd(-869,1437);z=coast(x)-rnd(48,380);w=rnd(3,29)
-        m.tri((x,-.95,z),(x+w,-.95,z-.3*w+1.27),(x+w,-.95,z-.3*w-1.27),
-              pick(['#99cfcd','#b7d9cd','#99c9c6','#9abfcb']))
-    # Three depth planes with compressed atmospheric contrast. No real addresses.
+    _channel(m,shore,hill)
+    setstate(state)
+
+
+def _channel(m,shore,hill):
+    """Distant north shore, arc of the waterfront road and the ferry lane."""
+    rng=Random(2042)
+    rnd,pick=rng.uniform,rng.choice
+    # Near and far contours share a longitudinal parameter. The quay follows
+    # the bend while the northern bank smooths out towards the urban skyline.
+    def lerp(a,b,t):
+        return tuple(u+(v-u)*t for u,v in zip(a,b))
+    near=[(x,-1.31,z) for x,z in shore]
+    far=[(x-383+168*sin(x*.002),-1.31,z-388+53*cos(z*.004)) for x,z in shore]
+    # Move out of the high-curvature bend on the opposite bank.
+    for i in range(4,len(far)):
+        far[i]=lerp(far[i],(near[i][0]-261,-1.31,near[i][2]-441),.52)
+    def offset(line,f):
+        def point(i,v):
+            x,y,z=v
+            a,_,b=line[max(i-1,0)]
+            c,_,d=line[min(i+1,len(line)-1)]
+            u=hypot(a-c,b-d)
+            return x+f*(b-d)/u,y,z+f*(c-a)/u
+        return [point(i,v) for i,v in enumerate(line)]
+    def band(a,b,shade):
+        for A,B,C,D in zip(a,a[1:],b,b[1:]):m.quad(A,B,D,C,shade)
+    prev=near
+    for t,col in ((.055,'#529b95'),(.22,'#5fa7a9'),(.54,'#68a7b2'),
+                  (.88,'#74acb7'),(1,'#75a6ad')):
+        row=[lerp(a,b,t) for a,b in zip(near,far)]
+        band(prev,row,col)
+        prev=row
+    # Low stone seawalls, tree belt, boulevard and broken median.
+    def ribbon(line,d0,d1,h0,h1,col):
+        a=[(x,h0,z) for x,_,z in offset(line,d0)]
+        b=[(x,h1,z) for x,_,z in offset(line,d1)]
+        band(a,b,col)
+    for line,sign in [(near,1),(far,-1)]:
+        for a,b,c,d,color in [(0,0,-1.31,3.2,'#9A9E92'),(0,6,3.2,3.3,'#D0CAB2'),
+                (6,13,3.3,3.3,'#769356'),(13,32,3.3,3.3,'#808E90'),
+                (32,36,3.3,3.15,'#C9C4AE'),(36,52,3.15,2.16,'#819D68')]:
+            ribbon(line,a*sign,b*sign,c,d,color)
+        ribbon(line,22*sign,23*sign,3.41,3.41,'#E0D8AE')
+        trees=offset(line,sign*9.5)
+        for a,b in zip(trees,trees[1:]):
+            n=max(1,int(hypot(a[0]-b[0],a[2]-b[2])/27))
+            for j in range(n):
+                x,_,z=lerp(a,b,(j+rnd(.24,.76))/n)
+                m.beam((x,3,z),(x,rnd(9,16),z),rnd(4,7),
+                       pick(['#508760','#608e62','#52805A']),4,2.72)
+    ribbon(far,-38,-256,2.03,1.15,'#90ADA1')
+    # Low mixed rooflines below the higher wooded belt, kept behind the road.
+    houses=offset(near,48)
+    for i in range(2,11):
+        a,b=houses[i:i+2]
+        length=hypot(a[0]-b[0],a[2]-b[2])
+        angle=atan2(a[2]-b[2],b[0]-a[0])
+        for j in range(int(length/31)):
+            if rng.random()<.25:continue
+            x,_,z=lerp(a,b,(j+.5)/int(length/31))
+            w,h,d=rnd(14,24),rnd(8,22),rnd(12,18)
+            depth=pick((0,0,4,14))
+            with m.at(x+depth*sin(angle),0,z+depth*cos(angle),angle+rnd(-.135,.135)):
+                m.box(0,h/2,0,w,h,d,pick(['#CBB9A0','#DED7BC','#D3C2A7']))
+                m.box(0,h+.55,0,w+1,1.2,d+1,pick(['#A46647','#AB7156','#A5B0A5']))
+        # The second line of roofs breaks up into small neighbourhoods
+        # below the ridge. Root the blocks in the compressed hill profile.
+        for j in range(int(length/38)):
+            x,_,z=lerp(a,b,rnd(.04,.96))
+            depth=rnd(26,79)
+            x+=depth*sin(angle)
+            z+=depth*cos(angle)
+            y=hill(x,z)
+            with m.at(x,y,z,angle+rnd(-.47,.47)):
+                h=rnd(9,21)
+                m.box(0,h*.5-6,0,22,h+12,14,pick(['#D8D3C3','#C6BDAB','#C2BDA7']))
+                m.box(0,h+.41,0,23,1.3,15,pick(['#9E6746','#A37552','#999F91']))
+    # Broadleaf crowns hide the backs of the waterfront houses. Use small
+    # polygonal rings here, so the far slope retains its colour in the haze.
+    for i in range(2,13):
+        a,b=houses[i:i+2]
+        angle=atan2(a[2]-b[2],b[0]-a[0])
+        for j in range(13):
+            x,_,z=lerp(a,b,rnd(0,1))
+            depth=rnd(23,127)
+            x+=depth*sin(angle)
+            z+=depth*cos(angle)
+            r=rnd(13,27)
+            y=hill(x,z)
+            col=pick(['#467759','#5C8855','#4A8250','#688F59'])
+            turn=rnd(0,pi)
+            top=(x+r*.11,y+r*.94,z-r*.15)
+            base=(x,min(-.2,y-r*.66),z)
+            def pt(k):
+                t=turn+k*pi*.4
+                return (x+r*cos(t),y+r*.22,z+r*.86*sin(t))
+            for k in range(5):
+                m.tri(pt(k+1),pt(k),top,col)
+                m.tri(pt(k),pt(k+1),base,'#3F7051')
+    # Pair of T-shaped landing stages visible on the north-facing point.
+    for z in (-80,69):
+        with m.at(-478+.017*z,0,z):
+            m.box(-46,1.96,0,100,2.16,6.4,'#ACB1A4')
+            m.box(-96,1.45,0,11,3.34,111,'#9FA89D')
+            for u in (-42,-19,19,42):
+                m.box(-96,-.76,u,6,4.36,5,'#696F69')
+    # Two small white passenger boats with spreading wakes. The sailing
+    # positions are illustrative, not a surveyed route or a timetable.
+    for x,z,ang in [(-328,-621,.66),(187,-827,-2.56)]:
+        with m.at(x,0,z,ang):
+            m.box(0,.07,0,33,2.93,10,'#F4F0D9')
+            m.box(-1,2.51,0,25,2.45,8.69,'#345863')
+            m.box(-1,4,0,26,.89,9.48,'#EDEDD7')
+            m.box(4,5.38,0,9,2,5.3,'#E2E7DB')
+            m.box(4,7.81,0,.58,3.1,.71,'#E0E1D7')
+            for sign in (-1,1):
+                m.tri((-15,-.88,4*sign),(-94,-.88,17*sign),(-41,-.88,5*sign),'#D9E9DD')
+    for i in range(215):
+        j=rng.randrange(len(near)-1)
+        t=rng.random()
+        x,y,z=lerp(lerp(near[j],near[j+1],t),lerp(far[j],far[j+1],t),rnd(.06,.94))
+        w=rnd(4,26)
+        m.tri((x,-.89,z),(x+w,-.89,z-.3*w+1.1),(x+w,-.89,z-.3*w-1.1),
+              pick(['#83C4C4','#A4D0CA','#88BCC2']))
     for tier in range(3):
-        for i in range(59):
-            x=-865+i*40+rnd(-5,5)+tier*13
-            z=far(x)-31-tier*51+rnd(-6,6)
-            height=(rnd(13,39)+tier*11)*(1+.85*rng.random()**4)
-            color=pick(['#cad5d2','#b6c9c7','#b1c3c5','#a9c2c0','#c6cfc8'])
-            w=rnd(21,32)
-            with m.at(x,-1.31,z,.31):
-                m.box(0,height/2,0,w,height,rnd(13,28),color)
-                if height>46:
-                    m.box(0,height+1.86,0,w*.65,3.84,10,'#b7c9c6')
+        line=offset(far,-66-58*tier)
+        for i,(a,b) in enumerate(zip(line,line[1:])):
+            n=max(1,int(hypot(a[0]-b[0],a[2]-b[2])/42))
+            for j in range(n):
+                x,_,z=lerp(a,b,(j+rnd(.24,.76))/n)
+                h=rnd(11,32)+tier*9
+                if tier==1 and i in (5,10,12,14):h+=rnd(12,37)
+                if (i in (2,7,8,12,14) and tier>0):h+=rnd(16,63)
+                h*=.77
+                w=rnd(20,35)
+                with m.at(x+rnd(-4,4),0,z+rnd(-5,5),atan2(a[2]-b[2],b[0]-a[0])):
+                    m.box(0,h/2,0,w,h,rnd(14,29),pick(['#ADBFC0','#CBD4CD','#8DABB5','#9EB6B5']))
+                    if h>57:
+                        m.box(0,h+2,0,w*.58,4.4,11,'#A7BEBC')
 
 
 def build(m, tree, block, blob, plate, way, steps):

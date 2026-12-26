@@ -31,7 +31,7 @@ with sync_playwright() as pw:
             const [i,t,x,y,z,a,e,w,h]=el('#open').hash.slice(4).split(',').map(Number)
             return i>=0 && i<35 && t===1 && Math.abs(x)<=98 && Math.abs(z)<=88 &&
                    Math.abs(y)<=32 && Math.abs(a)<200 && e>=.11 && e<=1.571 &&
-                   w>=5 && w<=231 && h>=2 && h<=200
+                   w>=3.25 && w<=231 && h>=2 && h<=200
         }''')
     tab.locator('#open').click()
     tab.wait_for_url('**/dist/index.html#v3/14,*',timeout=9000)

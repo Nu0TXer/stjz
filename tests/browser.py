@@ -13,23 +13,83 @@ def settle(tab):
     tab.wait_for_timeout(210)
 def loaded(tab):
     tab.wait_for_function("document.querySelector('#start').hidden")
-def touch(page):
+def touch(page,*frames):
+    """Dispatch one gesture with stable touch IDs, including intermediate moves."""
     client=page.context.new_cdp_session(page)
-    def point(x,y,i=0):
-        return dict(x=x,y=y,id=i)
-    def send(t,*pts):
-        client.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':list(pts)})
-    send('touchStart',point(122,375))
-    send('touchMove',point(160,397))
-    send('touchEnd')
+    def send(kind,points):
+        client.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=[
+            dict(x=x,y=y,id=i+1) for i,(x,y) in enumerate(points)]))
+    try:
+        send('touchStart',frames[0])
+        for frame in frames[1:]:
+            send('touchMove',frame)
+        send('touchEnd',[])
+    finally:
+        client.detach()
     settle(page)
-    prev=state(page)['o']
-    send('touchStart',point(90,440),point(248,440,1))
-    send('touchMove',point(73,421),point(296,421,1))
-    send('touchEnd')
+    return state(page)['o']
+
+def drag(page,mobile,button='left',shift=False):
+    if mobile:
+        return touch(page,[(122,375)],[(144,385)],[(166,395)],[(188,405)])
+    if shift:page.keyboard.down('Shift')
+    try:
+        page.mouse.move(500,455)
+        page.mouse.down(button=button)
+        page.mouse.move(622,493,steps=7)
+        page.mouse.up(button=button)
+    finally:
+        if shift:page.keyboard.up('Shift')
     settle(page)
-    now=state(page)['o']
-    assert now['w']<prev['w'] and now['x']!=prev['x']
+    return state(page)['o']
+
+def check_pan(before,after):
+    for key in ('x','z'):
+        assert abs(after[key]-before[key])>.0001, ('pan',key,before,after)
+    for key in ('a','e','w','h'):
+        assert abs(after[key]-before[key])<.00001, ('pan',key,before,after)
+
+def check_orbit(before,after):
+    for key in ('a','e'):
+        assert abs(after[key]-before[key])>.001, ('orbit',key,before,after)
+
+def navigation(page,mobile):
+    before=state(page)['o']
+    panned=drag(page,mobile)
+    check_pan(before,panned)
+    if mobile:
+        # A second swipe continues from the released position.
+        again=drag(page,True)
+        check_pan(panned,again)
+        for k in ('x','z'):
+            assert (again[k]-panned[k])*(panned[k]-before[k])>0
+        # Translate, pinch and twist independently so one cannot mask another.
+        shifted=touch(page,[(90,440),(248,440)],[(106,429),(264,429)])
+        assert all(abs(shifted[k]-again[k])>.001 for k in ('x','z'))
+        pinched=touch(page,[(90,440),(248,440)],[(59,440),(279,440)])
+        assert pinched['w']<shifted['w'] and pinched['h']<shifted['h']
+        turned=touch(page,[(90,440),(248,440)],[(98,405),(240,475)])
+        assert abs(turned['a']-pinched['a'])>.05
+    else:
+        page.mouse.wheel(0,-95)
+        settle(page)
+        zoomed=state(page)['o']
+        assert zoomed['w']<panned['w'] and zoomed['h']<panned['h']
+        turned=drag(page,False,button='right')
+        check_orbit(zoomed,turned)
+        shifted=drag(page,False,shift=True)
+        check_orbit(turned,shifted)
+    # The visible mode switch affects the primary gesture, then restores pan.
+    toggle=page.locator('#orbit')
+    for orbit in (True,False):
+        if mobile:toggle.tap()
+        else:toggle.click()
+        assert toggle.get_attribute('aria-pressed')==str(orbit).lower()
+        before=state(page)['o']
+        after=drag(page,mobile)
+        if orbit:check_orbit(before,after)
+        else:check_pan(before,after)
+
 def exercise(b,url,mobile):
     label='phone' if mobile else 'desktop'
     ctx=b.new_context(viewport={'width':390,'height':844} if mobile else {'width':1440,'height':900},
@@ -62,16 +122,25 @@ def exercise(b,url,mobile):
         && Math.abs(time.top-tools.top)<=2 && document.querySelector('header').childElementCount===2
     }"""),'The lighting and utility controls should share one row'
     original=state(tab)['o']
+    # A swipe beginning on an interactive map pin must move the view without
+    # triggering the pin, even if it disappears during a fast frame.
+    pin=tab.locator('.pin:visible').first.bounding_box()
+    x,y=pin['x']+pin['width']/2,pin['y']+pin['height']/2
+    d=1 if x<tab.viewport_size['width']/2 else -1
+    if mobile:
+        touch(tab,[(x,y)],[(x+25*d,y+13)],[(x+61*d,y+41)])
+    else:
+        tab.mouse.move(x,y)
+        tab.mouse.down()
+        tab.mouse.move(x+61*d,y+41,steps=5)
+        tab.mouse.up()
+        settle(tab)
+    assert state(tab)['loc']==0
+    check_pan(original,state(tab)['o'])
+    tab.keyboard.press('0');settle(tab)
     tab.locator('#marks').click()
     assert tab.locator('.pin:visible').count()==0
-    if mobile: touch(tab)
-    else:
-        tab.mouse.move(500,455)
-        tab.mouse.down();tab.mouse.move(622,475,steps=7);tab.mouse.up()
-        tab.mouse.wheel(0,-95);settle(tab)
-        old=state(tab)['o']
-        tab.mouse.down(button='right');tab.mouse.move(675,502,steps=3);tab.mouse.up(button='right');settle(tab)
-        assert state(tab)['o']['x']!=old['x']
+    navigation(tab,mobile)
     current=state(tab)['o']
     assert current['a']!=original['a'] and current['w']<original['w']
     tab.locator('#home').click();settle(tab)
@@ -83,6 +152,12 @@ def exercise(b,url,mobile):
     else:tab.mouse.click(*pt)
     settle(tab)
     assert state(tab)['loc']==8,state(tab)
+    # A picked scene must not constrain subsequent motion to the building.
+    focused=state(tab)['o']
+    check_pan(focused,drag(tab,mobile))
+    assert state(tab)['loc']==0, 'Dragging should release the picked scene'
+    tab.keyboard.press('0');settle(tab)
+    assert state(tab)['loc']==0 and state(tab)['o']==original
     assert tab.locator('#menu button').count()==35
     for k in (6,*range(16,35)):
         name=tab.evaluate('i=>scenes[i].name',k)
@@ -106,15 +181,21 @@ def exercise(b,url,mobile):
     tab.locator('#next').click();assert state(tab)['station']==1
     tab.locator('#prev').click();tab.locator('#tour').click()
     tab.wait_for_timeout(320)
-    if mobile:touch(tab)
-    else:
-        tab.mouse.move(420,362);tab.mouse.down();tab.mouse.move(489,384,steps=3);tab.mouse.up()
-    settle(tab)
+    drag(tab,mobile)
     assert state(tab)['station']==-1 and not state(tab)['playing']
     tab.locator('#plan').click();settle(tab);tab.locator('#trace').click()
     assert state(tab)['overlay'] and tab.is_visible('#outline')
     tab.screenshot(path=out/(label+'-plan.png'))
     tab.screenshot(path=out/(label+'-plan.jpg'),quality=87)
+    plan=state(tab)['o']
+    shifted=drag(tab,mobile)
+    check_pan(plan,shifted)
+    for visible in (False,True):
+        tab.locator('#trace').click();settle(tab)
+        now=state(tab)
+        assert now['loc']==10 and now['overlay']==visible
+        assert tab.is_visible('#outline')==visible
+        assert now['o']==shifted, ('overlay reset camera',shifted,now['o'])
     tab.locator('#home').click();settle(tab)
     diffs=set()
     for m in [0,1,3,2]:
@@ -134,6 +215,8 @@ def exercise(b,url,mobile):
         pending.value.save_as(out/'photo.png')
         raw=(out/'photo.png').read_bytes()
         assert raw[:4]==b'\x89PNG' and int.from_bytes(raw[16:20],'big')==2048
+    # The shared link should also carry an arbitrary panned target.
+    check_pan(state(tab)['o'],drag(tab,mobile))
     prior=state(tab)
     tab.locator('#share').click()
     tab.wait_for_function("document.getElementById('export').open||!document.getElementById('toast').hidden")

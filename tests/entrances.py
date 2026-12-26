@@ -17,13 +17,14 @@ from terrain import ROOT, Surface, meshes
 
 # Ground includes the library terrace and plaza. Include the actual entrance
 # meshes as well, otherwise a ray only sees the grass under the steps.
-GROUPS = (1, 4, 5, 8, 9, 11, 12, 14, 18, 19, 23, 31)
+GROUPS = (1, 4, 5, 8, 9, 10, 11, 12, 14, 18, 19, 23, 31)
 
 
 def library(u, v):
     """Library footprint in the drawing plane, including the deeper portico."""
-    c, s = cos(.245), sin(.245)
-    return (286 + c*u + s*1.18*v, 231.5 - s*u + c*1.18*v)
+    u += 6.
+    v -= 17.25
+    return (295.5 + (u+v)/2**.5, 236.5 + (v-u)/2**.5)
 
 
 def profiles():
@@ -42,16 +43,17 @@ def profiles():
     yield ('Hall front', (381, 216.43), (381, 207.65), (-3.61, 0., 3.61),
            27., 24.56, 24.95, .34, 3)
 
-    # At the curved facade, an outer probe can reach the floor (25.86)
-    # just before the centre reaches the upper landing (25.38-25.47).
-    yield ('Library west', (264.18, 205.30), (264.27, 219.72), (-1., 0., 1.),
-           27., 22.17, 25.60, .68, 4)
-    yield ('Library east', (293.73, 199.64), (299.66, 210.93), (-1., 0., 1.),
-           27., 22.50, 25.60, .68, 4)
+    for side,angle in [('west',-.46),('east',.41)]:
+        def radial(r):
+            return (295.5-13/2**.5+sin(angle)*r,236.5+13/2**.5-cos(angle)*r)
+        yield ('Library '+side, radial(47.4), radial(37.6), (-1.,0.,1.),
+               27., 22.26, 25.6, .68, 6)
     yield ('Library porch', library(0., 28.82), library(0., 20.75), (-7., 0., 7.),
            23., 19.10, 20.29, .36, 4)
 
     # Outer probes remain inside the wide stair, well beyond its centre.
+    yield ('Library fork', (277.10,199.61), (270.25,196.95), (-.8,0.,.8),
+           25.35,22.52,24.84,.51,5)
     yield ('Qiyi entrance', (221.84, 110.89), (240.79, 107.34),
            (-7.5, -4., 0., 4., 7.5), 40.20, 33.34, 39.79, .66, 8)
     yield ('Lower court stair', (299.1,164.16), (299.1,146.6), (-1.,0.,1.),
@@ -62,6 +64,9 @@ def profiles():
            14., 4.60, 11.90, .68, 12)
     yield ('Shousu stair', (206,255.1), (206,237.5), (-1.,0.,1.),
            24., 17.32, 22.49, .60, 13)
+    yield ('Second stair', (200.746,183.362), (185.926,183.229), (-1.1,-.8,0.,.8,1.1), 29.26,22.17,27.69,.49,13)
+    yield ('Dining stair',(401.,129.4),(392.3,137.9),(-1.,0.,1.),24.,19.65,22.46,.51,7)
+    yield ('Rear walk stair',(357.35,97.42),(351.,86.2),(-1.,0.,1.),36.4,32.14,35.26,.53,8)
     yield ('Pavilion', (366.70, 58.25), (378.29, 48.76), (-1., 0., 1.),
            42., 35.05, 40.47, .66, 8)
 

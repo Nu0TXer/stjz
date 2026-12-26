@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海关顶41号 · 校园与海湾 · 10 组同机位对照</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f4f1e8;margin:0 auto;padding:clamp(16px,4vw,55px);max-width:1400px;font:15px/1.8 "Microsoft YaHei",sans-serif;color:#23473c}
+header,nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}h1,h2{font-family:"Noto Serif SC","SimSun",serif;letter-spacing:.08em;margin:.35em 0}
+h1{font-size:clamp(20px,6.35vw,38px);text-wrap:balance}a{color:#9a4324;text-underline-offset:4px}
+nav{margin:20px 0;gap:7px}button{background:transparent;color:inherit;font:inherit;border:1px solid #b8c3b8;border-radius:22px;padding:5px 14px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#1a483b;border-color:#1a483b}
+#explore{display:inline-flex;align-items:center;padding:6px 15px;border-radius:24px;background:#1a483b;color:white;font-weight:600;text-decoration:none}
+#explore:hover{background:#326556}
+button:focus-visible,a:focus-visible{outline:3px solid #c45839;outline-offset:3px}
+figure{margin:0;aspect-ratio:1.6;background:#e2e9df;position:relative;overflow:hidden;border-radius:14px}
+img{height:100%;width:100%;position:absolute;inset:0;object-fit:contain}#left{clip-path:inset(0 50% 0 0)}
+#bar{position:absolute;top:0;bottom:0;left:50%;background:white;width:2px}
+#bar:after{display:grid;place-items:center;position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);width:41px;height:41px;background:white;border-radius:100%;content:"↔";font-size:24px}
+input{opacity:0;width:100%;height:100%;position:absolute;inset:0;margin:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:3px solid #c45839}
+b{position:absolute;top:14px;left:14px;border-radius:7px;background:#18392ed9;color:#fffdf7;padding:3px 10px;font-size:13px}
+b+b{left:auto;right:14px}p{margin:.2em 0}small{display:block;color:#5e726b;margin:12px 0 18px}
+@media(max-width:600px){nav{gap:5px;margin:14px 0}button{font-size:13px;padding:5px 10px}b{left:8px;top:8px;font-size:11px;padding:2px 6px}b+b{right:8px}}
+</style>
+<header><h1>海关顶41号 · 校园与海湾</h1><a href="../../dist/index.html">回到三维校园 ↗</a></header>
+<p>左侧为 <a href="https://github.com/Nu0TXer/stjz/commit/e7e549ccc802b15f480b33d64913a2c660ca647c" target="_blank" rel="noreferrer">GitHub 基准版 e7e549c</a>，右侧为本轮模型。从校门前的水道望向内海湾，再沿山上的步道回到图书馆。另看<a href="../access/index.html">台阶与入口</a>、<a href="../compare/index.html">全校 32 处对照</a>。</p>
+<nav aria-label="对照对象"></nav>
+<figure>
+ <img id="right" alt="本轮精修模型"><img id="left" alt="基准版模型">
+ <b>基准 · e7e549c</b><b>本轮精修</b><div id="bar"></div><input aria-label="基准版模型显示比例" type="range" min="0" max="100" value="50">
+</figure>
+<small>拖动分界线或用方向键微调。按 Home 看本轮全图，按 End 看基准版。两侧均为同一镜头、同一午后光线下的模型渲染。</small>
+<section><h2 aria-live="polite"></h2><a id="explore">从这里自由漫游 ↗</a><a id="source" target="_blank" rel="noreferrer">查看取景依据 ↗</a><a id="position" target="_blank" rel="noreferrer" hidden>查看地图标注 ↗</a></section><p id="note"></p>
+<small>位置参考 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 贡献者</a>。参考 2025、2026 年发布的影像和 Esri World Imagery。部分底图摄期未明。海岸纵深经过压缩，模型不能用于导航。</small>
+<script type="application/json" id="views">{"1":[342,10,313,0.04,0.53,39,24],"2":[583,13,125,0.02,0.54,70,42],"3":[-457,12,-25,0.89,0.532,134,84],"4":[226,23,161,0.65,0.43,211,123],"5":[71,38.6,99.4,1.02,0.11,4.24,2.65],"6":[6,20,90,-0.22,0.56,14,9],"7":[191,26,183,0.63,1,5.4,3.4],"8":[383,26,114,-0.26,1.38,28,17.5],"9":[287,30,231,0.93,0.77,22,14],"10":[243,20,219,-1.01,0.94,18,12]}</script>
+<script>
+const find=s=>document.querySelector(s)
+const views=JSON.parse(find('#views').textContent)
+const air='https://www.bilibili.com/video/BV1p4xt6UEmx/?t='
+const festival='https://mp.weixin.qq.com/s/Cn3_Yql3sqF4C66CsBhWFA'
+const mapWay=id=>'https://www.openstreetmap.org/way/'+id
+const satellite=tile=>'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/'+tile
+const data=[
+ ['01','校门车行桥','从运动场一侧望向校门。看水道上方斜穿两岸的车行桥，以及桥头如何接回沿岸道路。桥宽、栏杆和场边铺地按周边尺度推定。',satellite('18/113589/216033'),mapWay(575215363)],
+ ['02','运动场上游','沿跑道弯道往林间看，水面在山脚展开。岸线参照旧图与卫星影像，树冠遮住的水边和坡脚保留了概括处理。',satellite('18/113590/216034'),mapWay(572832823)],
+ ['03','海湾栈桥','礐石岸边有两座伸入水中的丁字形栈桥。沿岸可见树带、道路和低矮屋顶，隔海才是另一排楼群。桥长、楼层和两岸间距为示意。',satellite('15/14197/27004')],
+ ['04','校园全景','从场地边的山坡回望校园。先找红色跑道和白色椭圆顶，再越过山脊看海，留意远处岸线的转折。航拍片头日期为 2025 年 2 月，发布于 2026 年。',air+47,mapWay(527201453)],
+ ['05','观海平台','以红色“金中”为参照，体艺馆的白顶在护栏外。依据 2025 年报道中的正面和侧面照片调整基座、铺地及两旁树池。地图标明的是整片园地。','https://www.sohu.com/a/883629912_121123887',mapWay(527767781)],
+ ['06','体艺馆入口','从一教球场旁的环路望向体艺馆。入口铺地接到门廊下的短阶，两侧增设扶手。航拍能辨认椭圆顶和窗带，入口级数与栏杆样式为推定。',air+48,mapWay(527044166)],
+ ['07','二教外梯','沿题字墙旁的外梯上行，留意梯顶与二层走廊相接的位置。活动照片能辨认白栏和两道细色带，踏步尺寸按模型层高推定。',festival,mapWay(527044092)],
+ ['08','三教与食堂','找出三教长翼的圆弧端头。沿楼侧小路往两栋食堂之间走，途中有一条斜向短梯。树林遮挡下的转角、级数与通行情况仍待核实。',air+51,mapWay(527044176)],
+ ['09','图书馆','从正门方向看图书馆。以蓝绿色雨篷为起点，观察两端外墙怎样向球场一侧展开。扇形轮廓参照屋顶影像，窗格和屋面细节为简化造型。',air+51,mapWay(524896183)],
+ ['10','图书馆西侧','从弧形外墙一侧看球场和门前的高差。沿路下行，留意坡面转折与低处平台的接缝。坡度和平台标高采用模型估值。',satellite('18/113588/216033'),mapWay(575215368)]
+]
+const buttons=data.map(([id,title,note,url,position])=>{
+ const button=document.createElement('button')
+ button.textContent=title
+ button.onclick=()=>{
+  if(location.hash!=='#'+id) history.replaceState(null,'','#'+id)
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+  find('#right').src='after-'+id+'.webp'
+  find('#left').src='before-'+id+'.webp'
+  find('#right').alt=title+'，本轮精修模型'
+  find('#left').alt=title+'，基准版模型 e7e549c'
+  find('h2').textContent=title;find('#note').textContent=note;find('#source').href=url
+  const [x,y,z,a,e,w,h]=views[Number(id)]
+  const params=[(x-320)/4.8,y/4.8,(z-185)/4.8,a,e,w,h].map(n=>+n.toFixed(6))
+  find('#explore').href='../../dist/index.html#v3/0,1,'+params.join(',')
+  find('#explore').setAttribute('aria-label','从'+title+'开始自由漫游')
+  const link=find('#position')
+  link.hidden=!position
+  if(position) link.href=position
+  else link.removeAttribute('href')
+  find('input').value=50;slide()
+ }
+ find('nav').append(button)
+ return button
+})
+function slide(){
+ const x=find('input').value
+ find('input').setAttribute('aria-valuetext','上一版 '+x+'%，本轮 '+(100-x)+'%')
+ find('#bar').style.left=x+'%'
+ find('#left').style.clipPath='inset(0 '+(100-x)+'% 0 0)'
+}
+find('input').oninput=slide
+const select=()=>buttons.find((_,i)=>data[i][0]===location.hash.slice(1))||buttons[0]
+select().click()
+addEventListener('hashchange',()=>select().click())
+</script>
+</html>

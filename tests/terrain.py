@@ -2,7 +2,7 @@
 
 Run python tests/terrain.py [path/to/stjz.glb] from the repository.
 Plan references © OpenStreetMap contributors, ODbL 1.0. Coordinates are
-local (x, z, height). Only the centreline is tested, not the full road width.
+local (x, z, height). Centreline profiles plus cross-checks at the court and water edges.
 """
 import argparse
 from math import ceil, hypot
@@ -16,6 +16,8 @@ from landmarks import meshes
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 import relief
+import upstream
+import waterfront
 
 
 # Keep intermediate landings and the two ends of each connecting path.
@@ -47,6 +49,15 @@ STAFF = [
 ROUTES = {name: (1, getattr(relief, name)) for name in
           ('GATE', 'LIBRARY', 'SPINE', 'QIYI', 'HALL', 'UPPER', 'ACTIVITY')}
 ROUTES.update(
+    SERVICE_BRIDGE=(1,waterfront.CROSSING), TRACK_LINK=(1,waterfront.TRACK_LINK),
+    FAR_WALK=(1,waterfront.FAR_WALK), LOWER_LANE=(1,waterfront.LOWER),
+    PORCH_WALK=(1,[(307.87,240.38,19.14),(312.75,245.26,19.4),(315.7,248.47,19.49),(321,248,19.64)]),
+    PORCH_SIDE=(1,[(304,256,19.51),(303.1,252,19.36),(302.3,250.6,19.29)]),
+    UPSTREAM=(1,upstream.ROAD), POND_PATH=(1,upstream.PATH),
+    LIB_SLOPE=(1,[(240,212,22.5),(245,217,22.31),(248.2,220.2,22.17),(253,227,19.51)]),
+    GYM_RING=(1,[(18.5,94.1,17.23),(-9.8,89.4,17.23),(-24.1,73.5,17.23),(-26.5,51.3,17.23),
+                 (-18.8,36.7,17.23),(-5.2,31.4,17.23),(15.2,30.9,17.23),(39.4,37.6,17.23),
+                 (49.3,54,17.23),(50.1,71.5,17.23),(40.5,86,17.23),(18.5,94.1,17.23)]),
     GATE_STEPS=(12, [(335,285,4.54),(335,271,13.91,15),(335,268.2,14.02)]),
     DRIVE=(12, [(312,302,4.65),(305.13,285.6,7.34),(306.99,275.8,10.1),
                 (314.9,271.3,11.99),(320.6,268.8,13.22),(325.4,267.9,14.01),(335,268.2,14.02)]),
@@ -68,13 +79,22 @@ ROUTES.update(
                (31.3,184.5,18.16),(52,185.4,18.16),(61,195.2,18.16),
                (68,195.4,18.16),(101,204.5,18.16),(125.5,202.4,18.16),
                (148,208.4,18.18),(154,209.3,19.13),(167,210,21.18)]),
-    LINK=(1, [(268,193,22.55),(273,197,22.54),(277,198.5,22.51)]),
+    LINK=(1, [(277.85,198.56,22.51),(276.3,199.3,22.52),(270.95,197.22,24.8,5),
+             (270.1,196.86,24.84),(270.1,195.1,24.81)]),
+    AISLE=(1,relief.AISLE),
+    TRACK_PATH=(1,upstream.TRACK_PATH), BANK_PATH=(1,upstream.BANK_PATH),
     LIB_SOUTH=(1, [(321,248,19.64),(313,252.2,19.58),(304,256,19.51)]),
     PLAZA=(1, [(352,194,22.57),(352.55,175,22.41)]),
     THIRD=(1, [(381.52,147.45,22.40),(385,147.5,22.38),(388,149,22.4),(393,152,22.42),(397.2,155,22.47)]),
-    EAST=(1, [(388,149,22.4),(388.9,131,22.41),(389,111,22.48),(401,109,22.48)]),
-    EAST_LINK=(1, [(389,131,22.45),(400.7,134.8,22.31),(405.41,137.2,19.72),(408,138.5,19.58)]),
-    NORTH=(1, [(355,99,32.2),(351,85,35.3),(351,76,35.28)]),
+    EAST=(1, [(388,149,22.4),(388.9,131,22.41),(389,111,22.48),
+              (397.1,111.4,22.48),(408.1,99.9,22.47)]),
+    EAST_LINK=(1,[(408,138.5,19.58),(401,129.4,19.65),(409.4,120.8,19.44)]),
+    EAST_STEPS=(1,[(401,129.4,19.65),(399.31,131.06,19.65),
+                   (393.22,137,22.42,7),(392.3,137.9,22.46),(388.76,134.3,22.44)]),
+    NORTH=(1,[(357.5,97.4,32.14),(356.8,96.47,32.16),(352.1,88.15,35.22,8),(351,86.2,35.26)]),
+    NORTH_WALK=(1,[(311.1,78,35.19),(309.6,84.4,35.26),(340.7,88.5,35.22),
+                   (351,86.2,35.26),(354.5,79.6,35.26),(358.7,69.9,35.27),
+                   (366.8,58,35.23)]),
     UPPER_LINK=(1, [(223,136,33.45),(227,135.8,33.47),(227.4,143.6,33.46)]),
     STAIRS=(1, [(227,162.4,22.49),(228,157.78,27.53,8),
                 (228,154.24,27.56),(227.4,143.6,33.41,9)]),
@@ -184,6 +204,47 @@ def check_grades(surface):
         print(name, 'grade profile:', levels[::22].round(2))
 
 
+def check_court_and_pond(surface):
+    # Keep these probes independent of the model generator. Follow the fall
+    # from the bench towards Zhonghe Hall along the centre and both margins.
+    for z in [191.8,194.,196.2]:
+        grid=np.column_stack((np.linspace(294,352,581),np.full(581,z)))
+        _,hits=surface.hits(grid)
+        y=hits.max(axis=1)
+        assert np.isfinite(y).all() and 4.2 < y[0]-y[-1] < 4.55
+        assert np.abs(np.diff(y)).max()<.11, 'Broken court ramp'
+        # Ignore paving joints, but reject a level run along the wall.
+        assert (np.diff(y[100:481:20])<-.12).all(), 'Court incline lost'
+        print(f'Court at z={z:.1f}: {y[0]:.2f} to {y[-1]:.2f}')
+    # Test both water levels *and* the dry bank between them. Check below
+    # the paving too, so drawing a deck across a continuous pool cannot pass.
+    for x in np.linspace(500,505,21):
+        z=np.r_[121.,np.linspace(130,154,241),161.]
+        _,hits=surface.hits(np.column_stack((np.full(len(z),x),z)))
+        y=hits.max(axis=1)
+        assert np.allclose(y[[0,-1]],[2.28,2.085],atol=.005), 'Missing water'
+        assert y[1:-1].min()>2.62, f'Dry bank gap at x={x}'
+        for h in (1.96,2.04,2.085,2.28):
+            assert not np.isclose(hits[1:-1],h,atol=.0001).any(), 'Water under road'
+    print('Upper pond and track cove separated on 21 sections')
+
+
+def check_crossing(surface):
+    # A continuous road also needs free space under its span. Check the full
+    # midstream section against the exported meshes, including the shoulders.
+    a,b=np.array(waterfront.CROSSING[2][:2]),np.array(waterfront.CROSSING[4][:2])
+    u=b-a
+    normal=np.array([-u[1],u[0]]) / np.linalg.norm(u)
+    samples=np.array([a+t*u+s*normal for t in np.linspace(.39,.61,13)
+                      for s in np.linspace(-4,4,17)])
+    _,hits=surface.hits(samples)
+    water=np.where(hits<3,hits,-np.inf).max(axis=1)
+    soffit=np.where(hits>=3,hits,np.inf).min(axis=1)
+    assert np.allclose(water,1.974,atol=.015), 'Surface interrupts the bridge channel'
+    assert np.isfinite(soffit).all() and (soffit-water).min()>2.3
+    print(f'Bridge clearance {(soffit-water).min():.3f} on {len(samples)} samples')
+
+
 def check(model, vegetation=False):
     surface = Surface(model)
     plants = Surface(model, (13,)) if vegetation else None
@@ -230,6 +291,8 @@ def check(model, vegetation=False):
     print(f'{len(ROUTES)} routes, {total} samples, {failed} failed intervals')
     assert not failed, 'See the drawing-coordinate intervals above'
     check_grades(surface)
+    check_crossing(surface)
+    check_court_and_pond(surface)
 
 
 if __name__ == '__main__':

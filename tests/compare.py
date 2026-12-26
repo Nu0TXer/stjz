@@ -2,6 +2,7 @@
 import argparse
 import base64
 import hashlib
+import json
 import subprocess
 import sys
 from common import ROOT,browser,serve,listen
@@ -15,6 +16,8 @@ parser=argparse.ArgumentParser(description=__doc__)
 series=parser.add_mutually_exclusive_group()
 series.add_argument('--terrain',action='store_true',help='compare the hillside paths to bf84c65')
 series.add_argument('--access',action='store_true',help='compare campus entrances and connecting paths to c1b6cc9')
+series.add_argument('--grade',action='store_true',help='compare the court grade and the split pools')
+series.add_argument('--coast',action='store_true',help='compare campus and coastal views to e7e549c')
 parser.add_argument('model',nargs='?',help='override the reference GLB')
 args=parser.parse_args()
 cameras={}
@@ -43,12 +46,39 @@ elif args.access:
         9: [166,26,382,.655,.93,73,43],        # Staff residence to west campus
         10: [78,15,471,.25,.67,22,12],         # Lakeside steps
     }
+elif args.coast or args.grade:
+    BASE='e7e549ccc802b15f480b33d64913a2c660ca647c'
+    BASE_SHA256='3ebbd2fe10d04b5500588fb69b6b2157e3de0184fa58831033312c481b97ea1b'
+    # Use the same camera data as the offline "start here" links.
+    if args.grade:
+        BASE='pre-grade'
+        BASE_SHA256='c577a82e5d713340afcc8ca42c79116572afd99f2428d9b40a76167a0ea12b0d'
+    html=(ROOT/'previews'/('grade' if args.grade else 'coast')/'index.html').read_text('utf8')
+    data=html.split('<script type="application/json" id="views">')[1].split('</script>')[0]
+    cameras={int(i):values for i,values in json.loads(data).items()}
+    assert list(cameras)==list(range(1,3 if args.grade else 11)) and all(len(values)==7 for values in cameras.values())
 if cameras:
     VIEW_IDS=tuple(cameras)
-CACHE=(ROOT/'work'/'refine41'/'stjz.glb' if args.access else ROOT/'work'/'review'/f'{BASE[:7]}.glb')
+else:
+    # The close sculpture study sits inside a tree on the 5917842 hillside.
+    # Use a common, raised viewpoint that includes both platform positions.
+    cameras[18]=[74,38.9,103,.95,.56,17,10.64]
+CACHE=ROOT/'work'/('coast' if args.coast else 'review')/f'{BASE[:7]}.glb'
+if args.access:
+    CACHE=ROOT/'work'/'refine41'/'stjz.glb'
 
 
 def previous_model():
+    if args.grade:
+        # This is a local pre-edit snapshot, not a Git commit. A clean checkout
+        # retains the two supplied originals when refreshing the current views.
+        source=ROOT/args.model if args.model else ROOT/'work/fixes/start.glb'
+        if not args.model and not source.exists():
+            return None
+        data=source.read_bytes()
+        if hashlib.sha256(data).hexdigest()!=BASE_SHA256:
+            raise SystemExit('The slope comparison requires the original pre-edit model.')
+        return data
     if args.model:
         data=(ROOT/args.model).read_bytes()
         if hashlib.sha256(data).hexdigest()!=BASE_SHA256:
@@ -69,7 +99,12 @@ def previous_model():
 
 old=previous_model()
 new=(ROOT/'stjz.glb').read_bytes()
-out=ROOT/'previews'/('access' if args.access else 'terrain' if args.terrain else 'compare')
+folder='compare'
+if args.access:folder='access'
+if args.terrain:folder='terrain'
+if args.coast:folder='coast'
+if args.grade:folder='grade'
+out=ROOT/'previews'/folder
 out.mkdir(exist_ok=True,parents=True)
 with serve() as url, sync_playwright() as p:
     b=browser(p)
@@ -79,9 +114,12 @@ with serve() as url, sync_playwright() as p:
     page.wait_for_function('!!g')
     if not page.evaluate("scenes[22]?.name==='五一楼' && scenes[23]?.name==='一二九楼'"):
         raise SystemExit('Rebuild dist with the 五一楼 and 一二九楼 cameras before replacing any comparison images.')
-    if args.access and not page.evaluate("document.title.startsWith('海关顶41号') && scenes[6]?.name==='仲和堂'"):
-        raise SystemExit('Rebuild dist with the current campus and Zhonghe Hall names before capturing entrances.')
+    if (args.access or args.coast) and not page.evaluate("document.title.startsWith('海关顶41号') && scenes[6]?.name==='仲和堂'"):
+        raise SystemExit('Rebuild dist with the current campus and Zhonghe Hall names before capturing these views.')
     for key,model in [('before',old),('after',new)]:
+        if model is None:
+            assert all((out/f'before-{i:02}.webp').is_file() for i in VIEW_IDS)
+            continue
         page.evaluate('''data=>{
           window.cameraCanvas=document.createElement('canvas')
           window.checkView=viewer.create(cameraCanvas,Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,false)
@@ -100,5 +138,5 @@ with serve() as url, sync_playwright() as p:
             }''',[k,cameras.get(k)])
             (out/f'{key}-{k:02}.webp').write_bytes(base64.b64decode(data))
     assert not errors,errors
-    print(f'{2*len(VIEW_IDS)} matched renders, {len(VIEW_IDS)} viewpoints, no external photographs.')
+    print(f'{(1+int(old is not None))*len(VIEW_IDS)} matched renders, {len(VIEW_IDS)} viewpoints, no external photographs.')
     b.close()

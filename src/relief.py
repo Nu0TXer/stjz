@@ -67,8 +67,15 @@ GATE=[(335,268.2,14.05),(335.5,264,15.66),(338.1,256.55,19.53),(339,254,19.75),
 LIBRARY=[(339,254,19.78),(333.5,252,19.73),(327,250,19.69),(321,248,19.64),
          (326.5,237,20.44),(325.6,220,21.79),(322,209.5,22.39),
          (311,201,22.52),(277,198.5,22.5)]
-SPINE=[(352,194,22.54),(333,194.1,22.52),(311,194,22.53),
-       (294,193.8,22.54),(268,193,22.53),(258,198.5,22.49),
+# Confirmed fall: from the library bench down to the Zhonghe Hall turn.
+# Keep the grade off the level playing surfaces, and run out flat at the T.
+COURT_RAMP=[(268,193,24.54),(277,193.6,25.69),(286,194,26.62),
+            (292,194,26.91),(300,194,26.91),(303,194,26.78),
+            (311,194,26.07),(322,194,24.96),(333,194,23.85),
+            (342,194,22.94),(346,194,22.63),(348.4,194,22.54),(352,194,22.54)]
+AISLE=[(299.1,164.16,22.4),(299.35,168,22.65),(299.6,185.7,26.27),
+       (299.6,189.7,26.84),(299.6,194,26.91)]
+SPINE=COURT_RAMP[::-1]+[(258,198.5,22.49),
        (253,202,22.48),(226,222,22.57),(202,212,22.52),
        (170,199,22.44),(149,193.5,21.3),(137,190,20.22),
        (128,178.5,22.21),(120,167,25.64),(108,147,33.32),
@@ -91,6 +98,91 @@ ACTIVITY=[(170,199,22.48),(167,210,21.14),(152,222.3,19.62),(134,237,17.99)]
 # The shoreline road follows way 519262166. The Tian-ti approach branches inland.
 CREEK=[(257,364),(278,336),(300,305),(324,298),(333,291),(369,263),
        (398,240),(416,215),(441,179),(465,142),(472,139),(495,140)]
+
+
+def ramp_height(x):
+    for (a,_,ha),(b,_,hb) in zip(COURT_RAMP,COURT_RAMP[1:]):
+        if x<=b:
+            return ha+(hb-ha)*(x-a)/(b-a)
+    return COURT_RAMP[-1][2]
+
+
+def _court_grade(m,steps,edge,plate):
+    """A paved incline with separate level platforms for the courts and library."""
+    granite='#C9B99C'
+    # The two sides differ. Retain earth above the library path, but run the
+    # planting strip on the opposite side up to the high court wall.
+    prev=None
+    for x,z,h in COURT_RAMP:
+        row=[(x,21.91,z-2.63),(x,h-.12,z-2.63),(x,h-.024,z-2.60),
+             (x,h,z),(x,h-.024,z+2.60),(x,h-.18,z+2.68),(x,21.9,z+2.68)]
+        if prev:
+            for i,c in enumerate(('#AFA48F','#E1D6BF',granite,granite,'#DED2B6','#ADA18C')):
+                m.quad(prev[i],prev[i+1],row[i+1],row[i],c)
+            for side in (2,4):
+                if x<=348.4 and not(side==2 and x==300):
+                    m.beam(prev[side],row[side],.092,'#F3E9D4',4)
+            if x<=346:
+                # Spaced paving cuts subtly reveal the direction of descent.
+                n=max(1,round((x-prev[3][0])/3.9))
+                for k in range(n):
+                    t=k/n
+                    u,y,w=(v+(q-v)*t for v,q in zip(prev[3],row[3]))
+                    for sign in (-1,1):
+                        m.quad((u,y+.014,w),(u+.052,y+.014,w),
+                               (u+.052,y-.01,w+sign*2.54),(u,y-.01,w+sign*2.54),'#B6A98F')
+        prev=row
+    # The centreline leaves the library approach on the lower level.
+    # A short flight at the western fork follows OSM way 527044150.
+    # A triangular infill at the inside corner and a broad, level landing
+    # keep the full stair width on the shelf, clear of the main path wall.
+    plate([(268.05,193.10),(266.64,190.65),(268.04,190.36)],
+          24.515,21.95,granite,'#AFA48F',shade_edges=0)
+    plate([(268.38,195.38),(271.68,195.35),(271.56,195.94),
+           (270.42,198.75),(268.26,198.26)],
+          24.84,21.85,granite,'#AE9F8D',shade_edges=0)
+    plate([(275.43,200.87),(276.66,197.66),(278.4,197.56),(278.65,200.79)],
+          22.52,21.85,'#D4C7AC','#B7AE9F',shade_edges=0)
+    edge((268.39,24.84,195.77),(268.37,24.84,198.24),1.25,'#57766C')
+    edge((268.37,24.84,198.24),(270.45,24.84,198.62),1.25,'#57766C')
+    steps(276.3,199.3,22.52,270.95,197.22,24.8,3.16)
+    # Tie the low walk to the outside of the first step.
+    lane(m,[(277.85,198.56,22.51),(276.3,199.3,22.52)],3.16,base=21.73,curb=False)
+    # Ramp down the gap between the two games terraces. The bench by the
+    # corner is seated on the high landing rather than buried inside it.
+    lane(m,AISLE,3.3,base=21.76,side=.55,curb=False)
+    m.box(295.2,24.4,190.39,5.79,4.9,2.38,'#A89D87')
+    m.box(295.2,26.8,190.39,5.88,.19,2.41,'#D7C9AE')
+    # Low stone mowing strips are parallel to the gradient at the retaining
+    # wall. A grass shoulder blends the lower edge into the existing paths.
+    prev=None
+    for x in (301.22,303,311,322,333,342,345.23,346,348.4):
+        y=ramp_height(x)
+        r=[(x,21.91,189.45),(x,y-.27,189.49),(x,y-.16,191.16),
+           (x,y-.10,191.27),(x,y-.10,191.52),(x,21.91,191.52)]
+        if prev:
+            for k,c in enumerate(('#9F957F','#80A155','#D1C7AC','#DED2B9','#AAA086')):
+                m.quad(prev[k],prev[k+1],r[k+1],r[k],c)
+        prev=r
+    # Keep the last one or two units above the lower path as a plinth.
+    # Start the grass beyond the library fork, out of the narrowest part.
+    prev=None
+    for x,toe in [(303,197.5),(311,198.68),(316,202.5),(322,206.82),
+                  (333,206.82),(342,206.82),(346,206.8),(348.4,202.75)]:
+        y=ramp_height(x)
+        r=[(x,y-.23,196.54),(x,22.17,toe),(x,21.83,toe)]
+        if prev:
+            m.quad(prev[0],prev[1],r[1],r[0],'#8CAC5A' if x<322 else '#91B363')
+            m.quad(prev[1],prev[2],r[2],r[1],'#AFA58B')
+        prev=r
+    # Cap the exposed edges of the grassy shoulder.
+    for x,z in ((303,197.5),(348.4,202.75)):
+        m.tri((x,ramp_height(x)-.23,196.54),(x,21.83,196.54),(x,22.17,z),'#83A153')
+    # Restrained tubular rails along the high drop, ending before the junction.
+    for (x,z,h),(X,Z,H) in zip(COURT_RAMP[1:7],COURT_RAMP[2:8]):
+        edge((x,h,z+2.46),(X,H,Z+2.46),1.16,'#57766C')
+    for (x,z,h),(X,Z,H) in zip(COURT_RAMP[:3],COURT_RAMP[1:4]):
+        edge((x,h,z-2.46),(X,H,Z-2.46),1.12,'#57766C')
 
 
 def build(m,plate,way,steps,edge):
@@ -151,7 +243,8 @@ def build(m,plate,way,steps,edge):
                 ((352.54,21.79,229),(356.45,22.65,219.19)),
                 ((356.45,22.65,219.19),(371.5,24.5,219.35))]:
         edge(a,b,1.28,'#788680')
-    lane(m,SPINE,5.22,'#CBBFA7',side=2.62)
+    lane(m,SPINE[len(COURT_RAMP)-1:],5.22,'#CBBFA7',side=2.62)
+    _court_grade(m,steps,edge,plate)
     lane(m,QIYI,4.83,'#CDBE9F',base=16)
     lane(m,HALL,5.48,'#ABA99C',side=2.21)
     lane(m,UPPER,5.19,'#BFB7A5',base=14.83,side=3.42)
@@ -159,14 +252,36 @@ def build(m,plate,way,steps,edge):
     lane(m,[(137,190,20.24),(135,193.2,20.1),(126,192.4,19.05),(117.3,194.9,18.24)],
          3.7,base=14)
     lane(m,[(148,208.4,18.18),(154,209.3,19.13),(167,210,21.18)],3.7,base=4.1)
-    lane(m,[(268,193,22.55),(273,197,22.54),(277,198.5,22.51)],3.1,base=19)
     lane(m,[(352,194,22.57),(352.55,175,22.41)],
          7.6,'#E2D5BA',base=19)
     lane(m,[(381.52,147.45,22.40),(385,147.5,22.38),(388,149,22.4),
             (393,152,22.42),(397.2,155,22.47)],4.12,base=11.9)
-    lane(m,[(388,149,22.4),(388.9,131,22.41),(389,111,22.48),(401,109,22.48)],3.9,base=15)
-    lane(m,[(389,131,22.45),(400.7,134.8,22.31),(405.41,137.2,19.72),(408,138.5,19.58)],3.65,base=14)
-    lane(m,[(355,99,32.2),(351,85,35.3),(351,76,35.28)],3.17,base=25)
+    # Side path to the upper dining hall (527044176, 579250234).
+    lane(m,[(388,149,22.4),(388.9,131,22.41),(389,111,22.48),
+            (397.1,111.4,22.48),(408.1,99.9,22.47)],3.9,base=15)
+    # The stair descends diagonally to a fork between the dining halls.
+    # Ways 527767736/738. Landings, clearances and tread count are inferred.
+    lane(m,[(388.76,134.3,22.44),(392.3,137.9,22.46)],3.55,base=17.85)
+    with m.at(392.6,20.12,137.61,-.774):
+        m.box(0,0,0,3.85,4.64,2.14,'#DACDB6')
+    with m.at(400.12,18.72,130.27,-.774):
+        m.box(0,0,0,3.89,1.84,2.45,'#D2C3A9')
+    with m.at(396.265,18.72,134.03,-.798):
+        m.box(0,0,0,3.70,1.80,8.54,'#A79C8D')
+    steps(399.31,131.06,19.65,393.22,137,22.42,3.74)
+    lane(m,[(409.4,120.8,19.44),(401,129.4,19.65),(408,138.5,19.58)],
+         3.89,base=17.5,side=.92)
+    # North walk from the rear school lane up to the pavilion path
+    # (527044171/172). Leave the road below the first riser.
+    lane(m,[(357.5,97.4,32.14),(356.8,96.47,32.16)],3.66,base=22)
+    with m.at(354.45,30.06,92.31,.514):
+        m.box(0,0,0,3.48,4.14,9.57,'#A79C8D')
+    steps(356.8,96.47,32.16,352.1,88.15,35.22,3.51)
+    with m.at(351.51,33.46,87.11,.514):
+        m.box(0,0,0,3.59,3.56,2.49,'#D3C5AC')
+    lane(m,[(311.1,78,35.19),(309.6,84.4,35.26),(340.7,88.5,35.22),
+            (351,86.2,35.26),(354.5,79.6,35.26),(358.7,69.9,35.27),
+            (366.8,58,35.23)],3.31,base=22)
     lane(m,[(223,136,33.45),(227,135.8,33.47),(227.4,143.6,33.46)],4.9,base=21.4)
     steps(228,154.24,27.56,227.4,143.6,33.41,6.6)
     steps(227,162.4,22.49,228,157.78,27.53,5.5)

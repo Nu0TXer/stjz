@@ -23,10 +23,10 @@ button.sel,button[aria-pressed=true],#all[aria-expanded=true]{background:var(--i
 #time .sel{background:#f3e4c8;color:#963d21}
 #tools button,#zoom button{width:40px;padding:0}
 #zoom{position:absolute;right:var(--edge);top:49%;transform:translateY(-36%);flex-direction:column;gap:3px}
-#zoom button:nth-child(3){margin-bottom:9px;position:relative}
-#zoom button:nth-child(3)::after{content:"";position:absolute;width:22px;height:1px;bottom:-6px;left:9px;background:#b5c3b6}
+#zoom button:nth-child(4){margin-bottom:9px;position:relative}
+#zoom button:nth-child(4)::after{content:"";position:absolute;width:22px;height:1px;bottom:-6px;left:9px;background:#b5c3b6}
 #zoom button svg{width:21px;height:21px}
-.pin{position:absolute;transform:translate(-50%,-100%);padding:4px 11px;min-height:26px;font-size:12px;font-weight:650;border-radius:20px;background:#fffdf1f5;box-shadow:0 2px 10px #11282038;letter-spacing:.06em}
+.pin{touch-action:none;position:absolute;transform:translate(-50%,-100%);padding:4px 11px;min-height:26px;font-size:12px;font-weight:650;border-radius:20px;background:#fffdf1f5;box-shadow:0 2px 10px #11282038;letter-spacing:.06em}
 .pin::after,.pin::before{content:"";position:absolute;top:100%;left:50%;background:#fffbe9;box-shadow:0 1px 3px #06201b66}
 .pin::before{width:1.5px;height:16px}
 .pin::after{width:6px;height:6px;border-radius:50%;margin:13px 0 0 -4px;background:#d95730;border:1.5px solid #fff}
@@ -52,7 +52,7 @@ nav{gap:10px}#locs{padding:6px;gap:2px}
 #compare{top:calc(var(--top) + 80px);font-size:13px}
 #compare a{margin:0 14px}#compare button{min-height:34px}
 #start,#toast,#notice{top:46%;background:#143e36ef;color:#fffbea;border-radius:28px;padding:13px 22px;font-size:13px}
-#toast{top:23%}#notice{top:19%;font-size:12px;white-space:normal;width:max-content;max-width:88vw}
+#toast{top:23%;pointer-events:none}#notice{top:19%;font-size:12px;white-space:normal;width:max-content;max-width:88vw}
 dialog{padding:28px;max-width:min(420px,92vw);color:var(--ink);background:#fffdf5;border-radius:22px}
 dialog::backdrop{background:#091c1b70}
 dialog h2{margin:0 0 20px;font:700 24px 'Noto Serif SC',serif}dialog p{line-height:1.85}
@@ -71,7 +71,7 @@ dialog .quiet{font-size:12px;color:#577063;margin-bottom:0;border-top:1px solid 
  #tools svg,#zoom button svg{width:18px;height:18px}
  .glass,#tour,#all{border-radius:13px;padding:4px}
  #zoom{right:12px;top:auto;bottom:calc(var(--bottom) + 79px);transform:none;gap:0}
- #zoom button:nth-child(3)::after{left:7px}
+ #zoom button:nth-child(4)::after{left:7px}
  #locs{display:none}#tour,#all{height:50px;padding:0 17px}
  nav{width:100%;justify-content:center;gap:8px}
  #menu{left:50%;transform:translateX(-50%);width:min(94vw,370px);bottom:63px;padding:8px}
@@ -99,3 +99,5 @@ dialog .quiet{font-size:12px;color:#577063;margin-bottom:0;border-top:1px solid 
 
 .off .veil{display:none}.off #caption{background:#143e36cc;padding:5px 18px;border-radius:28px;font-size:16px}.off #notice{pointer-events:none}
 @media(max-width:440px){.touring #zoom{bottom:calc(var(--bottom) + 117px)}}@media(max-width:350px){.touring #caption{display:none}}
+
+@media(max-height:445px) and (min-width:751px){#zoom{top:50%;transform:translateY(-50%);bottom:auto}#zoom button{min-height:28px}}

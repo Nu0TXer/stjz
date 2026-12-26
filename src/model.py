@@ -104,7 +104,7 @@ class Model:
    nodes.append(dict(name=name,mesh=len(meshes)))
    meshes.append(dict(name=name,primitives=[dict(attributes=dict(POSITION=add(v,5126,'VEC3'),COLOR_0=add(co,5121,'VEC4',True)),material=0)]))
    print(name,len(v)//3)
-  g=dict(asset=dict(version='2.0',generator='STJZ / Queshi, relative layout study 07'),scene=0,scenes=[dict(nodes=list(range(len(nodes))))],nodes=nodes,meshes=meshes,accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(data))],materials=[dict(name='Porcelain and jade',doubleSided=True,pbrMetallicRoughness=dict(roughnessFactor=.87,metallicFactor=0))])
+  g=dict(asset=dict(version='2.0',generator='STJZ / Queshi, relative layout study 08'),scene=0,scenes=[dict(nodes=list(range(len(nodes))))],nodes=nodes,meshes=meshes,accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(data))],materials=[dict(name='Porcelain and jade',doubleSided=True,pbrMetallicRoughness=dict(roughnessFactor=.87,metallicFactor=0))])
   meta=json.dumps(g,separators=(',',':')).encode()
   meta+=b' '*(-len(meta)%4)
   payload=struct.pack('<4sII',b'glTF',2,28+len(meta)+len(data))+struct.pack('<I4s',len(meta),b'JSON')+meta+struct.pack('<I4s',len(data),b'BIN\0')+data
@@ -271,16 +271,17 @@ plate([(29,119),(112,28),(221,25),(395,12),(473,114),(484,136),(332,290),(294,30
 # Irregular benches follow the occupied edges instead of burying the
 # connecting road. Local support underneath the sloping walks is in relief.
 import relief
+import upstream
 plate([(63,113),(97,51),(253,41),(381,33),(420,64),(430,101),
        (440,114),(457,130),(451,141),(416,174),(399,185),(398,203),
        (382,218),(346,226),(329,241),(324,251),(303,260),(290,265),
        (270,254),(245,230),(211,221),(184,205),(158,198),(126,188),(81,158)],
       18,3.5,'#8da961','#9C957E')
 plate([(123,152),(153,107),(263,82),(340,73),(391,51),(418,65),
-       (429,92),(407,117),(398,142),(392,172),(394,211),(376,219),
+       (429,92),(407,117),(392,134.6),(395.35,138.1),(398,142),(392,172),(394,211),(376,219),
        (352,216),(331,209),(318,204),(295,201),(269,204),
        (249,216),(241,233),(221,225),(185,210),
-       (168,201),(157,189),(137,181)],22,3.7,'#99b760','#9A947E')
+       (168,201),(157,189),(137,181)],22,3.7,'#99b760','#9A947E',shade_edges=24)
 # The library entrance is lower than the hall forecourt. The library
 # stairs on the opposite side climb to the campus square.
 plate([(242,220),(268,202),(318,202),(328,210),(342,220),(339,237),
@@ -292,7 +293,7 @@ plate([(85,86),(104,42),(206,41),(236,70),(244,90),(263,111),
       33,16.7,'#a9bd70','#92955F')
 plate([(233,87),(242,81),(273,78),(280,125),(243,131.45)],38,18.1,grass,'#869159')
 plate([(252,48),(313,28),(397,17),(402,40),(383,53),(367,66),(350,78),
-       (341,84),(316,82),(296,92),(278,81)],35,3.9,'#a2b969','#738956')
+       (342,90.2),(316,87.7),(296,92),(278,81)],35,3.9,'#a2b969','#738956')
 # Uphill shoulder beneath the road from the dormitories to the dining halls.
 plate([(259,126),(279,78),(308,75),(339,69),(356,68),(395,43),(413,43),
        (438,69),(440,93),(407,100),(365,105),(320,108),(287,129)],
@@ -306,7 +307,9 @@ with m.at(523,2.75,247,pi/4):
 # Creek and its two ponds
 water='#41968d'
 plate([(348,310),(343,301),(361,277),(407,234),(452,195),(476,179),(484,184),(482,197),(435,243),(396,286),(360,314)],1.96,1.22,water,'#7c9975')
-plate([(453,183),(470,165),(481,151),(511,140),(524,142),(510,162),(488,184),(475,188)],2.04,1.38,water,jade)
+# Finish the last cross-section of courts._bank at the track. The far
+# pond is a separate basin beyond the road, without water under the road.
+plate(upstream.COVE,2.085,1.38,water,jade,shade_edges=8)
 for i in range(52):
  t=R(.1,.94);strip(350+130*t+R(-5,5),2.1,305-122*t+R(-5,5),R(1.6,6),.27,'#84c2b1')
 way(relief.CREEK,13,4.27,'#9d9f94')
@@ -341,16 +344,23 @@ for door_z in (168.02,192.98):
  for sign in (-1,1):
   edge((365.16,24.95,door_z+2*sign),(366.7,24.95,door_z+2*sign),1.49)
 m.group('08 - Library')
-# convex arc toward the square; shorter rear with cyan glass porch toward the gate
+# A quarter fan between two straight wings. The pale radial roof looks
+# towards the upper square, the lower entrance faces the stream.
 def band(pts,y,h,col):
  for i,(u,v) in enumerate(pts[:-1]):
   x,z=pts[i+1];q((u,y,v),(x,y,z),(x,y+h,z),(u,y+h,v),col if type(col)==str else col[i%len(col)])
 def library():
- with m.at(286,19.12,231.5,.245), m.scaled(1,1,1.18):
-  def arc(offset):return [(sin(t)*(65+offset),49.5-cos(t)*(65+offset)) for t in (-.611+i*1.222/24 for i in range(25))]
-  def shape(of):return arc(of)+[(21+of,19+of),(-20-of,19+of)]
+ with m.at(295.5,19.12,236.5,pi/4):
+  def arc(offset):
+   r=38+offset
+   return [(-13+r*sin(i*pi/48),-r*cos(i*pi/48)) for i in range(25)]
+  def shape(of):return arc(of)+[(-13.1-of,0),(-13.1-of,-22)]
+  # Each plate retains a 27-edge shade sequence for the surrounding trees.
   plate(shape(1.1),.51,-.2,'#e7d5b3','#968870')
   plate(shape(0),23,.45,'#d9dddd','#e9e0cf')
+  b(-17.65,11.52,-21.25,9.75,23.5,42.7,'#EAE4D6')
+  b(2.4,11.5,-2,53.5,23.6,7.6,'#EDE7DD')
+  ln((29,-.25,-2),(29,24.62,-2),4.04,'#eae3d8',24)
   for j in range(4):
    y=5.48*j
    band(arc(.2),y+1.34,3.56,['#36565B','#48646C','#354F59'])
@@ -367,61 +377,105 @@ def library():
    for (x,z),(X,Z) in zip(arc(.45),arc(.45)[1:]):
     b((x+X)/2, y+3.09,(z+Z)/2,.115,3.58,.115,'#b5c5c0')
    for i,(x,z) in enumerate(arc(.63)):
-    with m.at(x,y,z,.611-i*1.222/24):
+    with m.at(x,y,z,-i*pi/48):
      b(0,2.78,0,.86 if i%3==0 else .18,5.56,.64,white)
-   b(0,y+.42,19.2,42,.83,1,ivory)
-   for side in (-1,1):
-    for k in range(3):b(side*(12.9+k*3.43),y+2.98,19.2,2.2,3,.19,teal)
-    # Lay out the returns along the actual two trapezoid edges.
-    A,B=arc(0)[-1];dx,dz=(21 if side>0 else 20)-A,19-B
-    length=hypot(dx,dz)
-    with m.at(side*(A+dx*.5),y,(19+B)*.5,side*atan2(dz,-dx)):
-     for k in range(-2,3):
-      b(k*length/5,3.08,.19,3.88,3,.39,'#407480')
-      b(k*length/5,3.6,.41,3.88,.14,.1,white)
-      b(k*length/5,3.08,.41,.135,3,.1,ivory)
+   # Front lounge, two strips of windows and the service wing.
+   for k in range(13):
+    u=k*3.84-20.75
+    if j!=3 and -3<u<15:continue
+    b(u,y+3.08,1.85,2.79,3.13,.24,'#486774')
+    b(u,y+3.75,2.01,2.82,.16,.18,ivory)
+    b(u,y+3.1,2.01,.13,3.17,.13,white)
+   for k in range(9):
+    z=-8.4-k*3.85
+    b(-22.56,y+3.2,z,.22,2.93,2.9,teal)
+    b(-22.72,y+3.93,z,.14,.13,2.94,ivory)
+    b(-22.72,y+3.2,z,.14,2.94,.14,'#ACBDBE')
+   for i in range(6):
+    with m.at(29,y,-2,(i+.5)*pi/6):
+     b(0,3.12,4.05,1.63,2.87,.18,'#4D6975')
+     b(0,3.65,4.16,1.68,.15,.13,ivory)
+   b(2.35,y+.88,1.97,53.5,.82,.65,white)
+   b(-22.61,y+.88,-21.23,.63,.88,42.82,white)
    plate(shape(.95),y+1.26,y+.28,white,ivory)
   for side in (-1,1):
-   b(36.45*side,13,-2.6,1.65,26,7.3,ivory)
-   for u in (-1,1):ln((side*(20.9+u*2.1),0,20.25),(side*(17.13+u*2.1),23,20.25),.7,'#edece6',4)
-  plate(shape(.53),23.83,22.2,'#d2cfbe',white)
+   for u in (-1,1):
+    x=2.5+side*22+u*2.41
+    ln((x,.1,3.2),(x-side*3.99,24.45,3.2),.95,'#f5eee4',4)
+  plate(shape(.53),23.83,22.2,'#eee9d9',white)
   band(arc(.35),23.76,.97,'#f7ecd9')
-  b(0,24.3,15.9,41.4,1.1,1.2,white)
-  b(-1,24.8,5,28,2.02,11,ivory);b(-1,25.83,5,28.4,.45,11.5,'#c0c4bb')
-  for i in range(-3,4):b(i*3.32,26.51,5,2.9,1,5.6,'#95a8a6')
-  # Bow canopy with transparent-looking faceted turquoise panels
-  def top(i,r,y):
-   a=-1.38+i*2.76/16
-   return (sin(a)*r,y,17.8+cos(a)*r*.72)
-  for i in range(16):
-   a,c,e,f=top(i,11.4,10),top(i+1,11.4,10),top(i+1,7.8,15.1),top(i,7.8,15.1)
-   q(a,c,e,f,['#399e9c','#45b6ae'][i%2])
-   tri((0,15.1,17),e,f,'#5caba9')
-   for p1,p2 in [(a,f),(a,c),(e,f)]:ln(p1,p2,.16,'#d3e3ce',4)
-  for r,y0 in [(11.65,9.85),(11.71,10.85),(11.75,11.38)]:
-   line([top(i,r,y0) for i in range(17)],.16,white,4)
-  for i in range(17):ln(top(i,11.65,9.84),top(i,11.75,11.37),.119,rail,4)
-  for i in range(-2,3):
-   b(i*3.15,18.8,19.15,2.9,3.5,.38,'#547885')
-   b(i*3.15,18.98,19.38,2.95,.15,.12,white)
-  b(12.4,15.5,19.93,3.71,11.5,.42,'#eee8da')
-  for j,c in enumerate('图书馆'):letters(c,12.4,19-j*3.17,20.23,2.97,'#253941')
-  b(0,4.89,19.37,17,9.9,.44,'#2d6268')
-  for i in [-8,-4,0,4,8]:b(i,4.9,20,.65,10,.72,white)
-  for i in range(5):b(0,.23*i+.13,24.15-i*.98,25-i,.25,8.8-i,ivory)
-  for sign in (-1,1):
-   with m.at(18.4*sign,0,-13.55,.28*sign):
-    # Link the two different square elevations instead of dropping both
-    # flights to the lower entrance level. Keep a landing before the rail.
-    start,level=(-14.5,3.12) if sign<0 else (-11.5,3.32)
-    b(0,level/2-.1,(start-8)/2,6.08,level+.2,-start-8.02,'#BBAC96')
-    b(0,level-.055,(start-8)/2,6.12,.11,-start-7.98,'#DED4BE')
-    for v in (-2.63,2.63):
-     edge((v,level,start+.3),(v,level,-8),1.48,'#586861')
-    b(0,level/2,-4,5.8,level,8.03,'#C3B6A5')
-    steps(0,-8,level,0,0,6.31,5.8)
-    b(0,5.92,.31,6,.67,2.8,'#bcbdb7')
+  for i in range(3,24,3):
+   x,z=arc(.32)[i]
+   ln((-13,23.95,-.25),(x,23.95,z),.094,'#dedacf',4)
+  # Straight roof parapets and glazed spine ending at the circular tower.
+  b(-17.65,23.51,-21.25,10.33,.72,43.07,'#ada89c')
+  b(-17.65,24.1,-42.59,10.34,1,.39,white)
+  for u in (-22.62,-12.7):b(u,24.1,-23.52,.46,1,38.39,white)
+  b(-17.65,24.97,-32.46,7,2.41,7.3,ivory)
+  b(-17.65,26.28,-32.46,7.37,.38,7.68,'#bab4a8')
+  b(2.4,23.55,-2,54.1,.77,8.22,'#B6B4A9')
+  b(2.4,24.07,1.98,54.1,1.18,.45,white)
+  b(2.4,24.07,-5.86,54.1,1.18,.45,white)
+  ln((29,24.62,-2),(29,25.07,-2),4.34,white,24)
+  ln((29,25.06,-2),(29,25.16,-2),3.77,'#99B3B1',24)
+  for i in range(4):
+   def vault(x,k):
+    a=k*pi/4
+    return (x,24.35+1.84*sin(a),-2+2.84*cos(a))
+   q(vault(-12,i),vault(29,i),vault(29,i+1),vault(-12,i+1),
+     ['#7CA5AA','#ACC7C6','#94B1B6','#799498'][i])
+   for k in range(19):
+    x=-12+k*41/18
+    ln(vault(x,i),vault(x,i+1),.106,white,4)
+  with m.at(6,0,-17.25):
+   # Bow canopy with transparent-looking faceted turquoise panels
+   def top(i,r,y):
+    a=-1.38+i*2.76/16
+    return (sin(a)*r,y,17.8+cos(a)*r*.72)
+   for i in range(16):
+    a,c,e,f=top(i,11.4,10),top(i+1,11.4,10),top(i+1,7.8,15.1),top(i,7.8,15.1)
+    q(a,c,e,f,['#399e9c','#45b6ae'][i%2])
+    tri((0,15.1,17),e,f,'#5caba9')
+    for p1,p2 in [(a,f),(a,c),(e,f)]:ln(p1,p2,.16,'#d3e3ce',4)
+   for r,y0 in [(11.65,9.85),(11.71,10.85),(11.75,11.38)]:
+    line([top(i,r,y0) for i in range(17)],.16,white,4)
+   for i in range(17):ln(top(i,11.65,9.84),top(i,11.75,11.37),.119,rail,4)
+   for i in range(-2,3):
+    b(i*3.15,18.8,19.15,2.9,3.5,.38,'#547885')
+    b(i*3.15,18.98,19.38,2.95,.15,.12,white)
+   b(12.4,15.5,19.93,3.71,11.5,.42,'#eee8da')
+   for j,c in enumerate('图书馆'):letters(c,12.4,19-j*3.17,20.23,2.97,'#253941')
+   b(0,4.89,19.37,17,9.9,.44,'#2d6268')
+   for i in [-8,-4,0,4,8]:b(i,4.9,20,.65,10,.72,white)
+   for i in range(5):b(0,.23*i+.13,24.15-i*.98,25-i,.25,8.8-i,ivory)
+  for a in (pi/4-.46,pi/4+.41):
+   with m.at(-13,0,0,-a):
+    b(0,1.49,-43.0,5.87,3.21,10.5,'#b6a693')
+    b(0,3.052,-47.60,5.9,.15,1.43,ivory)
+    steps(0,-47,3.1,0,-38.2,6.31,5.8)
+    b(0,6.17,-37.98,6.02,.57,1.78,'#d2c9ba')
 library()
+# Fan the low portico paving out towards the path coming up from the gate.
+# The highest edge abuts the lane, the lowest runs flush under the step.
+m.group('01 - Terrain')
+with m.at(295.5,19.12,236.5,pi/4):
+ for i in range(10):
+  def along(k,t):
+   x=-6.68+k*2.536
+   length=7.65-abs(k-5)*.72
+   return (x,.01+.265*t,11.08+t*length)
+  for j in range(4):
+   t=j*.25;v=t+.25
+   q(along(i,t),along(i+1,t),along(i+1,v),along(i,v),
+     ['#DDD3BA','#D9CEB7'][(i+j)%2])
+  for k in (i,i+1):
+   a=along(k,1)
+   if k in (0,10):
+    q(along(k,0),a,(a[0],-.16,a[2]),(a[0],-.16,11.08),'#B9AC93')
+  a,c=along(i,1),along(i+1,1)
+  q(a,c,(c[0],-.16,c[2]),(a[0],-.16,a[2]),'#B9AC93')
+relief.lane(m,[(312.75,245.26,19.40),(315.7,248.47,19.49),(321,248,19.64)],5.8,base=18.9,curb=False)
+relief.lane(m,[(304,256,19.51),(303.1,252,19.36),(302.3,250.6,19.29)],4.41,base=18.88,curb=False)
 m.group('09 - Square and Sun and Moon')
 plate([(212,151),(298,147),(305,150),(303,199),(269,204),(238,220),(209,210)],22.17,21.9,'#e5d8bc','#cebea4')
 for i in range(9):strip(253,22.2,156+i*5,83,.26,'#cdbfa7')
@@ -650,20 +704,20 @@ for x,wd in [(288.5,25.6),(354,17)]:
   b(x-wd*.5+i*2,9.65,277,.58,4,1.1,'#a6613e')
  roof(x,11.6,277,wd+2.4,3.2,.98,'#e0a147')
 m.group('13 - Green terraces')
-for x,z in [(301,279),(286,282),(297,277),(350,281),(287,269),(352,269),(279,276)]:
+for x,z in [(301,279),(286,282),(297,277),(350,281),(287,269),(352,269),(288,286)]:
  palm(x,4.28,z,R(19,28))
 for k in range(32):
  a=k*.1;blob(317.51+6.91*cos(a),5.86,285.66+5.65*sin(a),.79,.79,.85,C(['#75932e','#95ae33','#55842f']),5)
 m.group('13 - Green terraces')
 # Distinct folded wooded ridges at the rear and on both ends of the terrain
-for x,z,rx,ry,rz in [(-123,161,18,31,42),(72,9,26,29,18),(136,4,45,47,18),(195,-3,41,46,15),(253,16,37,52,17),(329,12,66,51,16),(384,2,33,45,15),(439,17,24,48,16),(476,86,19,41,26),(501,119,16,39,14),(65,223,18,23,18),(48,268,17,29,30),(-10,215,19,21,16),(611,306,21,17,18),(626,246,20,23,42),(544,354,21,19,16),(409,360,19,17,16)]:
+for x,z,rx,ry,rz in [(-123,161,18,31,42),(72,9,26,29,18),(136,4,45,47,18),(195,-3,41,46,15),(253,16,37,52,17),(329,12,66,51,16),(384,2,33,45,15),(439,17,24,48,16),(474,43,17,28,20),(494,53,17,24,17),(65,223,18,23,18),(48,268,17,29,30),(-10,215,19,21,16),(611,306,21,17,18),(626,246,20,23,42),(544,354,21,19,16),(443,398,19,17,16)]:
  blob(x,2,z,rx,ry,rz,C(['#5b9559','#639457','#739f57']),13,.082)
  for i in range(19):
   a=R(0,D);r=R(.14,.96);v=x+r*rx*cos(a);u=z+r*rz*sin(a);h=(1-.69*r)*ry
   blob(v,h,u,R(7,13),R(8,15),R(7,12),C(['#568844','#518951','#6c9d46','#54975a','#6fa250','#829d40','#528357','#397655']),6,.13,.73)
 def grove(x,z,X,Z,y,n,lo,hi):
  for i in range(n):tree(R(x,X),y,R(z,Z),R(lo,hi))
-for args in [(111,198,119,201,18,5,9,14),(58,174,63,191,18,3,8,13),(198,198,209,202,22,4,5,7),(51,290,67,318,17.34,8,11,23),(289,95,302,123,22,4,11,16),(354,47,371,54,35,4,9,14),(416,173,429,179,18,4,11,15),(373,232,382,239,4,3,9,16),(240,218,244,220,22,3,8,10),(332,217,338,222,22,5,8,13),(294,133,302,140,22,3,7,11),(517,125,555,135,1.4,8,9,16),(589,141,615,169,1.39,9,11,23),(371,339,395,346,1.4,7,8,17),(440,357,517,361,1.4,10,7,16)]:
+for args in [(111,198,119,201,18,5,9,14),(58,174,63,191,18,3,8,13),(198,198,209,202,22,4,5,7),(51,290,67,318,17.34,8,11,23),(289,95,302,123,22,4,11,16),(354,47,371,54,35,4,9,14),(416,173,429,179,18,4,11,15),(373,232,382,239,4,3,9,16),(240,218,244,220,22,3,8,10),(332,217,338,222,22,5,8,13),(294,133,302,140,22,3,7,11),(513,64,521,68,3.5,8,9,16),(589,141,615,169,1.39,9,11,23),(371,368,394,374,1.4,7,8,17),(440,357,517,361,1.4,10,7,16)]:
  grove(*args)
 for x,z in [(220,150),(237,146),(271,145),(282,138),(294,155)]:
  tree(x,22 if x in (220,294) else 27,z,R(10,14))
@@ -673,7 +727,7 @@ for z in (158,175,184,200):
  tree(363,22,z,R(6,9))
 for x,z in [(353,266),(355,252),(377,236),(405,198),(414,191),(465,152)]:
  tree(x,4,z,R(13,22))
-for i in range(4):palm(265+6*i,4,302-i*2,R(12,17))
+for i in range(4):palm(263+6*i,4,313-i*2,R(12,17))
 for x,z in [(224,139),(239,139),(266,135),(274,133),(284,135),(402,169),(402,175)]:
  blob(x,24,z,4,4,3,C(['#7ba651','#668f43','#a6b34c']),6)
 # Pavilion location suggested by the historic garden plan and way 527767779.
@@ -702,18 +756,22 @@ with m.at(401,40.42,32,-.46):
   ln(e(0),(0,8.42,0),.145,'#E0A461',5)
  ln((0,8.42,0),(0,9.3,0),.25,'#A15A36',6,r2=.05)
 m.group('13 - Green terraces')
-for x,z,y in [(218,155,22),(296,157,22),(295,189,22),(213,198,22),(241,218,22),(313,203,22),(355,225,19),(369,211,22),(296,277,5),(346,284,4)]:
+for x,z,y in [(218,155,22),(296,157,22),(295,189.68,26.85),(213,198,22),(241,218,22),(313,203,22),(355,225,19),(369,211,22),(296,277,5),(346,284,4)]:
  ln((x,y,z),(x,y+7,z),.18,'#40504e',5);b(x,y+7.46,z,.86,1.27,.88,'#ffe394');b(x,y+8.2,z,1.14,.22,1.2,teal)
 # Walks, stone paths, hedges and the continuation of the wooded slope
 def planting(x,z,X,Z,y,n,r,kind=0):
  for j in range(n):
   t=j/max(n-1,1)
   color=C((['#668e42','#88ae46','#608f48','#72a744'],['#c65242','#b9525b','#cf8144','#d56f55'])[kind])
-  blob(x*(1-t)+X*t,y+r*.31,z*(1-t)+Z*t,r,R(.6,1.03)*r,r*.95,color,5)
+  px,pz=x*(1-t)+X*t,z*(1-t)+Z*t
+  ground=y
+  if 189.5<=pz<=204.01 and 304<=px<=346 and x in (306,324,326):
+   top=relief.ramp_height(px)-.21
+   ground=top if pz<194 else 22.17+(top-22.17)*max(0,(206.8-pz)/10.2)
+  blob(px,ground+r*.31,pz,r,R(.6,1.03)*r,r*.95,color,5)
 m.group('01 - Terrain')
 relief.lane(m,[(322,209.5,22.38),(346,209,22.44),(352,200,22.5)],3.87,base=18.1)
-relief.lane(m,[(219,204,22.19),(240,212,22.22),(250,222,20.55),(253,227,19.51)],4.8,base=18.1)
-way([(308,202),(301,197),(300,159),(298,145)],3,22.19)
+relief.lane(m,[(219,204,22.19),(240,212,22.5),(245,217,22.31),(248.2,220.2,22.17),(253,227,19.51)],4.8,base=18.1)
 
 way([(301,80),(311,78),(315,69),(317,51),(322,37),(343,34),(353,38),(348,61)],3.56,35.08)
 m.group('13 - Green terraces')
@@ -766,8 +824,10 @@ with m.at(278.55,22.18,202.93,-.08):
 random.setstate(state)
 for x in (296,):
  for z in (167,180,191):
-  b(x,22.77,z,5,1.1,1.36,'#a8794b')
-  for j in (-1.9,1.9):b(x+j,22.53,z,.34,1.14,1.4,ink)
+  h=26.90 if z==191 else 22.22
+  x=295.17 if z==191 else 296
+  b(x,h+.55,z,5,1.1,1.36,'#a8794b')
+  for j in (-1.9,1.9):b(x+j,h+.31,z,.34,1.14,1.4,ink)
 for x,z,X,Z in [(249,231,266,247),(322,221,321,236),(331,238,338,226),
                 (326,204,346,204),(295,168,295,188),(363,224,371,221),
                 (381,150,384,152),(392.48,181,392.48,160)]:
@@ -781,7 +841,7 @@ with m.at(475.4,3.36,207.9,pi/4):
  b(0,0,3.46,7,.3,2.1,pave)
 # Small trails, palms and a stone wall by the water
 relief.lane(m,[(374,316,3.12),(385,300,3.15),(423,261,3.16),(449,235,3.22),(475,208,3.57),(498,184,3.19)],4.8,base=1.85)
-relief.lane(m,[(475,143,4.58),(489,149,3.66),(500,145,3.38),(506,142,3.14)],3.5,base=1.45)
+
 m.group('13 - Green terraces')
 for i in range(16):
  x=356+i*7.6;z=314-i*7.79
@@ -795,7 +855,7 @@ for i in range(12):
 for i in range(12):
  x=437+10*i;z=354-i*.32
  tree(x,1.44,362 if x>493 else z,R(10,20))
-for i in range(3):palm(352+4*i,3.2,325-i*6,R(14,23))
+for i in range(3):palm(392+5*i,2.2,361+i*2,R(14,23))
 for x,z,xx,zz,y,n,lo,hi in [
  (103,89,125,92,33,3,8,12),(119,151,125,152,18,3,10,15),
  (198,179,202,192,22,3,7,11),
@@ -804,8 +864,8 @@ for x,z,xx,zz,y,n,lo,hi in [
  (249,236,251,241,19,2,8,12),(329,219,332,234,20,3,8,14),(345,250,347,258,15,3,8,14),
  (265,259,267,270,4,3,12,17),
  (49,240,62,291,17.34,6,12,28),(201,321,218,340,4,6,12,19),
- (323,342,342,347,1.39,6,11,15),(334,312,345,334,1.35,7,9,14),(546,130,575,141,1.42,4,13,18),
- (467,101,484,127,4,3,14,19),(474,121,484,141,4,5,12,15),(359,221,367,224,19.76,2,9,12)]:
+ (346,371,361,377,1.39,6,11,15),(365,386,372,394,1.35,7,9,14),(567,143.4,578,142.1,2.4,4,13,18),
+ (468,101,473,118,4,3,14,19),(468,114,472,119,4,5,12,15),(359,221,367,224,19.76,2,9,12)]:
  grove(x,z,xx,zz,y,n,lo,hi)
 # Narrow stairs on the tree-lined western hillside and two low stone landings.
 
@@ -832,7 +892,10 @@ def climb(x,z,h,X,Z,H):
     b(u,top+1,-length*t,.17,2.79,.17,'#223c44')
     if (j<2 and h>5) or j==5:continue
     r=R(1.85,3.2)
-    blob(sign*(5.38+r),top-.51,-length*t,r,R(2.6,4.4),r*.88,C(['#727B7B','#818784','#989994']),8,.26)
+    # Sink the boulders on the inside of the upper bend below
+    # the cross path to the pavilion, even with the tallest rock.
+    level=top-4.45 if h>12 and sign<0 else top-.51
+    blob(sign*(5.38+r),level,-length*t,r,R(2.6,4.4),r*.88,C(['#727B7B','#818784','#989994']),8,.26)
 # The mapped walk descends through this strip. The exact stair ends
 # and number of flights are unverified. Keep the walk to the pavilion open.
 climb(229,283,4.26,229,271,9.46)
@@ -903,7 +966,7 @@ m.group('13 - Green terraces')
 for x,z,y,r in [(272,273,4,7),(248,291,4,5),(224,240,4,5),(285,277,6,6),
  (360,277,5,9),(300,268,5,7),(267,257,4,6),(275,250,6,8),(367,248,4,6),
  (371,265,4,7),(221,207,22,5),(238,198,22,4),(289,204,22,5),
- (365,179,22,5),(392,192,22,5),(311,82,32,6),
+ (365,179,22,5),(392,192,22,5),(301,76,33,6),
  (273,143,27,5),(190,217,22,6),(210,201,18,7),(187,197,17,5),
  (242,146,27,5),(375,247,4,7),(278,140,27,4)]:
  tree(x,y,z,2.15*r)
@@ -918,7 +981,7 @@ for x,z,y in [(244,151,22.8),(273,152,22.8),(280,203,22.3),(318,280,8.8),(285,28
 m.group('13 - Green terraces')
 for x,z,y,span in [(28,334,16,24),(69,354,15,21),(95,373,10,13),
                    (102,321,15,9),(55,294,15,14),(31,395,14,15),
-                   (172,368,4.34,6),(171,467,4.34,3),(108,425,4.34,6),
+                   (172,368,4.34,6),(171,467,4.34,3),(108.3,424,4.34,1.65),
                    (255,71,35,9),(285,109,22,5)]:
  for i in range(8):
   a=i*2.4;d=R(.5,span);r=R(3,6.8)
@@ -936,6 +999,9 @@ import chuntao
 chuntao.build(m,letters,blob)
 import flags
 flags.build(m)
+upstream.build(m,tree,blob,plate,way)
+import waterfront
+waterfront.build(m,tree,blob,plate,way)
 m.dump()
 
 

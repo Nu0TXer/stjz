@@ -33,7 +33,7 @@ def _second(m, letters=None):
 
     # Windows are set behind a walkable gallery slab. Warm panels stop at
     # the white posts and do not wrap onto the plain end wall.
-    def run(width, depth, levels, bays, color, walk=True):
+    def run(width, depth, levels, bays, color, walk=True, stair=False):
         unit = width/bays
         height = levels*H
         box(0, height/2, 0, width, height, depth, TRIM)
@@ -46,8 +46,9 @@ def _second(m, letters=None):
                                 3, i+j, frame='#48656A')
                     if side == 1 and walk:
                         box(0, y+.21, 1.04, width, .46, 2.56, WHITE)
-                        box(0, y+1.05, 2.14, width-.04, 1.22, .26, color)
-                        box(0, y+1.71, 2.14, width, .113, .35, WHITE)
+                        gap = 3.36 if stair and j == 1 else 0
+                        box(gap/2,y+1.05,2.14,width-gap-.04,1.22,.26,color)
+                        box(gap/2,y+1.71,2.14,width-gap,.113,.35,WHITE)
                     else:
                         _panel(m, 0, y+.47, .11, width, .92, color)
                         box(0, y+4.54, .15, width+.09, .21, .46, WHITE)
@@ -105,14 +106,15 @@ def _second(m, letters=None):
             _panel(m, 0, j*H+2.67, .04, 8.66, 4.36, ROSE)
         box(0, height+.92, -.14, 10.53, 1.1, .38, PEACH)
     with m.at(1.97, 0, 18.4, pi/2):
-        run(22.45, 8.48, 4, 4, WHITE)
+        run(22.45, 8.48, 4, 4, WHITE, stair=True)
         # Two terracotta lines follow the open balcony in the 2026
         # photographs. The pink wall behind it is set back from the rail.
         for k in range(1, 4):
             y = k*H
+            gap = 3.36 if k == 1 else 0
             for dy in (.89,1.21):
-                box(0,y+dy,6.53,22.47,.115,.08,'#C6846B')
-            box(0,y+1.92,6.4,22.47,.08,.09,RAIL)
+                box(gap/2,y+dy,6.53,22.47-gap,.115,.08,'#C6846B')
+            box(gap/2,y+1.92,6.4,22.47-gap,.08,.09,RAIL)
             for j in range(-2,3):
                 box(j*5.57,y+1.82,6.4,.091,.32,.091,RAIL)
             box(0,y+4.69,4.34,22.44,.6,.17,ROSE)
@@ -137,7 +139,9 @@ def _second(m, letters=None):
             # Stepping balcony bands project beyond the corner opening.
             box(4.97,k*H+.31,-.18,3.58,.43,1.44,WHITE)
             box(6.56,k*H+.31,-11.45,.87,.43,22.43,WHITE)
-            box(6.59,k*H+1.59,-11.45,.64,.21,22.61,WHITE)
+            # Keep a clear gap in the second-floor railing at the stair head.
+            reach = 18.70 if k == 1 else 22.61
+            box(6.59,k*H+1.59,-22.755+reach/2,.64,.21,reach,WHITE)
             for dy in (.89,1.21):
                 box(4.58,k*H+dy,.18,3.03,.115,.07,'#C6846B')
             box(4.58,k*H+1.92,-.04,3.1,.08,.09,RAIL)
@@ -145,15 +149,22 @@ def _second(m, letters=None):
         with m.at(4.4,8.33,-.26):
             _window(m,0,0,1.89,1.97,2)
         box(6.43,10.37,.21,.63,20.8,.66,TRIM)
-    # Open access stair and solid sloping parapet on the outer corner.
-    box(5.18,5.32,28.21,4.21,.45,3.47,STONE)
-    for k in range(13):
-        box(16.67-.77*k, .43+.395*k, 28.17, .79, .68, 3.22, STONE)
+    # The outside stair climbs to the first gallery above the ground floor.
+    # Stop at its edge instead of burying treads in the landing slab.
+    foot, head = 17.11, 9.16
+    base, top = .17, H+.544
+    n = 13
+    tread = (foot-head)/n
+    for k in range(n):
+        high = base + (top-base)*(k+1)/n
+        x = foot - (k+.5)*tread
+        box(x,high-.37,28.17,tread+.01,.56,3.22,STONE)
+        box(x,high-.045,28.17,tread+.04,.09,3.27,'#ECE2C9')
     for z in (26.49,29.85):
-        m.quad((17.12,.21,z), (7.11,5.01,z),
-               (7.11,6.85,z), (17.12,2.05,z), WHITE)
-        m.beam((17.12,2.05,z),(7.11,6.85,z),.15,TRIM,4)
-    box(17.01, 1.08, 28.17, .58, 2.14, 3.69, STONE)
+        m.quad((foot,base,z),(head,top-.72,z),(head,top+1.43,z),(foot,2.05,z),WHITE)
+        m.beam((foot,2.05,z),(head,top+1.43,z),.15,TRIM,4)
+        box(foot,1.08,z,.58,2.14,.33,STONE)
+    box(8.33,top-.225,28.17,1.64,.45,3.25,STONE)
     # Low planting and an entrance path connect the return to the square.
     box(19.45,.073,28.13,5.04,.19,4.19,'#DACBB2')
     box(21.57,.08,23.86,3.42,.18,11.73,'#DACBB2')

@@ -13,12 +13,21 @@ with sync_playwright() as p:
     b=browser(p)
     tab=b.new_page(offline=True,viewport={'width':390,'height':844})
     errors=listen(tab)
-    for folder,count in [('compare',32),('access',10)]:
+    start_links=[]
+    series=[('compare',32),('access',10),('coast',10)]
+    for folder,count in series:
         tab.goto((preview/folder/'index.html').as_uri())
         choices=tab.locator('nav button')
         assert choices.count()==count
-        for button in choices.all():
+        for idx,button in enumerate(choices.all(),1):
             button.click()
+            if folder in ('access','coast'):
+                assert tab.url.endswith(f'#{idx:02}'), (folder,idx,tab.url)
+                assert tab.locator('h2').inner_text()==button.inner_text()
+                if folder=='coast':
+                    start_links.append(tab.locator('#explore').evaluate('a=>a.href'))
+                for side,selector in [('before','#left'),('after','#right')]:
+                    assert tab.locator(selector).get_attribute('src')==f'{side}-{idx:02}.webp'
             tab.evaluate('Promise.all([...document.images].map(img=>img.decode()))')
             assert tab.evaluate('Array.from(document.images).every(i=>i.naturalWidth===1120 && i.naturalHeight===700)')
             assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -28,6 +37,32 @@ with sync_playwright() as p:
         slider.press('Home')
         assert slider.input_value()=='0'
         assert not errors,errors
+    tab.goto((preview/'grade'/'index.html').as_uri())
+    for w,h in ((1440,900),(320,568),(390,844)):
+        tab.set_viewport_size({'width':w,'height':h})
+        assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        cards=tab.locator('main article')
+        assert cards.count()==2
+        for i,card in enumerate(cards.all(),1):
+            for side in ['after','before']:
+                image=card.locator('img')
+                assert image.get_attribute('src')==f'{side}-{i:02}.webp'
+                image.evaluate('el=>el.decode()')
+                assert image.evaluate('el=>el.naturalWidth===1120 && el.naturalHeight===700')
+                card.locator('button').click()
+            if w==390:
+                start_links.append(card.locator('a').evaluate('a=>a.href'))
+    # The comparison images also act as bookmarks into the free camera.
+    assert len(set(start_links))==12
+    for link in start_links:
+        tab.goto(link)
+        tab.wait_for_function('!!g && !flat && loc===0')
+        expect=[float(x) for x in link.split('#v3/')[1].split(',')[2:]]
+        tab.wait_for_function('v=>fields.every((k,i)=>Math.abs(o[k]-v[i])<.00001)',arg=expect)
+        tab.keyboard.press('d')
+        assert tab.evaluate('v=>Math.hypot(o.x-v[0],o.z-v[2])>.001 && !travel',expect)
+    assert not errors,errors
+    print('12 offline free camera bookmarks opened and panned.')
     cells=''.join(f'<img src="stop{i:02}.jpg">' for i in range(len(tour['route'])))
     cells+='<img src="../../previews/10.webp">'
     sheet=out/'tour.html'
@@ -48,4 +83,4 @@ for scene in (33,34,6,7):
     shutil.copyfile(out/f'stop{stop:02}.jpg',preview/f'tour-{scene:02}.jpg')
 for name in ('stats.json','tour.json'):
     shutil.copyfile(out/name,ROOT/'docs'/name)
-print('42 comparison pairs decoded, mobile slider and tour sheet checked.')
+print(f'{2+sum(n for _,n in series)} comparison pairs decoded, mobile slider and tour sheet checked.')

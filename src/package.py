@@ -19,15 +19,20 @@ for sub,allowed in [('src',{'.py','.js','.cjs','.css','.html'}),('tests',{'.py',
         if f.is_file() and f.suffix in allowed and not f.is_symlink() and '__pycache__' not in f.parts:
             project.append(f)
 project.extend(public)
+offline=subprocess.check_output(['node','src/readme_images.cjs','--offline'],cwd=root)
 hashes=[]
 for name,files,base in [('stjz-pages.zip',public,root/'dist'),('stjz-project.zip',project,root)]:
     target=folder/name
     with ZipFile(target,'w',compression=ZIP_DEFLATED,compresslevel=7) as z:
         for f in files:
             z.write(f,f.relative_to(base).as_posix())
+        if files is project:
+            z.writestr('README.offline.md',offline)
     with ZipFile(target) as z:
         assert z.testzip() is None
-        assert len(z.namelist())==len(files)
+        assert len(z.namelist())==len(files)+int(files is project)
+        if files is project:
+            assert z.read('README.offline.md')==offline
         assert all(z.read(f.relative_to(base).as_posix())==f.read_bytes() for f in files)
         print(name,len(z.namelist()),'files',target.stat().st_size,'bytes')
     hashes.append(hashlib.sha256(target.read_bytes()).hexdigest()+'  '+name)

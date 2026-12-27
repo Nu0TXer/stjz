@@ -2,11 +2,13 @@
 
 [礐石海关顶41号](https://www.stjszx.net/Column/Details/1/11)是汕头金中的校址。走进校门，沿图书馆旁的坡道去仲和堂，或穿过七一广场，登上观海平台看内海湾。沿湖岸越过林坡，还能看到改建后的西校区。三维校园提供 **35 个机位、34 站导览**，可在清晨、午后、黄昏和夜色之间切换。
 
-[访问已发布的 GitHub Pages](https://nu0txer.github.io/stjz/)　线上版本以最近一次手动部署为准。
+[进入三维校园](https://nu0txer.github.io/stjz/) · [浏览全部 35 张截图](https://nu0txer.github.io/stjz/previews/)
+
+如果 GitHub 上的图片没有显示，可以直接打开图集，点击任意画面查看原图。
 
 **离线体验**　从 GitHub 选择 **Code → Download ZIP**，解压后双击 [dist/index.html](dist/index.html)。也可单独下载这个 HTML 文件，用浏览器打开。无需安装依赖。
 
-![午后的礐石校园全景，左下是西校区，右侧是田径场](previews/desktop.png)
+![午后的礐石校园全景，左下是西校区，右侧是田径场](https://nu0txer.github.io/stjz/previews/desktop.png?v=4f1c7bf7b6f7)
 
 [操作说明](#直接浏览) · [贡献者](#贡献者) · [运动场与天桥](docs/运动场与影像.md) · [山海与水岸](docs/山海与水岸.md) · [建筑清单](docs/建筑清单.md) · [台阶与入口](docs/台阶与入口.md) · [山路与高差](docs/山路与高差.md) · [空间复核](docs/空间复核.md) · [影像出处](docs/取景与证据.md) · [测试记录](docs/验收记录.md)
 
@@ -16,15 +18,15 @@
 
 点击下方图片可从同一角度进入三维校园。也可从[校门低桥](https://nu0txer.github.io/stjz/#v3/0,1,10.416667,1.166667,26.041667,-0.589,0.53,31.2,19.5)沿水岸看到[车库弯头](https://nu0txer.github.io/stjz/#v3/0,1,32.1875,1.145833,-0.833333,0.858,0.68,19.2,12)。
 
-[![从看台上方望向两端球场、景观天桥与山脚水塘](previews/track/after-01.webp)](https://nu0txer.github.io/stjz/#v3/0,1,40.625,1.25,10,0.804,0.696,65.6,41)
+[![从看台上方望向两端球场、景观天桥与山脚水塘](https://nu0txer.github.io/stjz/previews/track/after-01.webp?v=fc64aebdeffd)](https://nu0txer.github.io/stjz/#v3/0,1,40.625,1.25,10,0.804,0.696,65.6,41)
 
 | 校门端的两座双面篮架 | 另一端的两块排球场 |
 |:---:|:---:|
-| [![紫色支架上的四块背向篮板和白色附房](previews/track/after-02.webp)](https://nu0txer.github.io/stjz/#v3/0,1,28.333333,0.833333,25,1.1,0.582,19.2,12) | [![球门旁并排的两片场地和两张球网](previews/track/after-03.webp)](https://nu0txer.github.io/stjz/#v3/0,1,54.333333,0.979167,0.916667,1.036,0.696,16,10) |
+| [![紫色支架上的四块背向篮板和白色附房](https://nu0txer.github.io/stjz/previews/track/after-02.webp?v=7f9caa46309d)](https://nu0txer.github.io/stjz/#v3/0,1,28.333333,0.833333,25,1.1,0.582,19.2,12) | [![球门旁并排的两片场地和两张球网](https://nu0txer.github.io/stjz/previews/track/after-03.webp?v=868b05048c81)](https://nu0txer.github.io/stjz/#v3/0,1,54.333333,0.979167,0.916667,1.036,0.696,16,10) |
 | **水池尽头与桥下车道** | **下到平台后转向跑道** |
-| [![水面在横墙处结束，坡道向右侧弯头下降](previews/track/after-05.webp)](https://nu0txer.github.io/stjz/#v3/0,1,26.875,1.25,3.125,0.865,0.65,27.2,17) | [![转角平台和接往跑道旁铺地的最后一段台阶](previews/track/after-06.webp)](https://nu0txer.github.io/stjz/#v3/0,1,31.666667,1.166667,3.125,0.234,0.393,14.4,9) |
+| [![水面在横墙处结束，坡道向右侧弯头下降](https://nu0txer.github.io/stjz/previews/track/after-05.webp?v=2dac938752ea)](https://nu0txer.github.io/stjz/#v3/0,1,26.875,1.25,3.125,0.865,0.65,27.2,17) | [![转角平台和接往跑道旁铺地的最后一段台阶](https://nu0txer.github.io/stjz/previews/track/after-06.webp?v=9e05e2d7df95)](https://nu0txer.github.io/stjz/#v3/0,1,31.666667,1.166667,3.125,0.234,0.393,14.4,9) |
 | **从坡道看向地下车库** | **食堂下方的山脚水塘** |
-| [![车道下穿天桥，桥墩分列两侧，前方是车库门洞](previews/track/after-07.webp)](https://nu0txer.github.io/stjz/#v3/0,1,32.125,0.520833,-1.625,-0.793,0.169,8.96,5.6) | [![山脚水塘沿浅色挡墙内收，公路另一侧为通往跑道的步道](previews/track/after-09.webp)](https://nu0txer.github.io/stjz/#v3/0,1,39.583333,1.041667,-15.625,1.79,0.48,29.6,18.5) |
+| [![车道下穿天桥，桥墩分列两侧，前方是车库门洞](https://nu0txer.github.io/stjz/previews/track/after-07.webp?v=b5be35ad5bb3)](https://nu0txer.github.io/stjz/#v3/0,1,32.125,0.520833,-1.625,-0.793,0.169,8.96,5.6) | [![山脚水塘沿浅色挡墙内收，公路另一侧为通往跑道的步道](https://nu0txer.github.io/stjz/previews/track/after-09.webp?v=97edc5e3a735)](https://nu0txer.github.io/stjz/#v3/0,1,39.583333,1.041667,-15.625,1.79,0.48,29.6,18.5) |
 
 下载工程后，可打开[九组同机位对照](previews/track/index.html)，从[天桥](previews/track/index.html#05)、[车库入口](previews/track/index.html#07)或[山脚水塘](previews/track/index.html#09)进入三维漫游。球场用途、篮架数量和下桥顺序来自现场反馈。平台后暂按俯拍向校门侧折回，具体朝向、级数和高差有待实测。[查看 2025 年俯拍、2026 年校方照片及判断依据](docs/运动场与影像.md)
 
@@ -36,17 +38,17 @@
 
 | 从图书馆旁的长凳下坡，走向仲和堂 | 山脚水塘与运动场之间的公路 |
 |:---:|:---:|
-| [![篮球场挡墙旁的路从左上方长凳处下坡，在右下方仲和堂路口接平](previews/grade/after-01.webp)](https://nu0txer.github.io/stjz/#v3/0,1,1.25,5.3125,2.083333,0.86,0.63,14.5,9.06) | [![山脚水塘止于公路内侧，运动场弯头一侧为步道和绿地](previews/grade/after-02.webp)](https://nu0txer.github.io/stjz/#v3/0,1,40.416667,0.833333,-12.5,2.44,0.7,21,13.125) |
+| [![篮球场挡墙旁的路从左上方长凳处下坡，在右下方仲和堂路口接平](https://nu0txer.github.io/stjz/previews/grade/after-01.webp?v=edc62e4170b4)](https://nu0txer.github.io/stjz/#v3/0,1,1.25,5.3125,2.083333,0.86,0.63,14.5,9.06) | [![山脚水塘止于公路内侧，运动场弯头一侧为步道和绿地](https://nu0txer.github.io/stjz/previews/grade/after-02.webp?v=c904c22f38df)](https://nu0txer.github.io/stjz/#v3/0,1,40.416667,0.833333,-12.5,2.44,0.7,21,13.125) |
 | **天桥下 · 从左向右下坡** | **沿坡道望向地下车库入口** |
-| [![左侧水面止于挡墙，车道沿天桥下方往右侧弯头下降](previews/grade/after-03.webp)](https://nu0txer.github.io/stjz/#v3/0,1,27.916667,1.25,2.083333,0.89,0.58,28,17.5) | [![从桥墩间看向坡道末端的地下车库门洞](previews/grade/after-04.webp)](https://nu0txer.github.io/stjz/#v3/0,1,31.875,0.416667,-1.458333,-0.79,0.145,7.6,4.75) |
+| [![左侧水面止于挡墙，车道沿天桥下方往右侧弯头下降](https://nu0txer.github.io/stjz/previews/grade/after-03.webp?v=39398bca82cf)](https://nu0txer.github.io/stjz/#v3/0,1,27.916667,1.25,2.083333,0.89,0.58,28,17.5) | [![从桥墩间看向坡道末端的地下车库门洞](https://nu0txer.github.io/stjz/previews/grade/after-04.webp?v=372d57e84cd6)](https://nu0txer.github.io/stjz/#v3/0,1,31.875,0.416667,-1.458333,-0.79,0.145,7.6,4.75) |
 | **三教 · 白帆水池与二楼平台** | **观海平台 · 圆池与红色雕塑** |
-| [![帆形雕塑下的长方池和二楼向外伸出的平台](previews/grade/after-05.webp)](https://nu0txer.github.io/stjz/#v3/0,1,6.666667,8.458333,-10.833333,0.26,0.49,8.25,5.15625) | [![观海平台圆池后方是金中雕塑和体艺馆](previews/grade/after-06.webp)](https://nu0txer.github.io/stjz/#v3/0,1,-51.041667,7.645833,-17.083333,0.89,0.23,5.87,3.67) |
+| [![帆形雕塑下的长方池和二楼向外伸出的平台](https://nu0txer.github.io/stjz/previews/grade/after-05.webp?v=0ff3f22ad207)](https://nu0txer.github.io/stjz/#v3/0,1,6.666667,8.458333,-10.833333,0.26,0.49,8.25,5.15625) | [![观海平台圆池后方是金中雕塑和体艺馆](https://nu0txer.github.io/stjz/previews/grade/after-06.webp?v=5d83eab531f9)](https://nu0txer.github.io/stjz/#v3/0,1,-51.041667,7.645833,-17.083333,0.89,0.23,5.87,3.67) |
 
 | **校门前的车行桥** | **图书馆的扇形屋面与雨篷** |
 |:---:|:---:|
-| ![校门口沿岸道路和通往运动场一侧的车行桥](previews/coast/after-01.webp) | ![图书馆直角楼翼、弧窗和门前平台](previews/coast/after-09.webp) |
+| ![校门口沿岸道路和通往运动场一侧的车行桥](https://nu0txer.github.io/stjz/previews/coast/after-01.webp?v=57ff55cddca3) | ![图书馆直角楼翼、弧窗和门前平台](https://nu0txer.github.io/stjz/previews/coast/after-09.webp?v=4ad77f0977cb) |
 | **运动场上游 · 林间水塘** | **林坡外的两座丁字形栈桥** |
-| ![水塘、塘岸支路和跑道转弯处](previews/coast/after-02.webp) | ![礐石岸边的屋顶、滨海道路和内海湾](previews/coast/after-03.webp) |
+| ![水塘、塘岸支路和跑道转弯处](https://nu0txer.github.io/stjz/previews/coast/after-02.webp?v=3be66b6c31da) | ![礐石岸边的屋顶、滨海道路和内海湾](https://nu0txer.github.io/stjz/previews/coast/after-03.webp?v=01902c2f02da) |
 
 在[新旧画面对照页](previews/coast/index.html)选择场景，点击「从这里自由漫游」就能从同一角度进入三维校园。可从[内海湾栈桥](previews/coast/index.html#03)开始，沿林坡滑回校门。[查看航拍时间码、影像来源和推定范围](docs/山海与水岸.md)
 
@@ -56,19 +58,19 @@
 
 | 三教 · 白帆下的两段宽阶 | 守素亭 · 博士树与石凳 |
 |:---:|:---:|
-| ![三教门前平台、主阶和仲和堂侧路](previews/12.webp) | ![守素亭下的树池与石桌，具体方位为推定](previews/19.webp) |
+| ![三教门前平台、主阶和仲和堂侧路](https://nu0txer.github.io/stjz/previews/12.webp?v=bf40ea21bd96) | ![守素亭下的树池与石桌，具体方位为推定](https://nu0txer.github.io/stjz/previews/19.webp?v=663a04bf4a86) |
 
 | 正门题石 · 右起「廣東金中」 | 西校区 · 临湖宿舍 |
 |:---:|:---:|
-| ![正门题石的繁体金字和石前绿篱](previews/inscription.webp) | ![西区浅色新楼、红顶宿舍与湖岸](previews/14.webp) |
+| ![正门题石的繁体金字和石前绿篱](https://nu0txer.github.io/stjz/previews/inscription.webp?v=f856e12fda9e) | ![西区浅色新楼、红顶宿舍与湖岸](https://nu0txer.github.io/stjz/previews/14.webp?v=2190e5ef38bf) |
 | **七一楼 · 从广场看入口** | **国英楼 · 广场另一侧的外廊，楼翼对应为推定** |
-| ![七一楼门廊前的宽阶](previews/03.webp) | ![国英楼两端的圆柱与橙色栏墙](previews/26.webp) |
+| ![七一楼门廊前的宽阶](https://nu0txer.github.io/stjz/previews/03.webp?v=3f77c2d33c7e) | ![国英楼两端的圆柱与橙色栏墙](https://nu0txer.github.io/stjz/previews/26.webp?v=8d78976b52f8) |
 | **东区宿舍 · 台地上的楼群** | **观海平台 · 远望内海湾** |
-| ![东区宿舍沿坡地错开排列](previews/27.webp) | ![透过红色金中雕塑看体艺馆白顶和海湾](previews/17.webp) |
+| ![东区宿舍沿坡地错开排列](https://nu0txer.github.io/stjz/previews/27.webp?v=55b2121b412c) | ![透过红色金中雕塑看体艺馆白顶和海湾](https://nu0txer.github.io/stjz/previews/17.webp?v=b339ef68e7ab) |
 | **百步梯 · 从一教球场往上看** | **春涛园 · 石面竖刻「春濤園」** |
-| ![长梯中段平台通往实验楼一侧的短桥](previews/25.webp) | ![红色平台旁的园名石、矮墙与石桌](previews/30.webp) |
+| ![长梯中段平台通往实验楼一侧的短桥](https://nu0txer.github.io/stjz/previews/25.webp?v=c5748bc78e8c) | ![红色平台旁的园名石、矮墙与石桌](https://nu0txer.github.io/stjz/previews/30.webp?v=56f58cc23c1c) |
 | **书锐天象厅 · 实验楼旁** | **旗杆 · 三教阶旁** |
-| ![银灰色球幕外壳与圆座上的五字题名](previews/31.webp) | ![石墙与球场围网旁的三根旗杆](previews/32.webp) |
+| ![银灰色球幕外壳与圆座上的五字题名](https://nu0txer.github.io/stjz/previews/31.webp?v=7cc6e7a27643) | ![石墙与球场围网旁的三根旗杆](https://nu0txer.github.io/stjz/previews/32.webp?v=77383557da6d) |
 
 选择「百步梯」，可沿梯身找到接往实验楼的侧桥。上方的红色平台暂作为春涛园的取景位置。再上短梯，才到通往五一楼和观海平台的道路。园名石有实拍依据，园界、梯名对应、级数和各处高差仍为推定。[查看照片来源、路线和模型分层](docs/山路与高差.md)
 
@@ -78,15 +80,15 @@
 
 | 校门侧坡 · 题石与宽阶 | 仲和堂前坡道 · 从图书馆上行 |
 |:---:|:---:|
-| ![坡道从题石绿岛左侧绕到校门](previews/tour-33.jpg) | ![图书馆的雨篷、上坡道路和仲和堂](previews/tour-34.jpg) |
+| ![坡道从题石绿岛左侧绕到校门](https://nu0txer.github.io/stjz/previews/tour-33.jpg?v=26ec6a6dafda) | ![图书馆的雨篷、上坡道路和仲和堂](https://nu0txer.github.io/stjz/previews/tour-34.jpg?v=481615c68ff5) |
 | **仲和堂 · 三教与桥头之间** | **景观天桥 · 通往运动场** |
-| ![仲和堂的灰色屋脊、侧窗和门前平台](previews/tour-06.jpg) | ![景观天桥从仲和堂外跨过道路与车库坡道，在跑道旁落地](previews/tour-07.jpg) |
+| ![仲和堂的灰色屋脊、侧窗和门前平台](https://nu0txer.github.io/stjz/previews/tour-06.jpg?v=3d00be4b0ee8) | ![景观天桥从仲和堂外跨过道路与车库坡道，在跑道旁落地](https://nu0txer.github.io/stjz/previews/tour-07.jpg?v=4a0c3f947b74) |
 
 ## 逐栋核对
 
 旧图校界内共找到 **32 处历史建筑轮廓**。31 处在模型里有对应体量，西区另 1 处按改建后的影像表现。下图选中的是第 28 项西区改建地块。旧图无法证明今天的建筑已全部收齐。
 
-![逐栋核对页，白线标出旧图轮廓，橙色选区标出西区改建地块](previews/buildings.jpg)
+![逐栋核对页，白线标出旧图轮廓，橙色选区标出西区改建地块](https://nu0txer.github.io/stjz/previews/buildings.jpg?v=c629d547c437)
 
 解压完整仓库后，可以用浏览器打开下列页面。
 
@@ -116,7 +118,7 @@
 
 ## PowerShell 复现
 
-以下命令从仓库根目录运行。保留现有 GLB 与预渲染图时，只需 Python 3.12 和 Node.js 22 或更高版本即可构建。自带测试服务器只提供 dist 下的两个公开资源。按 Ctrl+C 停止。
+以下命令从仓库根目录运行。保留现有 GLB 与预渲染图时，只需 Python 3.12 和 Node.js 22 或更高版本即可构建。本地测试服务器只提供 dist 下的三维网页和缓存脚本。按 Ctrl+C 停止。
 
 ```powershell
 Set-Location -LiteralPath 'F:\stjz\150'
@@ -152,13 +154,15 @@ python src/atlas.py --capture
 python src/build.py
 python src/check.py
 node tests/frames.cjs
-node tests/render.cjs
 python tests/browser.py
 python tests/views.py
 python tests/atlas.py
 python tests/footprints.py
 python tests/tour.py
 python tests/catalog.py
+node src/readme_images.cjs --update
+node tests/render.cjs
+python tests/readme.py
 python src/package.py
 python tests/delivery.py
 ```
@@ -197,6 +201,7 @@ $env:BLENDER_USER_RESOURCES = Join-Path (Resolve-Path .) 'work/bpy-profile'
 | src/trackside.py、garage.py、tests/trackside.py | 景观天桥、沿岸公路、步道、车库入口，以及场地与路面检查 |
 | src/renderer.js、control.js、site.css、template.html | WebGL 2、机位、拾取、导览、手势和页面 |
 | src/shade.cjs、build.py、worker.js | 离线计算环境遮蔽、GZip 合包、同路径缓存 |
+| src/readme_images.cjs、readme_gallery.html | 生成带内容版本号的截图链接，按清单准备 Pages 图集 |
 | tests、src/check.py | 结构、相机净空、资源、桌面及移动端交互测试 |
 | previews | 35 个无控件机位、四时光线、移动端截图与前后对照 |
 | docs | 取景证据、分项判断、模型限制及实测记录 |
@@ -205,6 +210,8 @@ $env:BLENDER_USER_RESOURCES = Join-Path (Resolve-Path .) 'work/bpy-profile'
 
 仓库为 [Nu0TXer/stjz](https://github.com/Nu0TXer/stjz)，默认分支为 `main`。[校园网页](https://nu0txer.github.io/stjz/)通过 GitHub Actions 部署。纯静态页面使用相对路径，无需 Vite、API、CDN 或服务器端逻辑。
 
-Pages 的 Source 为 GitHub Actions。普通 main 推送和拉取请求只执行检查。要部署，在 Actions 中选择 Campus checks and manual Pages release，对 main 手动运行。工作流只上传 dist。也可解开静态包，把 index.html 和 sw.js 一同放在站点目录下。更改网页后重跑构建以更新缓存版本。
+Pages 的 Source 为 GitHub Actions。普通 main 推送和拉取请求只执行检查。要部署，在 Actions 中选择 Campus checks and manual Pages release，对 main 手动运行。工作流从空目录准备发布内容，包含 dist 中的 index.html、sw.js，另有图集首页和 README 引用的 35 张模型截图。三维网页可以单独运行，无须加载图集。更改网页后重跑构建以更新缓存版本。
 
-只准备网页时使用静态包。完整项目包另含源码和参考链接，不含实拍原件、原始交接文件、临时环境或本地测试缓存。请参阅[素材说明](CREDITS.md)。
+**维护截图**　复拍后运行 `node src/readme_images.cjs --update`，按图片内容更新版本号，原有视角链接保持不变。`python tests/readme.py` 在临时目录核对发布内容。发布完成后，运行 `python tests/readme.py --online` 核对线上图集和每张截图的文件类型与内容。新增图片须同步检查脚本中的公开清单和数量。
+
+只准备网页时使用静态包。完整项目包另含使用本地图像的 `README.offline.md`、源码和参考链接，不含实拍原件、原始交接文件、临时环境或本地测试缓存。请参阅[素材说明](CREDITS.md)。

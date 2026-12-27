@@ -1,5 +1,5 @@
 from pathlib import Path
-import json,hashlib,zipfile,tempfile
+import json,hashlib,zipfile,tempfile,re
 from playwright.sync_api import sync_playwright
 from common import ROOT,browser,listen
 delivery=ROOT/'delivery'
@@ -19,6 +19,13 @@ for line in targets:
                     'src/garage.py','docs/水池与车库.md','previews/grade/after-06.webp',
                     'previews/grade/index.html','previews/grade/after-01.webp','previews/grade/after-02.webp','previews/coast/index.html','previews/coast/after-01.webp','previews/coast/after-10.webp','tests/views.py','tests/catalog.py','docs/实拍复核.md','docs/空间复核.md','docs/天梯复核.md','src/heritage.py','src/residences.py','src/guoying.py','docs/建筑清单.md','tests/buildings.py','tests/footprints.py','docs/footprints.json','previews/buildings.html','previews/buildings.jpg','previews/plan-zoom.webp','previews/inscription.webp','previews/compare/after-30.webp','previews/locations.html','previews/staff.webp','previews/activity.webp','src/atlas.py','tests/atlas.py','previews/compare/after-26.webp','docs/近期航拍.md','src/ridge.py','src/chuntao.py','src/flags.py','previews/31.webp','previews/32.webp','previews/33.webp','previews/34.webp','previews/terrain/after-03.webp','src/relief.py','tests/terrain.py','tests/entrances.py','previews/access/index.html','previews/access/after-10.webp','docs/台阶与入口.md','docs/山路与高差.md','previews/30.webp','previews/compare/after-31.webp','dist/index.html','docs/tour.json','tests/landmarks.py','.github/workflows/pages.yml'):
     assert required in z.namelist()
+   for name in ('src/readme_images.cjs','src/readme_gallery.html','tests/readme.py'):
+    assert name in z.namelist()
+   offline=z.read('README.offline.md').decode('utf8')
+   paths=re.findall(r'!\[[^\]]+\]\(([^)]+)\)',offline)
+   assert len(paths)==len(set(paths))==35
+   for path in paths:
+    assert path.startswith('previews/') and z.read(path)==(ROOT/path).read_bytes(),path
    for idx in range(1,10):
     for side in ('before','after'):
      filename=f'previews/track/{side}-{idx:02}.webp'

@@ -18,8 +18,15 @@ const image=f=>{
  assert(b.length>5000,f)
  return b
 }
-const readme=fs.readFileSync('README.md','utf8')
-const screenshots=Array.from(readme.matchAll(/!\[[^\]]*\]\((previews\/[^)]+)\)/g),m=>m[1])
+const {catalogue,rewrite}=require('../src/readme_images.cjs')
+const source=fs.readFileSync('README.md','utf8')
+const items=catalogue(source)
+const screenshots=items.map(item=>item.file)
+assert.equal(screenshots.length,35)
+assert.ok(source===rewrite(source,items,false),'Refresh screenshot URLs with node src/readme_images.cjs --update')
+assert.ok(source.includes('](https://nu0txer.github.io/stjz/previews/)'))
+// Test the relative paths in the offline archive and their matching camera links.
+const readme=rewrite(source,items,true)
 for(const id of ['33','34','06','07'])assert.ok(screenshots.includes('previews/tour-'+id+'.jpg'))
 for(const file of screenshots)assert.ok(fs.statSync(file).size>0,file)
 for(const hash of ['','#05','#07','#09'])assert.ok(readme.includes('(previews/track/index.html'+hash+')'))

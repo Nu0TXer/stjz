@@ -8,7 +8,25 @@
 
 ![午后的礐石校园全景，左下是西校区，右侧是田径场](previews/desktop.png)
 
-[操作说明](#直接浏览) · [贡献者](#贡献者) · [山海与水岸](docs/山海与水岸.md) · [建筑清单](docs/建筑清单.md) · [台阶与入口](docs/台阶与入口.md) · [山路与高差](docs/山路与高差.md) · [空间复核](docs/空间复核.md) · [影像出处](docs/取景与证据.md) · [测试记录](docs/验收记录.md)
+[操作说明](#直接浏览) · [贡献者](#贡献者) · [运动场与天桥](docs/运动场与影像.md) · [山海与水岸](docs/山海与水岸.md) · [建筑清单](docs/建筑清单.md) · [台阶与入口](docs/台阶与入口.md) · [山路与高差](docs/山路与高差.md) · [空间复核](docs/空间复核.md) · [影像出处](docs/取景与证据.md) · [测试记录](docs/验收记录.md)
+
+## 从跑道望向仲和堂
+
+站在看台一侧面向仲和堂，左侧靠校门的弯道内是篮球场，两端各有一座双面篮架。右侧弯道内是两块并排的排球场。站到直道中段，抬头能看见天桥从仲和堂前伸出，越过沿岸公路和车库坡道，在平台处转向，落到跑道边的步道上。
+
+点击下方图片可从同一角度进入三维校园。也可从[校门低桥](https://nu0txer.github.io/stjz/#v3/0,1,10.416667,1.166667,26.041667,-0.589,0.53,31.2,19.5)沿水岸看到[车库弯头](https://nu0txer.github.io/stjz/#v3/0,1,32.1875,1.145833,-0.833333,0.858,0.68,19.2,12)。
+
+[![从看台上方望向两端球场、景观天桥与山脚水塘](previews/track/after-01.webp)](https://nu0txer.github.io/stjz/#v3/0,1,40.625,1.25,10,0.804,0.696,65.6,41)
+
+| 校门端的两座双面篮架 | 另一端的两块排球场 |
+|:---:|:---:|
+| [![紫色支架上的四块背向篮板和白色附房](previews/track/after-02.webp)](https://nu0txer.github.io/stjz/#v3/0,1,28.333333,0.833333,25,1.1,0.582,19.2,12) | [![球门旁并排的两片场地和两张球网](previews/track/after-03.webp)](https://nu0txer.github.io/stjz/#v3/0,1,54.333333,0.979167,0.916667,1.036,0.696,16,10) |
+| **水池尽头与桥下车道** | **下到平台后转向跑道** |
+| [![水面在横墙处结束，坡道向右侧弯头下降](previews/track/after-05.webp)](https://nu0txer.github.io/stjz/#v3/0,1,26.875,1.25,3.125,0.865,0.65,27.2,17) | [![转角平台和接往跑道旁铺地的最后一段台阶](previews/track/after-06.webp)](https://nu0txer.github.io/stjz/#v3/0,1,31.666667,1.166667,3.125,0.234,0.393,14.4,9) |
+| **从坡道看向地下车库** | **食堂下方的山脚水塘** |
+| [![车道下穿天桥，桥墩分列两侧，前方是车库门洞](previews/track/after-07.webp)](https://nu0txer.github.io/stjz/#v3/0,1,32.125,0.520833,-1.625,-0.793,0.169,8.96,5.6) | [![山脚水塘沿浅色挡墙内收，公路另一侧为通往跑道的步道](previews/track/after-09.webp)](https://nu0txer.github.io/stjz/#v3/0,1,39.583333,1.041667,-15.625,1.79,0.48,29.6,18.5) |
+
+下载工程后，可打开[九组同机位对照](previews/track/index.html)，从[天桥](previews/track/index.html#05)、[车库入口](previews/track/index.html#07)或[山脚水塘](previews/track/index.html#09)进入三维漫游。球场用途、篮架数量和下桥顺序来自现场反馈。平台后暂按俯拍向校门侧折回，具体朝向、级数和高差有待实测。[查看 2025 年俯拍、2026 年校方照片及判断依据](docs/运动场与影像.md)
 
 ## 从校门前的水道看到内海湾
 
@@ -126,6 +144,7 @@ python tests/mesh.py
 python tests/landmarks.py
 python tests/buildings.py
 python tests/terrain.py --vegetation
+python tests/trackside.py
 python tests/entrances.py
 python src/build.py
 python tests/capture.py
@@ -144,7 +163,9 @@ python src/package.py
 python tests/delivery.py
 ```
 
-如有模型变更，请先按下节说明重建 Blender 场景，再打包。重拍修订对照时，在运行 tests/render.cjs 前执行 `python tests/compare.py`、`python tests/compare.py --terrain`、`python tests/compare.py --access` 和 `python tests/compare.py --coast`。脚本校验本地缓存，找不到时从本地 Git 历史分别读取 `5917842:stjz.glb`、`bf84c65:stjz.glb`、`c1b6cc9:stjz.glb` 和 `e7e549c:stjz.glb`。只有工程压缩包时，可以保留已附的对照图，或运行 `python tests/compare.py D:\models\previous.glb` 指定对照模型。另用 `python tests/compare.py --grade` 复拍坡道、车库、三教和观海平台。前两组采用球场坡道修订前的本地快照，后四组采用 `2d4ef65:stjz.glb`。缺少对应历史模型时，保留工程中的原图，只刷新修订后画面。对照输出与正式网页分离。回归缓存写入 work。运行 `python tests/catalog.py` 可从导览实测截图更新上方四幅选景和[完整导览图](previews/tour.jpg)。
+如有模型变更，请先按下节说明重建 Blender 场景，再打包。重拍修订对照时，在运行 tests/render.cjs 前执行 `python tests/compare.py`、`python tests/compare.py --terrain`、`python tests/compare.py --access` 和 `python tests/compare.py --coast`。脚本校验本地缓存，找不到时从本地 Git 历史分别读取 `5917842:stjz.glb`、`bf84c65:stjz.glb`、`c1b6cc9:stjz.glb` 和 `e7e549c:stjz.glb`。只有工程压缩包时，可以保留已附的对照图，或运行 `python tests/compare.py D:\models\previous.glb` 指定对照模型。另用 `python tests/compare.py --grade` 复拍坡道、车库、三教和观海平台。前两组采用球场坡道修订前的本地快照，后四组采用 `2d4ef65:stjz.glb`。缺少对应历史模型时，保留工程中的原图，只刷新修订后画面。
+
+用 `python tests/compare.py --track` 复拍运动场、天桥和水岸的九组对照。脚本优先校验 `work/track26/f650c79.glb`，再尝试从本地 Git 读取 `f650c79:stjz.glb`。对照输出与正式网页分离。回归缓存写入 work。运行 `python tests/catalog.py` 可从导览实测截图更新上方四幅选景和[完整导览图](previews/tour.jpg)。
 
 ### Blender
 
@@ -168,11 +189,12 @@ $env:BLENDER_USER_RESOURCES = Join-Path (Resolve-Path .) 'work/bpy-profile'
 | src/guoying.py、residences.py | 国英楼外廊、屋顶校名、东区及北侧宿舍 |
 | src/atlas.py、atlas.html、buildings.html | 本地建筑索引、轮廓叠合与专用近景 |
 | docs/footprints.json、建筑清单.md | 旧图轮廓、模型组号、建筑判读与未核实项目 |
-| src/waterfront.py、upstream.py、context.py | 校门车行桥、两岸民居、运动场上游水塘、林坡和海湾 |
+| src/waterfront.py、upstream.py、context.py | 校门车行桥、两岸民居、山脚水塘、宿舍、公寓、林坡和海湾 |
 | src/ridge.py、chuntao.py | 体艺馆、观海平台、实验楼、书锐天象厅、百步梯、春涛园与守素亭 |
 | src/flags.py | 三教阶旁的旗杆、旗面和浮雕石墙 |
 | src/relief.py、tests/terrain.py、tests/entrances.py | 台地、坡道、步道及导出网格上的路线与入口检查 |
-| src/courts.py、garage.py、sports.py、context.py | 天桥、地下车库坡道与球场、田径场、西区宿舍、教师公寓、山海与城市 |
+| src/courts.py、sports.py | 篮球场、排球场、田径场和看台 |
+| src/trackside.py、garage.py、tests/trackside.py | 景观天桥、沿岸公路、步道、车库入口，以及场地与路面检查 |
 | src/renderer.js、control.js、site.css、template.html | WebGL 2、机位、拾取、导览、手势和页面 |
 | src/shade.cjs、build.py、worker.js | 离线计算环境遮蔽、GZip 合包、同路径缓存 |
 | tests、src/check.py | 结构、相机净空、资源、桌面及移动端交互测试 |

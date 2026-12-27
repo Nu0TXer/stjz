@@ -104,7 +104,7 @@ class Model:
    nodes.append(dict(name=name,mesh=len(meshes)))
    meshes.append(dict(name=name,primitives=[dict(attributes=dict(POSITION=add(v,5126,'VEC3'),COLOR_0=add(co,5121,'VEC4',True)),material=0)]))
    print(name,len(v)//3)
-  g=dict(asset=dict(version='2.0',generator='STJZ / Queshi, relative layout study 08'),scene=0,scenes=[dict(nodes=list(range(len(nodes))))],nodes=nodes,meshes=meshes,accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(data))],materials=[dict(name='Porcelain and jade',doubleSided=True,pbrMetallicRoughness=dict(roughnessFactor=.87,metallicFactor=0))])
+  g=dict(asset=dict(version='2.0',generator='STJZ / Queshi, relative layout study 09'),scene=0,scenes=[dict(nodes=list(range(len(nodes))))],nodes=nodes,meshes=meshes,accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(data))],materials=[dict(name='Porcelain and jade',doubleSided=True,pbrMetallicRoughness=dict(roughnessFactor=.87,metallicFactor=0))])
   meta=json.dumps(g,separators=(',',':')).encode()
   meta+=b' '*(-len(meta)%4)
   payload=struct.pack('<4sII',b'glTF',2,28+len(meta)+len(data))+struct.pack('<I4s',len(meta),b'JSON')+meta+struct.pack('<I4s',len(data),b'BIN\0')+data
@@ -266,7 +266,7 @@ def strip(x,y,z,w,d,col):b(x,y+.05,z,w,.1,d,col)
 # along the lower diagonal, not around the school.
 outline=[(13,122),(40,55),(97,16),(159,-3),(241,7),(301,9),(378,-8),(416,-2),(460,44),(496,107),(544,113),(587,130),(632,170),(647,225),(633,281),(580,330),(530,363),(461,379),(394,366),(330,351),(270,359),(198,345),(132,351),(66,328),(37,287),(40,244),(63,211),(29,180)]
 plate(outline,-1,-15,'#a0b675','#ccba94')
-import garage
+import garage,trackside
 # The garage physically cuts through the grass stratum to the base layer.
 shelf=[(320+(x-320)*.992,185+(z-185)*.985)for x,z in outline]
 plate(garage.cut(shelf,11),1.45,-1.01,'#8bad5d','#838e66',shade_edges=len(shelf))
@@ -306,18 +306,12 @@ with m.at(523,2.75,247,pi/4):
  terrace(0,0,126,70,0,-1.38,'#8fb96d','#9c916b',3.6,.005,.002)
  terrace(0,0,120,63,.35,-.03,'#e5d1ab','#b5aa8f',3.02,0,.005)
  for s in (-1,1):
-  for j in range(5):tree(120*s,0,(j-2)*10,R(7,10))
-# The creek ends against the cross wall before the garage slip road.
-water='#41968d'
-plate([(348,310),(343,301),(361,277),(407,234),(421,220),(425,224),
-       (429,228),(434,233),(422,253),(396,286),(360,314)],1.96,1.22,water,'#7c9975')
-# Preserve the random sequence of the surrounding woods when retiring the cove.
-for _ in range(8):R(.94,1.03)
-for i in range(52):
- t=R(.1,.94);x=350+130*t+R(-5,5);z=305-122*t+R(-5,5);w=R(1.6,6)
- if x-z<209 and 645<x+z<663:strip(x,2.1,z,w,.27,'#84c2b1')
-way(relief.CREEK,13,4.27,'#9d9f94')
-way(relief.CREEK,10.5,4.52,'#8a9291')
+  for j in range(5):
+   if s>0:tree(120,0,(j-2)*10,R(7,10))
+   else:tree(-110+j*4,.1,37+j*3.9,R(7,10))
+# Preserve the seed position of the woods when removing the old overlapping
+# channel, 19 contour samples and 52 random strokes. See trackside.promenade.
+for _ in range(19+52*4):random.random()
 relief.lane(m,[(229,292,4.32),(231.45,291.21,4.32),(248,280,4.35),(266,274,4.38),(277,273,4.47)],4.06,base=2.41)
 m.group('02 - Running track')
 sport=Model();sports.build(sport)
@@ -326,6 +320,8 @@ with m.at(523,3.11,247,pi+pi/4):
  for a,c,d,col in sport.items:tri(sv(a),sv(c),sv(d),col)
 academy.build(m)
 courts.build(m)
+trackside.field_end(m,plate)
+trackside.track_return(m)
 garage.build(m,plate,blob,tree)
 # Lower apron attached to the auditorium, separate from the sea terrace.
 m.group('05 - Zhonghe Hall')
@@ -678,9 +674,9 @@ for sign in (-1,1):
   with m.at(334+i*4.1,4.69,289.2,sign*.86):b(0,0,0,12.56,.092,.30,'#e6af48')
 # Overhead canopy must remain distinct from the stepped entrance surface.
 m.group('13 - Green terraces')
-for x in (320,355):
+for x in (320,351.7):
  for dx in (-2.1,0,1.8):
-  ln((x+dx,5,279),(x+.4,19,278.6),1.14,'#6F5A44',7,r2=.78)
+  ln((x+dx,4.0,279 if x==320 else 275.2),(x+.4,19,278.6),1.14,'#6F5A44',7,r2=.78)
  for j in range(8):
   t=j*D/8
   p=(x+10*cos(t),26+2.1*cos(t*3),277+7*sin(t))
@@ -701,15 +697,15 @@ m.group('12 - Main gate')
 for x in [323.1,347]:
  for i in range(7):
   b(x,4.33+.615*(i+1),284-i*2,1.42,1.23*(i+1),2.05,'#A19786')
-for x,z in ((286,274),(296,273),(319,276),(350,270),(359,273)):
+for x,z in ((286,274),(296,273),(319,276),(349.5,270),(354,267.4)):
  blob(x,9,z,4 if x==319 else 7,3.25 if x==319 else 7,3.1,'#588442',8,.23)
-for x,wd in [(288.5,25.6),(354,17)]:
+for x,wd in [(288.5,25.6),(350.95,9.68)]:
  b(x,7.3,277,wd,4.4,1.3,'#e2dcca')
  for i in range(int(wd/2)+1):
   b(x-wd*.5+i*2,9.65,277,.58,4,1.1,'#a6613e')
  roof(x,11.6,277,wd+2.4,3.2,.98,'#e0a147')
 m.group('13 - Green terraces')
-for x,z in [(301,279),(286,282),(297,277),(350,281),(287,269),(352,269),(288,286)]:
+for x,z in [(301,279),(286,282),(297,277),(349,276.6),(287,269),(352,269),(288,286)]:
  palm(x,4.28,z,R(19,28))
 for k in range(32):
  a=k*.1;blob(317.51+6.91*cos(a),5.86,285.66+5.65*sin(a),.79,.79,.85,C(['#75932e','#95ae33','#55842f']),5)
@@ -730,8 +726,8 @@ for x in range(216,303,13):
  if x not in (268,281):tree(x if x!=294 else 304,22.07,208 if x>=250 else 202,R(9,14))
 for z in (158,175,184,200):
  tree(363,22,z,R(6,9))
-for x,z in [(353,266),(355,252),(377,236),(405,198),(414,191),(465,152)]:
- tree(x,4,z,R(13,22))
+for x,z in [(353,266),(355,252),(377,236),(405,198),(414,191),(470,156)]:
+ tree(x,2.94 if x==470 else 4,z,R(13,22))
 for i in range(4):palm(263+6*i,4,313-i*2,R(12,17))
 for x,z in [(224,139),(239,139),(266,135),(274,133),(284,135),(402,169),(402,175)]:
  blob(x,24,z,4,4,3,C(['#7ba651','#668f43','#a6b34c']),6)
@@ -837,30 +833,42 @@ for x,z,X,Z in [(249,231,266,247),(322,221,321,236),(331,238,338,226),
                 (326,204,346,204),(295,168,295,188),(363,224,371,221),
                 (381,150,384,152),(392.48,181,392.48,160)]:
  planting(x,z,X,Z,19.16 if x==249 else 20.31 if x in (322,331) else 22.17,round(hypot(X-x,Z-z)*.35)+1,1.37)
-for x,z,X,Z in [(267,297,277,293),(289,278,302,277),(359,262,364,257),(395,217,397,213)]:
- planting(x,z,X,Z,4.15,round(hypot(X-x,Z-z)*.44)+1,1.8,1)
-m.group('01 - Terrain')
-# Bridge apron
-with m.at(475.4,3.36,207.9,pi/4):
- b(0,-.27,0,10.5,.84,8.8,pave)
- b(0,0,3.46,7,.3,2.1,pave)
-# Small trails, palms and a stone wall by the water
-relief.lane(m,[(374,316,3.12),(385,300,3.15),(423,261,3.16),(449,235,3.22),(475,208,3.57),(498,184,3.19)],4.8,base=1.85)
-
+for x,z,X,Z in [(267,297,277,293),(289,278,302,277),(359,262,364,257),(393.8,228.34,397.94,224.95)]:
+ planting(x,z,X,Z,4.71 if z==228.34 else 4.15,round(hypot(X-x,Z-z)*.44)+1,1.8,1)
+# Palms and an understory strip on the gate side of the waterside walk.
 m.group('13 - Green terraces')
 for i in range(16):
- x=356+i*7.6;z=314-i*7.79
- if 424<x<446:continue
- r=R(1.35,2.6);blob(x,2.59 if x-z<215 else 3.04,z if x-z<215 else z+3,r,r*.77,r*1.2,C(['#888c77','#9e937f','#9b9d8d','#b6b192']),6)
- if i%2==0 and x<399:palm(x+7,2.5,z+4,R(14,18))
-for i in range(12):
- x=364+i*8.6;z=252.7-i*8.64
- if 385<x<406:continue
- tree(x,4,z,R(11,18))
+ if i in (9,10,11):continue
+ t=94.2
+ x,z=garage.xy(t,724+i*5.4)
+ r=R(1.35,2.6)
+ blob(x,3.36,z,r,r*.77,r*1.2,C(['#658849','#4A793E','#719B4B','#789D4B']),6)
+ if i in (0,4,8):palm(x,3.04,z,R(15,19))
+# Follow the hillside, keeping the full width of the street free at the bend.
+for x,z,y in [(364.61,253.31,5.74),(374.22,245.68,4.68),(383.84,238.06,4.11),
+              (407.18,209.68,4),(414.28,199.54,4),(421.35,189.37,4),
+              (428.41,179.19,5.67),(435.4,168.94,6.45),(442.19,158.49,7.51),
+              (448.97,148.03,8.54)]:
+ tree(x,y,z,R(11,18))
+state=random.getstate()
+random.seed(71303)
+# A broken line of foliage on the hill side of the street, clear of the
+# turn and the traffic lanes. The wall base carries the walk below.
+for t,u,h in [(96,621.2,4.67),(119,618.7,5.33),(142,621.4,4.21),(155,622.9,4.41),
+               (163,622.4,6.29),(169,621.4,7.44),(186,618.6,7.46),(191,617.8,5.94),
+               (240,609.2,4.94),(251,607.2,5.83),(276,602.2,7.12),(296,598,8.31)]:
+ x,z=garage.xy(t,u)
+ tree(x,h,z,R(9.83,14.39))
+ for j in range(4):
+  r=R(1.17,2.1)
+  blob(x+R(-1.31,1.31),h+.36,z+R(-1.3,1.3),r,r*.91,r*1.22,C(['#77A555','#557D43','#6A944E']),5)
+random.setstate(state)
 for i in range(12):
  x=437+10*i;z=354-i*.32
  tree(x,1.44,362 if x>493 else z,R(10,20))
-for i in range(3):palm(392+5*i,2.2,361+i*2,R(14,23))
+for i in range(3):
+ x,z=garage.xy(92.1,783+i*13)
+ palm(x,3.04,z,R(14,20))
 for x,z,xx,zz,y,n,lo,hi in [
  (103,89,125,92,33,3,8,12),(119,151,125,152,18,3,10,15),
  (198,179,202,192,22,3,7,11),
@@ -969,8 +977,8 @@ random.setstate(state)
 # Small layered crowns break up the silhouette without changing the seeded layout.
 m.group('13 - Green terraces')
 for x,z,y,r in [(272,273,4,7),(248,291,4,5),(224,240,4,5),(285,277,6,6),
- (360,277,5,9),(300,268,5,7),(267,257,4,6),(275,250,6,8),(367,248,4,6),
- (371,265,4,7),(221,207,22,5),(238,198,22,4),(289,204,22,5),
+ (354,272,5,9),(300,268,5,7),(267,257,4,6),(275,250,6,8),(367,248,4,6),
+ (362.8,253,7.81,7),(221,207,22,5),(238,198,22,4),(289,204,22,5),
  (365,179,22,5),(392,192,22,5),(301,76,33,6),
  (273,143,27,5),(190,217,22,6),(210,201,18,7),(187,197,17,5),
  (242,146,27,5),(375,247,4,7),(278,140,27,4)]:
@@ -979,7 +987,7 @@ for x,z,y,r in [(272,273,4,7),(248,291,4,5),(224,240,4,5),(285,277,6,6),
   angle=j*D/5
   blob(x+.69*r*cos(angle),y+r*R(1.03,1.85),z+.69*r*sin(angle),r*.73,r*.71,r*.72,C(['#699844','#5f9a4c','#7c9c45','#438055']),6,.23,.71)
 # Pink flowering hedges on the square and by the two stair landings.
-for x,z,y in [(244,151,22.8),(273,152,22.8),(280,203,22.3),(318,280,8.8),(285,287,6.7),(351,283,4.4),(355,262,4.5)]:
+for x,z,y in [(244,151,22.8),(273,152,22.8),(280,203,22.3),(318,280,8.8),(285,287,6.7),(350.15,280,4.51),(355,262,4.5)]:
  for i in range(7):
   blob(x+R(-2,2),y+R(.4,1.1),z+R(-1,1),.82,.82,.83,C(['#d76d58','#f09e67','#ba5250']),5)
 # More irregular crowns along the west slope and the exposed retaining walls.

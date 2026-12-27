@@ -43,23 +43,18 @@ def build(m):
             turf(x-side*(.23+lane*.59),z,.045,.26,.211,white)
             turf(-side*(6.8-lane*.76),z,.05,.22,.209,'#F5D09B')
 
-    # Two terracotta D-zones, one sand pit at either end of the jumping runway.
     inside=loop(8.24,.178)
     for i,p in enumerate(inside):
-        m.tri((0,.178,z0),inside[i-1],p,'#D36549')
-    for s in (-1,1):
-        turf(-13.7, s*4.72, 2.0, 2.86, .205, '#F1D2A0')
-        turf(-13.7+s*.19, 0, .037, 6.6, .215, chalk)
-        turf(15.03, -.9+s*.23, 4.60, .038, .215, chalk)
-    turf(17.35,-.9,.88,.51,.222,'#E6C5A8')
+        m.tri((0,.178,z0),inside[i-1],p,'#C96047')
+    _d_areas(m,z0)
 
     # Natural turf. The school photograph shows very little contrast in the
     # grass. The training marks are deliberately faint and are interpretive.
     X,Z=12.60,7.80
-    paint='#D1D998'
+    paint='#C0CC8C'
     for i in range(14):
         turf(X*((2*i+1)/14-1),0,2*X/14,2*Z,.201,
-             ('#8FB55C','#94B85F')[i%2])
+             ('#83A758','#88AB5A')[i%2])
     def line(x,z,w,d):
         turf(x,z,w,d,.225,paint)
 
@@ -118,6 +113,100 @@ def build(m):
                                (dx+.094,y+.039,.11),(dx-.094,y+.039,.11),'#FAF8E4')
 
 
+def _d_areas(m,z0):
+    """The gate D has two back-to-back hoops per post. Nets are indicative.
+
+    The old school panorama predates the red/green infill. Compare the
+    2025 overhead outline and the relay picture in the 2026 festival album.
+    Local X here goes across the oval, positive toward the stand.
+    """
+    white,red,ink='#FFF6DF','#C9533E','#664387'
+    green,deep='#24896F','#297B67'
+    lw=.026
+
+    def rect(x,z,w,d,h=.223,c=white):
+        l,r,a,b=x-w/2,x+w/2,z-d/2,z+d/2
+        m.quad((l,h,a),(l,h,b),(r,h,b),(r,h,a),c)
+
+    def arc(x,r,start,end,y=.229,c=white,width=lw,n=20):
+        def at(i,k):
+            a=start+(end-start)*i/n
+            return x+k*cos(a),y,k*sin(a)
+        for j in range(n):
+            m.quad(at(j,r),at(j+1,r),at(j+1,r-width),at(j,r-width),c)
+
+    def fan(x,r,start,end,h,col):
+        def at(i):
+            a=start+(end-start)*i/16
+            return x+r*cos(a),h,r*sin(a)
+        for j in range(16):
+            m.tri((x,h,0),at(j+1),at(j),col)
+
+    def basket():
+        # A flat triangular truss carries a transparent board on each side.
+        m.box(0,.272,0,.26,.13,.24,'#484354')
+        m.box(0,.817,0,.097,1.11,.097,ink)
+        m.box(0,1.186,0,1.02,.052,.071,ink)
+        for s in (-1,1):
+            m.beam((0,1.365,0),(.491*s,1.19,0),.024,ink,4)
+            m.beam((.255*s,1.26,0),(.255*s,1.19,0),.018,ink,4)
+            with m.at(s*.50,1.218,0,s*pi/2):
+                for w,h,y,bar in ((.43,.34,0,.020),(.163,.119,-.042,.014)):
+                    for side in (-1,1):
+                        m.box(0,y+side*h/2,0,w,bar,.024,white)
+                        m.box(side*w/2,y,0,bar,h,.024,white)
+                m.box(0,-.094,.029,.077,.026,.067,red)
+            arc(s*.597,.064,0,2*pi,1.124,red,.018,12)
+            for k in range(6):
+                dx,dz=cos(k*pi/3),sin(k*pi/3)
+                m.beam((s*.597+dx*.056,1.12,dz*.056),
+                       (s*.597+dx*.039,1.01,dz*.039),.0055,white,3)
+
+    with m.at(15.37,0,z0+.11,pi/2):
+        # A full court, with the outer practice keys facing the curved lanes.
+        rect(0,0,6.80,3.53,.198,deep)
+        rect(0,0,6.36,3.37,.206,green)
+        rect(0,0,lw,3.36)
+        arc(0,.396,0,2*pi)
+        for s in (-1,1):
+            rect(0,s*1.68,6.39,lw)
+            with m.at(0,0,0,pi if s<0 else 0):
+                fan(3.395,1.54,-pi/2,pi/2,.201,deep)
+                rect(3.18,0,lw,3.35)
+                rect(2.518,0,1.29,1.079,.214,red)
+                rect(1.865,0,lw,1.1)
+                rect(4.002,0,1.076,.942,.213,red)
+                for k in (-1,1):
+                    rect(2.518,.54*k,1.296,lw)
+                    rect(3.046,1.498*k,.253,lw)
+                    rect(4.002,.473*k,1.075,lw)
+                arc(1.865,.404,0,2*pi)
+                arc(2.912,1.513,pi/2,3*pi/2)
+                arc(4.53,.484,-pi/2,pi/2,n=12)
+                with m.at(3.464,0,0):
+                    basket()
+
+    # Two equal green rectangles, with attack lines and open, fine mesh.
+    for s in (-1,1):
+        with m.at(-15.77,0,z0-.25+2.35*s,pi/2):
+            rect(0,0,4.24,2.29,.201,deep)
+            rect(0,0,4.016,2.012,.208,green)
+            rect(0,0,.021,2)
+            for side in (-1,1):
+                rect(0,side,4.024,.024)
+                rect(2*side,0,.024,1.988)
+                rect(.667*side,0,.022,1.988)
+                m.beam((0,.203,1.203*side),(0,1.02,1.203*side),.026,'#33798C')
+                m.box(0,.451,1.203*side,.09,.485,.091,'#285977')
+                m.box(0,.97,1.003*side,.017,.426,.017,red)
+            for k in range(-13,14):
+                m.box(0,.78,k*.083,.009,.302,.009,'#374C4A')
+            for k in range(5):
+                m.box(0,.636+k*.075,0,.012,.011,2.18,'#465555')
+            m.box(0,.969,0,.022,.038,2.435,white)
+            m.box(0,.628,0,.016,.017,2.402,'#C8C4AE')
+
+
 def _grandstand(m):
     """Small bank of yellow seats with three fabric peaks and two low wings."""
     cream, shadow, metal = '#F4EEE1', '#666F70', '#B6B8AE'
@@ -136,10 +225,16 @@ def _grandstand(m):
             x=(seat-18)*.214
             l,r=x-.093,x+.093
             m.quad((l,ht+.054,z+.103),(r,ht+.054,z+.103),
-                   (r,ht+.054,z-.09),(l,ht+.054,z-.09),'#EDAC43')
+                   (r,ht+.054,z-.09),(l,ht+.054,z-.09),'#E6AF63')
             m.quad((l,ht,z-.09),(r,ht,z-.09),
-                   (r,ht+.24,z-.126),(l,ht+.24,z-.126),'#FFCA56')
+                   (r,ht+.24,z-.126),(l,ht+.24,z-.126),'#F8CA7C')
     m.box(0,.235,-9.53,9.15,.28,.096,cream)
+    # In front of the first row the festival group photo shows a pale
+    # upper rail with slender vertical balusters.
+    for h in (.475,.704):
+        m.box(0,h,-9.522,8.30,.026,.026,'#BCCACB')
+    for i in range(-30,31):
+        m.box(i*.138,.537,-9.522,.016,.331,.018,'#94ACAF')
     for s in (-1,1):
         x=4.59*s
         m.beam((x,.32,-9.57),(x,1.866,-11.93),.079,cream,n=4)

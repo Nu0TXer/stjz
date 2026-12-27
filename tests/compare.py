@@ -17,6 +17,7 @@ series=parser.add_mutually_exclusive_group()
 series.add_argument('--terrain',action='store_true',help='compare the hillside paths to bf84c65')
 series.add_argument('--access',action='store_true',help='compare campus entrances and connecting paths to c1b6cc9')
 series.add_argument('--grade',action='store_true',help='compare court grade, garage and pool details')
+series.add_argument('--track',action='store_true',help='compare the athletics field and approaches to f650c79')
 series.add_argument('--coast',action='store_true',help='compare campus and coastal views to e7e549c')
 parser.add_argument('model',nargs='?',help='override the reference GLB')
 args=parser.parse_args()
@@ -46,17 +47,21 @@ elif args.access:
         9: [166,26,382,.655,.93,73,43],        # Staff residence to west campus
         10: [78,15,471,.25,.67,22,12],         # Lakeside steps
     }
-elif args.coast or args.grade:
+elif args.coast or args.grade or args.track:
     BASE='e7e549ccc802b15f480b33d64913a2c660ca647c'
     BASE_SHA256='3ebbd2fe10d04b5500588fb69b6b2157e3de0184fa58831033312c481b97ea1b'
     # Use the same camera data as the offline "start here" links.
     if args.grade:
         BASE='pre-grade'
         BASE_SHA256='c577a82e5d713340afcc8ca42c79116572afd99f2428d9b40a76167a0ea12b0d'
-    html=(ROOT/'previews'/('grade' if args.grade else 'coast')/'index.html').read_text('utf8')
+    if args.track:
+        BASE='f650c79c90642e64ecbb6006f4975e29f82b5951'
+        BASE_SHA256='781851ffb3151903ae1ab6014a7a131fa5e3cd5ad8cb6e8f4f8ac6333f26aefb'
+    gallery='track' if args.track else ('grade' if args.grade else 'coast')
+    html=(ROOT/'previews'/gallery/'index.html').read_text('utf8')
     data=html.split('<script type="application/json" id="views">')[1].split('</script>')[0]
     cameras={int(i):values for i,values in json.loads(data).items()}
-    assert list(cameras)==list(range(1,7 if args.grade else 11)) and all(len(values)==7 for values in cameras.values())
+    assert list(cameras)==list(range(1,dict(grade=7,track=10,coast=11)[gallery])) and all(len(values)==7 for values in cameras.values())
 if cameras:
     VIEW_IDS=tuple(cameras)
 else:
@@ -66,6 +71,8 @@ else:
 CACHE=ROOT/'work'/('coast' if args.coast else 'review')/f'{BASE[:7]}.glb'
 if args.access:
     CACHE=ROOT/'work'/'refine41'/'stjz.glb'
+if args.track:
+    CACHE=ROOT/'work'/'track26'/'f650c79.glb'
 
 
 def previous_model():
@@ -89,6 +96,10 @@ def previous_model():
             data=cached.read_bytes()
             if hashlib.sha256(data).hexdigest()==BASE_SHA256:
                 return data
+    if args.track and not (ROOT/'.git').exists():
+        # An unpacked archive may sit inside another repo. Never read the
+        # enclosing history. Keep the bundled baseline and retake the new views.
+        return None
     try:
         data=subprocess.check_output(['git','show',f'{BASE}:stjz.glb'],cwd=ROOT)
     except (OSError,subprocess.CalledProcessError) as exc:
@@ -118,6 +129,7 @@ if args.access:folder='access'
 if args.terrain:folder='terrain'
 if args.coast:folder='coast'
 if args.grade:folder='grade'
+if args.track:folder='track'
 out=ROOT/'previews'/folder
 out.mkdir(exist_ok=True,parents=True)
 with serve() as url, sync_playwright() as p:
@@ -128,7 +140,7 @@ with serve() as url, sync_playwright() as p:
     page.wait_for_function('!!g')
     if not page.evaluate("scenes[22]?.name==='五一楼' && scenes[23]?.name==='一二九楼'"):
         raise SystemExit('Rebuild dist with the 五一楼 and 一二九楼 cameras before replacing any comparison images.')
-    if (args.access or args.coast) and not page.evaluate("document.title.startsWith('海关顶41号') && scenes[6]?.name==='仲和堂'"):
+    if (args.access or args.coast or args.track) and not page.evaluate("document.title.startsWith('海关顶41号') && scenes[6]?.name==='仲和堂'"):
         raise SystemExit('Rebuild dist with the current campus and Zhonghe Hall names before capturing these views.')
     batches=([('before',old,VIEW_IDS[:2]),('before',garage_baseline(),VIEW_IDS[2:])]
              if args.grade else [('before',old,VIEW_IDS)])

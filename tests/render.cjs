@@ -22,12 +22,18 @@ const readme=fs.readFileSync('README.md','utf8')
 const screenshots=Array.from(readme.matchAll(/!\[[^\]]*\]\((previews\/[^)]+)\)/g),m=>m[1])
 for(const id of ['33','34','06','07'])assert.ok(screenshots.includes('previews/tour-'+id+'.jpg'))
 for(const file of screenshots)assert.ok(fs.statSync(file).size>0,file)
-const grade=fs.readFileSync('previews/grade/index.html','utf8')
-const views=JSON.parse(grade.split('id="views">')[1].split('</script>')[0])
-for(const [id,[x,y,z,a,e,w,h]] of Object.entries(views)){
- const file='previews/grade/after-'+id.padStart(2,'0')+'.webp'
- const params=[(x-320)/4.8,y/4.8,(z-185)/4.8,a,e,w,h].map(n=>+n.toFixed(6))
- assert.ok(screenshots.includes(file) && readme.includes('('+file+')](https://nu0txer.github.io/stjz/#v3/0,1,'+params.join(',')+')'),file)
+for(const hash of ['','#05','#07','#09'])assert.ok(readme.includes('(previews/track/index.html'+hash+')'))
+for(const folder of ['grade','track']){
+ const html=fs.readFileSync('previews/'+folder+'/index.html','utf8')
+ const views=JSON.parse(html.split('id="views">')[1].split('</script>')[0])
+ for(const [id,[x,y,z,a,e,w,h]] of Object.entries(views)){
+  const file='previews/'+folder+'/after-'+id.padStart(2,'0')+'.webp'
+  const params=[(x-320)/4.8,y/4.8,(z-185)/4.8,a,e,w,h].map(n=>+n.toFixed(6))
+  const url='https://nu0txer.github.io/stjz/#v3/0,1,'+params.join(',')
+  assert.ok(readme.includes(']('+url+')'),folder+' view '+id)
+  if(folder==='track' && ['4','8'].includes(id))continue
+  assert.ok(screenshots.includes(file) && readme.includes('('+file+')]('+url+')'),file)
+ }
 }
 const gallery=fs.readFileSync('previews/compare/index.html','utf8')
 const ids=Array.from(gallery.matchAll(/\['(\d\d)','/g),m=>m[1])
@@ -35,12 +41,13 @@ assert.equal(new Set(ids).size,32)
 for(const id of ids){
  for(const sign of ['before','after'])image('compare/'+sign+'-'+id+'.webp')
 }
-const sets={terrain:4,access:10,coast:10,grade:6}
+const sets={terrain:4,access:10,coast:10,grade:6,track:9}
 for(const [folder,count] of Object.entries(sets)){
  if(folder!=='terrain'){
   const html=fs.readFileSync('previews/'+folder+'/index.html','utf8')
   const numbers=Array.from(html.matchAll(/\['(\d\d)','/g),m=>Number(m[1]))
   assert.deepEqual(numbers,Array.from({length:count},(_,i)=>i+1),folder)
+  if(folder==='track')assert(html.includes('/commit/f650c79c90642e64ecbb6006f4975e29f82b5951'))
   if(folder==='coast')assert(html.includes('/commit/e7e549ccc802b15f480b33d64913a2c660ca647c'))
  }
  for(let i=1;i<=count;i++){
@@ -54,4 +61,4 @@ for(let i=0;i<scenes.length;i++){
  image(name);image('fallback/'+name)
 }
 for(let i=0;i<4;i++)image('light-'+i+'.webp')
-console.log(`Checked ${scenes.length} view pairs, 4 light studies, ${ids.length} gallery pairs, ${sets.terrain} terrain pairs, ${sets.access} access pairs, ${sets.coast} coast pairs and ${sets.grade} grade pairs.`)
+console.log(`Checked ${scenes.length} view pairs, 4 light studies, ${ids.length} gallery pairs, ${sets.terrain} terrain pairs, ${sets.access} access pairs, ${sets.coast} coast pairs, ${sets.track} track pairs and ${sets.grade} grade pairs.`)

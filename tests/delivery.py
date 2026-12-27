@@ -14,9 +14,15 @@ for line in targets:
   assert not any(f.startswith(('work/','private/','.git/','delivery/')) for f in z.namelist())
   if name=='stjz-project.zip':
    for required in ('stjz.glb','stjz.blend','docs/山海与水岸.md','src/upstream.py','src/waterfront.py',
+                    'src/trackside.py','tests/trackside.py','docs/运动场与影像.md','previews/track/index.html',
+                    'previews/track/before-01.webp','previews/track/after-09.webp',
                     'src/garage.py','docs/水池与车库.md','previews/grade/after-06.webp',
                     'previews/grade/index.html','previews/grade/after-01.webp','previews/grade/after-02.webp','previews/coast/index.html','previews/coast/after-01.webp','previews/coast/after-10.webp','tests/views.py','tests/catalog.py','docs/实拍复核.md','docs/空间复核.md','docs/天梯复核.md','src/heritage.py','src/residences.py','src/guoying.py','docs/建筑清单.md','tests/buildings.py','tests/footprints.py','docs/footprints.json','previews/buildings.html','previews/buildings.jpg','previews/plan-zoom.webp','previews/inscription.webp','previews/compare/after-30.webp','previews/locations.html','previews/staff.webp','previews/activity.webp','src/atlas.py','tests/atlas.py','previews/compare/after-26.webp','docs/近期航拍.md','src/ridge.py','src/chuntao.py','src/flags.py','previews/31.webp','previews/32.webp','previews/33.webp','previews/34.webp','previews/terrain/after-03.webp','src/relief.py','tests/terrain.py','tests/entrances.py','previews/access/index.html','previews/access/after-10.webp','docs/台阶与入口.md','docs/山路与高差.md','previews/30.webp','previews/compare/after-31.webp','dist/index.html','docs/tour.json','tests/landmarks.py','.github/workflows/pages.yml'):
     assert required in z.namelist()
+   for idx in range(1,10):
+    for side in ('before','after'):
+     filename=f'previews/track/{side}-{idx:02}.webp'
+     assert z.read(filename)==(ROOT/filename).read_bytes(),filename
    assert len(json.loads(z.read('docs/tour.json'))['route'])==34
    assert not any('evidence/' in f or f.endswith(('.htm','.mp4','.jpeg')) for f in z.namelist())
    print('project',len(z.namelist()),'members, SHA-256 ok')
@@ -29,7 +35,7 @@ for line in targets:
      errors=listen(t)
      t.goto((Path(temp)/'index.html').as_uri()); t.wait_for_function('!!g && !flat')
      assert t.title()=='海关顶41号 · 汕头市金山中学'
-     for scene,label in [(6, '仲和堂'), (25, '百步梯'), (30, '春涛园'), (17, '观海平台'),
+     for scene,label in [(6, '仲和堂'), (7, '景观天桥'), (8, '运动场'), (25, '百步梯'), (30, '春涛园'), (17, '观海平台'),
                          (31, '书锐天象厅'), (32, '旗杆'), (33, '校门侧坡'), (34, '仲和堂前坡道')]:
       t.locator('#all').click()
       t.locator('#menu').get_by_role('button',name=label,exact=True).click()
@@ -38,5 +44,5 @@ for line in targets:
      stats=json.loads((ROOT/'docs'/'stats.json').read_text('utf8'))
      assert t.evaluate('scenes.length===35 && g.stats.triangles')==stats['runs'][0]['initial']['triangles']
      assert not errors,errors
-     print('pages archive SHA-256, offline WebGL and eight campus views passed')
+     print('pages archive SHA-256, offline WebGL and ten campus views passed')
      b.close()

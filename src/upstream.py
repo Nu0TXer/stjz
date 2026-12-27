@@ -6,7 +6,7 @@ at its neck. The inclined path and all vertical dimensions are inferred.
 """
 from math import hypot
 from random import Random, getstate, random, seed, setstate
-from relief import cross_sections, lane, slope
+from relief import CREEK, cross_sections, lane, slope
 
 # The longitudinal datum at the first bend is shared with relief.CREEK.
 ROAD=[(495,140,4.62),(549.1,136.6,4.67),(577.2,129,4.79),
@@ -47,20 +47,10 @@ def _dry_shore(m,tree,blob,plate):
           2.98,1.11,'#88A957','#897D66',shade_edges=11)
     # Match the seed position of the previous, more finely divided bank.
     for _ in range(5):random()
-    def shore(wet,dry):
-        last=None
-        for (x,z,y),(a,b,h) in zip(wet,dry):
-            row=[(x,y-.65,z),(x,y+.07,z),(x+.32*(a-x),y+.35,z+.32*(b-z)),
-                 (a,h,b),(a,1.27,b)]
-            if last:
-                for j,col in enumerate(('#6D776B','#9E9B81','#88A95C','#778F53')):
-                    m.quad(last[j],row[j],row[j+1],last[j+1],col)
-            last=row
-    top=[(x,z,2.28) for x,z in POND[-4:]+POND[:1]]
-    lip=[(558.4,127.8,2.96),(523,131.72,3.14),(509.2,132,3.05),
-         (501.1,130.26,2.95),(497.6,124.1,2.79)]
-    shore(top,lip)
-    plate([(496,118)]+[(x,z) for x,z,h in reversed(lip)]
+    # Anchor the earthfill slightly inside the outer shoulder. The top of
+    # the sloping bank itself is shared all the way around the pond.
+    lip=[(558.4,127.8),(523,131.2),(509.2,131.5),(501.1,130.26),(497.6,124.1)]
+    plate([(496,118)]+list(reversed(lip))
           +[(564,127),(556,135),(492,139)],2.85,1.13,'#83A75B','#859064')
     lane(m,TRACK_PATH,3.16,'#D1C6A9',base=1.8,curb=False)
     lane(m,BANK_PATH,3.14,'#D1C6A9',base=1.86,curb=False)
@@ -78,13 +68,63 @@ def _dry_shore(m,tree,blob,plate):
     m.group('01 - Terrain')
 
 
+def _pond_edge(m):
+    """A light masonry turn below the hill, then an irregular planted bank.
+
+    Close the vertical edge of the water even between trees. Without this
+    lip, parts of the water plane stood proud of the surrounding land.
+    Both ends of the dam share the exact sections of the adjoining banks.
+    """
+    rng=Random(542611)
+    crest=(2.79,3.12,3.85,4.94,5.21,5.14,4.94,4.74,4.50,4.06,3.66,3.26)
+    # At the road, align the bank behind the crest with the dry fill.
+    # Closing the ring also closes both mitres, avoiding separate caps.
+    dam={-4:(2.96,4.87),-3:(3.14,3.85),-2:(3.05,3.73),-1:(2.95,3.55)}
+    path=[(*p,2.28) for p in POND[-1:]+POND+POND[:1]]
+    frames=cross_sections(path)[1:-1]
+    for i,(x,y,z,nx,nz) in enumerate(frames):
+        h=crest[i] if i<len(crest) else rng.uniform(3.04,3.66)
+        dist=min(hypot(x-POND[j][0],z-POND[j][1]) for j in (i-1,(i+1)%len(POND)))
+        width=min(4.87,.42*dist)
+        if i==0:
+            width=3.43
+        h,width=dam.get(i-len(POND),(h,width))
+        stone=i<=11
+        def at(d,level):
+            return (x+nx*d,level,z+nz*d)
+        # An inward toe buries the edge of each water triangle. The crest
+        # is set back further on the natural stretches of shoreline.
+        row=[at(.15,1.50),at(.15,2.31),at(-.24 if stone else -.54,h-.18),
+             at(-.14 if stone else -.61,h),at(-.84 if stone else -.92,h),
+             at(-width,h-.16),at(-width,1.38)]
+        if i==0:
+            start=row
+        if i:
+            palette=('#747F69','#9F9C86','#C8C1A8','#D5CBB2','#8CA05D','#7B9251') if stone else (
+                    '#6D7868','#7F8B65','#9C9D74','#90A45C','#7C9D55','#6B8952')
+            for j,col in enumerate(palette):
+                m.quad(prev[j],row[j],row[j+1],prev[j+1],col)
+            if stone:
+                a,b=prev[3],row[3]
+                # Fine vertical joints divide the stone courses at the bend.
+                n=max(1,round(hypot(a[0]-b[0],a[2]-b[2])/3.1))
+                for j in range(n):
+                    f=(j+.45)/n
+                    def between(k):
+                        return tuple(v*(1-f)+w*f for v,w in zip(prev[k],row[k]))
+                    m.beam(between(1),between(2),.028,'#8F8E7C',4)
+        prev=row
+    for j,col in enumerate(palette):
+        m.quad(prev[j],start[j],start[j+1],prev[j+1],col)
+
+
 def _dam(m):
     # Use continuous segments instead of overlapping box tops at bends.
     prev=None
     # After the last visible bend the old alignment disappears into the
     # forested shoulder. Carry the deck into the cut, beyond the test line.
     road=ROAD+[(810.1,117.3,7.58)]
-    for x,y,z,nx,nz in cross_sections(road):
+    for x,y,z,nx,nz in cross_sections([(*CREEK[-2],4.78)]+road)[1:]:
         def pt(w,dy):
             return (x+nx*w,y+dy,z+nz*w)
         row=[pt(-7,-5.8),pt(-7,.03),pt(-5.45,.03),pt(-5.45,-.03),
@@ -154,11 +194,22 @@ def build(m,tree,blob,plate,way):
         slope(m,crestline,foot)
     # No implied channel or grille through this stretch of road.
     _dry_shore(m,tree,blob,plate)
+    _pond_edge(m)
+    def interior(a,b):
+        # Keep even the ends of the small highlights inside the pool.
+        inside=False
+        for k,(X,Z) in enumerate(POND):
+            A,B=POND[k-1]
+            if (Z>b)!=(B>b) and a<X+(A-X)*(b-Z)/(B-Z):
+                inside=not inside
+        return inside
     for i in (3,6,7,20,27,40,53,56):
         x,z=POND[i]
         for j in range(6):
-            w=rng.uniform(1.5,5.5)
-            m.box(x+rng.uniform(-3,3),2.342,z+rng.uniform(-3,3),w,.046,.21,'#75AFA2')
+            w=rng.uniform(1.5,4.5)
+            u,v=x+rng.uniform(-3,3),z+rng.uniform(-3,3)
+            if all(interior(u+q*w,v) for q in (-.5,0,.5)):
+                m.box(u,2.342,v,w,.046,.21,'#75AFA2')
 
     m.group('13 - Green terraces')
     for j,(a,b) in enumerate(zip(POND,POND[1:])):
@@ -171,7 +222,14 @@ def build(m,tree,blob,plate,way):
             x=a[0]+t*dx+dz/dist
             z=a[1]+t*dz-dx/dist
             r=rng.uniform(1.24,2.82)
-            blob(x,2.42,z,r,r*.87,r*.85,rng.choice(['#5A884C','#749553','#659553','#528149']),5)
+            if j<11:
+                # The visible light wall on the hillside is not a row of
+                # bushes in the water. Keep the shrubs behind its coping.
+                x+=dz/dist*1.91
+                z-=dx/dist*1.91
+                r*=.77
+            blob(x,2.87 if j<11 else 2.72,z,r,r*.87,r*.85,rng.choice(
+                ['#5A884C','#749553','#659553','#528149']),5)
     for x,z in ((488,117),(509,79),(541,84),(551,72),(556,50),(551,42),
                 (551,26),(566,7),(589,5),(615,45),(620,54),(620,63),(628,46),
                 (644,41),(651,47),(672,55),(689,46),(716,51),(740,62),

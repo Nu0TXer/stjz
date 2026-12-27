@@ -4,7 +4,7 @@ The 2025 pan separates the staff flats, wooded shoulder and lakeside blocks.
 The exact courtyard, bank curvature and level changes are inferred. See docs.
 """
 from math import sin, cos, pi, exp, hypot, atan2
-from random import Random, getstate, setstate, seed
+from random import Random, random, getstate, setstate, seed
 
 
 CHALK = '#f4ecdc'
@@ -174,16 +174,17 @@ def _west(m, tree, block, plate, way, steps):
     """Two shores of the long pond west of the main entrance, in the map frame."""
     m.group('01 - Terrain')
     box=m.box
-    # 527201454 is continuous under the west and main approaches. The last
-    # stations fan out under the footbridge channel instead of ending short.
+    # Split way 527201454 at the outside edge of the low bridge. The
+    # two visible water levels are separate. Hidden drains are unknown.
     bank=[(60,530),(69,522),(84,507),(105,489),(119,482),(152,469),
           (166,476),(179,476),(201,457),(232,430),(242,403),(271,371),
           (309,317),(336,320),(345,311),(351,305)]
-    pool=bank+[(356,305),(358,311),(351,332),(313,366),(286,391),
+    pool=bank[:-2]+[(337.18,313.02),(360.08,330.02),(351,332),(313,366),(286,391),
                (234,435),(194,490),(185,498),(181,519),(170,541),
                (144,553),(123,558),(103,563),(84,581),(72,601),
                (49,627),(31,614),(45,596),(61,591),(67,559)]
-    plate(pool,1.92,-5,'#418B84','#79988A')
+    plate(pool,1.65,-5,'#396F68','#79988A')
+    for _ in range(2): random()
     plate(bank+[(304,300),(233,334),(198,330),(144,331),(82,365),
                 (32,403),(-7,447),(-14,600)],4.34,-4,'#82A261','#858474')
     # The road follows way 519262166 past the lake. Join CREEK on the
@@ -205,7 +206,7 @@ def _west(m, tree, block, plate, way, steps):
     for i in range(30):
         x=91+18*sin(i*2.78)+i*2.24
         z=550-.43*x+17*cos(2.6*i)
-        m.tri((x,2,z),(x+8,2,z-3.3),(x+8,2,z-3.8),'#76B4AC')
+        m.tri((x,1.68,z),(x+8,1.68,z-3.3),(x+8,1.68,z-3.8),'#76B4AC')
     # The June 2025 image shows the two arms running towards the water,
     # with a pale return on the uphill side and a gap to the red roofs.
     m.group('14 - West campus / rebuilt dormitory terrace')

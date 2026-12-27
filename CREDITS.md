@@ -10,4 +10,6 @@
 
 西校区相对朝向还对照了 Esri World Imagery 的局部影像，核对时标注为 Vantor Vivid Advanced Shantou，影像日期为 2025 年 6 月 10 日。东区与北侧另取局部影像辨认屋面，未核准这几处的拍摄日期。新版对照了校门车行桥、上游水塘和近岸的 2025 年 6 月图层记录，[山海与水岸](docs/山海与水岸.md)列出分处查询及地图路径编号。影像只作目视参照。[园名石与山路的照片、地图和文字来源](docs/山路与高差.md)另列。详见[建筑清单](docs/建筑清单.md)。参见[西区来源和判读限制](docs/西校区与山海.md)与[全校位置复核](docs/空间复核.md)。
 
+2026 年 12 月复核运动场时参看了 [Esri World Imagery 来源图层](https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/4)所列的 Vantor 影像、[学校第三十一届创造节图文](https://mp.weixin.qq.com/s/Cn3_Yql3sqF4C66CsBhWFA)、[塔山航拍](https://www.bilibili.com/video/BV1ismtBdE7L/?t=263)与[礐石航拍](https://www.bilibili.com/video/BV1p4xt6UEmx/?t=54)。[运动场与影像](docs/运动场与影像.md)分列影像日期、场地反馈和模型推定。九组对照均用工程模型渲染，未收录现场照片、在线地图或视频帧。
+
 本作品为校友视角的独立创作，未使用学校官方徽标，不代表校方发布。项目未擅自对用户原有作品指定开源许可。正式公开仓库前，由权利人决定代码、模型和预览的许可范围。

@@ -23,12 +23,12 @@ import waterfront
 # Keep intermediate landings and the two ends of each connecting path.
 # The fourth field counts modelled treads on the incoming segment.
 BRIDGE = [
-    (410.8, 204, 24.6, 0), (424, 203.3, 24.6, 0), (432, 202.5, 24.6, 0),
-    (440.8, 200.3, 19.49, 13), (444.6, 199, 19.49, 0),
-    (453.8, 190.55, 14.41, 13), (458, 189.8, 14.41, 0), (461.4, 191.7, 14.41, 0),
-    (466.9, 198.1, 8.47, 15), (469.6, 201.1, 8.47, 0),
-    (475.2, 207.9, 3.57, 13), (476.6, 209.33, 3.57, 0),
-    (479.0, 211.73, 3.57, 0),
+    (410.8,204,24.6), (424.55,205.45,24.6), (427.475,203.975,24.6),
+    (435.12,200.12,19.45,17), (438.85,198.25,19.45),
+    (446.725,194.675,14.45,17), (449.44,193.44,14.45),
+    (450.87,190.63,14.45), (454.98,191.07,14.45),
+    (464.47,192.08,8.38,20), (468.68,192.53,8.38),
+    (469.375,196.895,8.38), (470.84,206.10,3.54,16), (471.13,207.93,3.54),
 ]
 BAIBU = [
     (47.2, 152.4, 18.2, 0), (53.65, 150.85, 20, 17),
@@ -63,7 +63,11 @@ ROUTES.update(
                 (314.9,271.3,11.99),(320.6,268.8,13.22),(325.4,267.9,14.01),(335,268.2,14.02)]),
     APRON=(1, [(396, 207, 24.58), (403, 205, 24.59), (411, 204, 24.6)]),
     BRIDGE=(7, BRIDGE),
-    TRACK=(2, [(479.03,211.76,3.64),(479.6,212.33,3.82),(481,213.73,3.82)]),
+    APRON_TRACK=(1,[(471.13,207.93,3.54),(473.1,209.9,3.54),(476.965,213.765,3.63)]),
+    TRACK=(2, [(476.965,213.765,3.63),(477.5,214.3,3.82),(479,215.8,3.82)]),
+    PROMENADE=(1,[(374,316,3.12),(383,303,3.21),(403,280,3.29),
+                  (425,258,3.39),(453,230,3.52),(473.1,209.9,3.54),
+                  (485,198,3.41),(498,184,3.19)]),
     BAIBU=(33, BAIBU),
     LAB=(33, [(70.8, 146.72, 23.71), (71.67, 150.63, 23.71), (76.4, 170.2, 23.71)]),
     LAB_STEPS=(33, [(64.3,164,18.25),(72.55,162.32,23.62,9),(74.24,161.93,23.71)]),
@@ -233,10 +237,10 @@ def check_garage(model):
     # Follow the traffic in the same direction as the user's track-side view.
     # Compare with the *export*, including the bridge, base terrain and planting.
     ground=Surface(model,tuple(model))
-    path=[(201,633,4.69),(205,641.7,4.67),(212,648,4.62),(219,650.45,4.53),
-          (227,651,4.22),(235,651,3.74),(245,651,2.89),(256,651,1.93),
-          (268,651,.94),(280,651,.12),(290,651,-.24),(297,651,-.32),
-          (319,651,-.32)]
+    path=[(201,634,4.69),(204.6,640.7,4.66),(211.5,645.8,4.59),
+          (219,647.4,4.49),(228,648.2,4.17),(240,649.7,3.45),(252,651,2.55),
+          (268,651,1.31),(282,651,.34),(294,651,-.18),(302,651,-.32),
+          (314,651,-.32),(323,651,-.32)]
     route=[((a+b)/2,(b-a)/2,h) for a,b,h in path]
     frames=relief.cross_sections(route)
     count=0
@@ -256,13 +260,13 @@ def check_garage(model):
                 raise AssertionError(('obstruction',r,p[j],gr[k],h[j,k]))
             count+=len(p)
     # A physical entrance has a roof beyond the mouth and a road below it.
-    _,h=ground.hits(np.array([[(t+u)/2,(u-t)/2] for t in (299,302,306,314)
+    _,h=ground.hits(np.array([[(t+u)/2,(u-t)/2] for t in (303,306,314,322)
                               for u in (647,651,655)]))
     assert np.isclose(h,2.9,atol=.01).any(axis=1).all(), 'Missing garage ceiling'
     # No legacy water plane, even underneath the carriageway.
     for u in range(639,670,2):
-        _,h=ground.hits(np.array([[(t+u)/2,(u-t)/2] for t in range(220,329)]))
-        for level in (1.96,2.085):
+        _,h=ground.hits(np.array([[(t+u)/2,(u-t)/2] for t in range(239,329)]))
+        for level in (1.96,1.974,2.085):
             assert not np.isclose(h,level,atol=.0001).any(), ('old creek',u,level)
     print(f'Garage: 13 profiles, {count} probes, fall 4.69 to -0.32, clear through portal')
 
@@ -338,6 +342,14 @@ def check(model, vegetation=False):
             top = hits.max(axis=1, initial=-np.inf) - points[:, 2]
             # Up to .4 for a curb at a junction or a single shared stair edge.
             buried = top > .4
+            if name=='LOWER_LANE':
+                # The outside footpath passes through the central opening of
+                # the scenic-area gate. Its lintel is overhead. Require a
+                # clear passage as well as a walkable surface under the gate.
+                t=points[:,0]-points[:,1]
+                u=points[:,0]+points[:,1]
+                opening=(abs(t-39.5)<2.5)&(abs(u-721.5)<2.7)
+                buried[opening]=((hits-target>.4)&(hits-target<7)).any(1)[opening]
             for i in (0, -1):
                 limit = first_tread.get(tuple(points[i, :2]), -np.inf)
                 if top[i] + points[i, 2] <= limit:

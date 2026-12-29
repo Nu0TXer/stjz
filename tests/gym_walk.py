@@ -1,0 +1,83 @@
+"""Trace the two pitches, sloped forecourt and gym stairs on exported geometry.
+
++x points right as seen from the gym facing the first classroom block. All
+references are drawing units, independent of the model-building functions.
+"""
+import argparse
+from pathlib import Path
+
+import numpy as np
+
+from terrain import ROOT, Surface, meshes
+
+
+def plan(x,z,gym=False):
+    a = -.22 if gym else -2.93
+    c,s = np.cos(a),np.sin(a)
+    if gym:
+        x,z = 1.055*x,1.14*z
+    x0,z0 = (12,59) if gym else (5.5,154.4)
+    return np.array([x0+c*x+s*z,z0+c*z-s*x]).T
+
+
+def check(model):
+    surface = Surface(model,(1,3,13,20,28,33))
+    probes = 0
+
+    def floor(points,cap=22.4):
+        nonlocal probes
+        probes += len(points)
+        _,heights = surface.hits(points)
+        return np.where(heights<cap,heights,-np.inf).max(axis=1)
+
+    # Basketball backboard frames and volleyball posts. The two halves of
+    # the net must have a continuous high white tape, clear of any trees.
+    sports = Surface(model,(3,))
+    def fixture(x,z):
+        return sports.hits(plan(np.array(x),np.array(z)))[1].max(axis=1)
+
+    assert np.allclose(fixture([-17.195,9.915],[36.37]*2),23.25,atol=.085), 'backboards'
+    assert np.allclose(fixture([7.82,19.92],[61.0]*2),21.92,atol=.04), 'posts'
+    assert np.allclose(fixture(np.linspace(8,19.7,45),np.full(45,61.)),21.75,atol=.025), 'net'
+    for rows,cols in [((-15.93,8.65),(28.8,43.94)),((8.39,19.34),(50.7,71.3))]:
+        # End the unobstructed sample just inside the basket rims.
+        for z in np.linspace(*cols,71):
+            if abs(z-61)<.1:
+                continue
+            y = floor(plan(np.linspace(*rows,53),z),25)
+            assert np.all((y>18.23)&(y<18.36)), ('playing area',z,y.min(),y.max())
+
+    for x in np.linspace(-25,3,15):
+        z = np.linspace(48.45,66.35+.395*x,460)
+        y = floor(plan(x,z))
+        assert abs(y[0]-18.21)<.04 and abs(y[-1]-17.23)<.045, ('ends',x,y[[0,-1]])
+        assert abs(np.diff(y)).max()<.12 and y.min()>17.14, ('grade',x,y.min(),y.max())
+
+    # Walk from the undercroft, past the noticeboard, across the drain and
+    # around the bend. A centreline alone missed the old raised corner.
+    for offset in np.linspace(-.68,.68,7):
+        for a,b in [((offset,10),(offset,26)),((18.83+offset,28),(18.83+offset,48.4)),
+                    ((-23,48.11+offset),(20,48.11+offset)),((5.6+offset,50),(5.6+offset,67))]:
+            y = floor(plan(*np.linspace(a,b,401).T))
+            assert y.min()>18.13 and y.max()<18.39 and abs(np.diff(y)).max()<.14, (a,b,y.min(),y.max())
+        a,b = np.array([-9.8,89.4]),np.array([-24.1,73.5])
+        normal = np.array([15.9,-14.3])/np.linalg.norm(b-a)
+        # Check the same headroom as the gate walk under the tree canopy.
+        y = floor(np.linspace(a,b,520)+normal*offset*2.15,17.23+2.55)
+        assert np.allclose(y,17.23,atol=.105), ('ring bend',offset,y.min(),y.max())
+
+    for x in np.linspace(-11,11,11):
+        # End at the landing for the two lines aligned with the piers.
+        # The other nine continue between the piers to the three door bays.
+        stop = 20.28 if abs(abs(x)-4.74)<.73 else 19.36
+        y = floor(plan(x,np.linspace(30.2,stop,520),gym=True))
+        rise = np.diff(y)
+        assert .26<rise.max()<.32 and rise.min()>-.16 and (rise>.25).sum()==15, ('stairs',x)
+        assert abs(y[-1]-21.5)<.025 and abs(y[0]-17.23)<.15, ('landing',x)
+    print(f'Left basketball, right volleyball, 15 rises, {probes} ground probes passed')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('model',nargs='?',type=Path,default=ROOT/'stjz.glb')
+    check(meshes(parser.parse_args().model))

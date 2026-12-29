@@ -14,6 +14,7 @@ VIEW_IDS=(15,1,4,11,12,8,13,2,7,14,16,17,18,19,20,21,22,23,24,3,9,25,26,27,28,29
 
 parser=argparse.ArgumentParser(description=__doc__)
 series=parser.add_mutually_exclusive_group()
+series.add_argument('--gym',action='store_true',help='compare the gym, court pair and campus approaches to e3e78c5')
 series.add_argument('--terraces',action='store_true',help='compare the forecourt and library walks to 7f7ace0')
 series.add_argument('--terrain',action='store_true',help='compare the hillside paths to bf84c65')
 series.add_argument('--access',action='store_true',help='compare campus entrances and connecting paths to c1b6cc9')
@@ -58,7 +59,7 @@ elif args.access:
         9: [166,26,382,.655,.93,73,43],        # Staff residence to west campus
         10: [78,15,471,.25,.67,22,12],         # Lakeside steps
     }
-elif args.coast or args.grade or args.track:
+elif args.coast or args.grade or args.track or args.gym:
     BASE='e7e549ccc802b15f480b33d64913a2c660ca647c'
     BASE_SHA256='3ebbd2fe10d04b5500588fb69b6b2157e3de0184fa58831033312c481b97ea1b'
     # Use the same camera data as the offline "start here" links.
@@ -68,11 +69,15 @@ elif args.coast or args.grade or args.track:
     if args.track:
         BASE='f650c79c90642e64ecbb6006f4975e29f82b5951'
         BASE_SHA256='781851ffb3151903ae1ab6014a7a131fa5e3cd5ad8cb6e8f4f8ac6333f26aefb'
-    gallery='track' if args.track else ('grade' if args.grade else 'coast')
+    if args.gym:
+        BASE='e3e78c51a08e0c86ac537e60103a0dbf176dc433'
+        BASE_SHA256='baaa114b7660857d78b1a025213de0b800b4f8ab122662dd264c8e11f1cf6e48'
+    counts = dict(grade=6,track=9,coast=10,gym=5)
+    gallery = next(name for name in counts if getattr(args,name))
     html=(ROOT/'previews'/gallery/'index.html').read_text('utf8')
     data=html.split('<script type="application/json" id="views">')[1].split('</script>')[0]
     cameras={int(i):values for i,values in json.loads(data).items()}
-    assert list(cameras)==list(range(1,dict(grade=7,track=10,coast=11)[gallery])) and all(len(values)==7 for values in cameras.values())
+    assert list(cameras)==list(range(1,counts[gallery]+1)) and all(len(values)==7 for values in cameras.values())
 if cameras:
     VIEW_IDS=tuple(cameras)
 else:
@@ -80,6 +85,8 @@ else:
     # Use a common, raised viewpoint that includes both platform positions.
     cameras[18]=[74,38.9,103,.95,.56,17,10.64]
 CACHE=ROOT/'work'/('coast' if args.coast else 'review')/f'{BASE[:7]}.glb'
+if args.gym:
+    CACHE=ROOT/'work'/'ridge30'/'before.glb'
 if args.access:
     CACHE=ROOT/'work'/'refine41'/'stjz.glb'
 if args.track:
@@ -107,7 +114,7 @@ def previous_model():
             data=cached.read_bytes()
             if hashlib.sha256(data).hexdigest()==BASE_SHA256:
                 return data
-    if (args.track or args.terraces) and not (ROOT/'.git').exists():
+    if (args.track or args.terraces or args.gym) and not (ROOT/'.git').exists():
         # An unpacked archive may sit inside another repo. Never read the
         # enclosing history. Keep the bundled baseline and retake the new views.
         return None
@@ -139,6 +146,7 @@ folder='compare'
 if args.access:folder='access'
 if args.terrain:folder='terrain'
 if args.terraces:folder='terraces'
+if args.gym:folder='gym'
 if args.coast:folder='coast'
 if args.grade:folder='grade'
 if args.track:folder='track'

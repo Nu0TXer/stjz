@@ -21,25 +21,44 @@ const image=f=>{
  assert(b.length>5000,f)
  return b
 }
+const courtNotes=fs.readFileSync('docs/公告栏与单双杠.md','utf8')
+const closeUps=Array.from(courtNotes.matchAll(/previews\/exercise\/(\d{2})\.webp\)\]\(\.\.\/dist\/index\.html#v3\/([^)]*)\)/g))
+assert.equal(closeUps.length,7,'Close-up gallery links')
+for(const [i,[,id,hash]] of closeUps.entries()){
+ assert.equal(id,String(i+1).padStart(2,'0'))
+ const fields=hash.split(',').map(Number)
+ assert.equal(fields.length,9)
+ assert.ok(fields.every(Number.isFinite))
+ image('exercise/'+id+'.webp')
+}
+for(const side of ['court','lane','hill','door'])image('exercise/third-'+side+'.webp')
 const {catalogue,rewrite}=require('../src/readme_images.cjs')
 const source=fs.readFileSync('README.md','utf8')
 const items=catalogue(source)
 const screenshots=items.map(item=>item.file)
-assert.equal(screenshots.length,37)
+assert.equal(screenshots.length,41)
 assert.ok(source===rewrite(source,items,false),'Refresh screenshot URLs with node src/readme_images.cjs --update')
 assert.ok(source.includes('](https://nu0txer.github.io/stjz/previews/)'))
 // Test the relative paths in the offline archive and their matching camera links.
 const readme=rewrite(source,items,true)
+for(const angle of ['hill','court']){
+ const file='previews/exercise/third-'+angle+'.webp'
+ const link=courtNotes.split('(../'+file+')](')[1]?.split(')')[0]
+ assert.ok(link?.startsWith('../dist/index.html#v3/'),file)
+ const url=link.replace('../dist/index.html','https://nu0txer.github.io/stjz/')
+ assert.ok(screenshots.includes(file) && readme.includes('('+file+')]('+url+')'),file)
+}
 for(const id of ['33','34','06','07'])assert.ok(screenshots.includes('previews/tour-'+id+'.jpg'))
 for(const file of screenshots)assert.ok(fs.statSync(file).size>0,file)
 for(const hash of ['','#05','#07','#09'])assert.ok(readme.includes('(previews/track/index.html'+hash+')'))
-for(const folder of ['grade','track']){
+for(const folder of ['grade','track','gym']){
  const html=fs.readFileSync('previews/'+folder+'/index.html','utf8')
  const views=JSON.parse(html.split('id="views">')[1].split('</script>')[0])
  for(const [id,[x,y,z,a,e,w,h]] of Object.entries(views)){
   const file='previews/'+folder+'/after-'+id.padStart(2,'0')+'.webp'
   const params=[(x-320)/4.8,y/4.8,(z-185)/4.8,a,e,w,h].map(n=>+n.toFixed(6))
   const url='https://nu0txer.github.io/stjz/#v3/0,1,'+params.join(',')
+  if(folder==='gym' && Number(id)>2)continue
   assert.ok(readme.includes(']('+url+')'),folder+' view '+id)
   if(folder==='track' && ['4','8'].includes(id))continue
   assert.ok(screenshots.includes(file) && readme.includes('('+file+')]('+url+')'),file)
@@ -58,12 +77,13 @@ assert.equal(new Set(ids).size,32)
 for(const id of ids){
  for(const sign of ['before','after'])image('compare/'+sign+'-'+id+'.webp')
 }
-const sets={terrain:4,access:10,coast:10,grade:6,track:9}
+const sets={terrain:4,access:10,coast:10,grade:6,track:9,gym:5}
 for(const [folder,count] of Object.entries(sets)){
  if(folder!=='terrain'){
   const html=fs.readFileSync('previews/'+folder+'/index.html','utf8')
   const numbers=Array.from(html.matchAll(/\['(\d\d)','/g),m=>Number(m[1]))
   assert.deepEqual(numbers,Array.from({length:count},(_,i)=>i+1),folder)
+  if(folder==='gym')assert(html.includes('/commit/e3e78c51a08e0c86ac537e60103a0dbf176dc433'))
   if(folder==='track')assert(html.includes('/commit/f650c79c90642e64ecbb6006f4975e29f82b5951'))
   if(folder==='coast')assert(html.includes('/commit/e7e549ccc802b15f480b33d64913a2c660ca647c'))
  }
@@ -78,4 +98,4 @@ for(let i=0;i<scenes.length;i++){
  image(name);image('fallback/'+name)
 }
 for(let i=0;i<4;i++)image('light-'+i+'.webp')
-console.log(`Checked ${scenes.length} view pairs, 4 light studies, ${ids.length} gallery pairs, ${sets.terrain} terrain pairs, ${sets.access} access pairs, ${sets.coast} coast pairs, ${sets.track} track pairs and ${sets.grade} grade pairs.`)
+console.log(`Checked ${scenes.length} view pairs, 7 exercise close-ups, 4 light studies, ${ids.length} gallery pairs, ${sets.terrain} terrain pairs, ${sets.access} access pairs, ${sets.coast} coast pairs, ${sets.track} track pairs, ${sets.gym} gym pairs and ${sets.grade} grade pairs.`)

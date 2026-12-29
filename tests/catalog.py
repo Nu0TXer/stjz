@@ -14,17 +14,17 @@ with sync_playwright() as p:
     tab=b.new_page(offline=True,viewport={'width':390,'height':844})
     errors=listen(tab)
     start_links=[]
-    series=[('compare',32),('access',10),('coast',10),('track',9)]
+    series=[('compare',32),('access',10),('coast',10),('track',9),('gym',5)]
     for folder,count in series:
         tab.goto((preview/folder/'index.html').as_uri())
         choices=tab.locator('nav button')
         assert choices.count()==count
         for idx,button in enumerate(choices.all(),1):
             button.click()
-            if folder in ('access','coast','track'):
+            if folder in ('access','coast','track','gym'):
                 assert tab.url.endswith(f'#{idx:02}'), (folder,idx,tab.url)
                 assert tab.locator('h2').inner_text()==button.inner_text()
-                if folder in ('coast','track'):
+                if folder in ('coast','track','gym'):
                     start_links.append(tab.locator('#explore').evaluate('a=>a.href'))
                 for side,selector in [('before','#left'),('after','#right')]:
                     assert tab.locator(selector).get_attribute('src')==f'{side}-{idx:02}.webp'
@@ -36,7 +36,7 @@ with sync_playwright() as p:
         assert slider.input_value()=='100'
         slider.press('Home')
         assert slider.input_value()=='0'
-        if folder=='track':
+        if folder in ('track','gym'):
             for w,h in ((320,568),(390,844),(1440,900)):
                 tab.set_viewport_size({'width':w,'height':h})
                 assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -46,7 +46,8 @@ with sync_playwright() as p:
                     tab.locator(f'[data-split="{key}"]').click()
                     assert slider.input_value()==str(key)
                 tab.locator('#prev').click()
-                assert tab.url.endswith('#09')
+                assert tab.url.endswith(f'#{count:02}')
+        if folder=='track':
             tab.goto((preview/'track'/'index.html').as_uri()+'#06')
             tab.wait_for_function("document.querySelector('h2').textContent==='转角平台'")
             assert tab.locator('#right').get_attribute('src')=='after-06.webp'
@@ -79,7 +80,7 @@ with sync_playwright() as p:
             if w==390:
                 start_links.append(card.locator('a').evaluate('a=>a.href'))
     # The comparison images also act as bookmarks into the free camera.
-    assert len(set(start_links))==10+9+grade_count
+    assert len(set(start_links))==10+9+5+grade_count
     for link in start_links:
         tab.goto(link)
         tab.wait_for_function('!!g && !flat && loc===0')
@@ -88,7 +89,7 @@ with sync_playwright() as p:
         tab.keyboard.press('d')
         assert tab.evaluate('v=>Math.hypot(o.x-v[0],o.z-v[2])>.001 && !travel',expect)
     assert not errors,errors
-    print('25 offline free camera bookmarks opened and panned.')
+    print(f'{len(start_links)} offline free camera bookmarks opened and panned.')
     cells=''.join(f'<img src="stop{i:02}.jpg">' for i in range(len(tour['route'])))
     sheet=out/'tour.html'
     sheet.write_text('<style>body{display:grid;grid-template-columns:repeat(6,480px);'

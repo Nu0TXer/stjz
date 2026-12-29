@@ -101,3 +101,14 @@ dialog .quiet{font-size:12px;color:#577063;margin-bottom:0;border-top:1px solid 
 @media(max-width:440px){.touring #zoom{bottom:calc(var(--bottom) + 117px)}}@media(max-width:350px){.touring #caption{display:none}}
 
 @media(max-height:445px) and (min-width:751px){#zoom{top:50%;transform:translateY(-50%);bottom:auto}#zoom button{min-height:28px}}
+
+#courts{grid-column:1/-1;border-radius:10px;background:#e4eee5;color:var(--ink)}
+#courts summary{cursor:pointer;padding:12px 10px;font-size:13px;font-weight:600}
+#courts summary::marker{color:#ae4d31}
+#courtViews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:0 6px}
+#courtViews a{display:flex;align-items:center;min-height:42px;padding:6px 9px;border-radius:8px;background:#fffdf5;font-size:13px;text-decoration:none}
+#courtViews a:first-child{grid-column:1/-1}
+#courtViews a:hover,#courtViews [aria-current=true]{background:var(--ink);color:#fff}
+#courts p{font-size:12px;line-height:1.6;color:#49685c;margin:0;padding:9px 11px}
+.off #courts{display:none}
+@media(max-width:365px){#courtViews a{padding:5px;font-size:12px}}

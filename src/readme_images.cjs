@@ -12,6 +12,8 @@ const two = n => String(n).padStart(2, '0')
 const after = (section, ids) => ids.map(id => section+'/after-'+two(id)+'.webp')
 const approved = new Set([
   'desktop.png', 'buildings.jpg', 'inscription.webp',
+  ...after('gym', [1,2]),
+  'exercise/third-hill.webp', 'exercise/third-court.webp',
   ...after('track', [1,2,3,5,6,7,9]),
   ...after('grade', [1,2,3,4,5,6]),
   ...after('coast', [1,2,3,9]),

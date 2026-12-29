@@ -74,6 +74,35 @@ toggleOrbit.addEventListener('touchend',e=>{
 button('zoom','放大',()=>{cancel();zoom(.79)},'plus','plus')
 button('zoom','缩小',()=>{cancel();zoom(1.2658)},'minus','minus')
 const symbols=['hill','gate','book','school','school','track','school','map','track','mark','map','school','school','hill','school','sun','school','sun','school','gate','school','hill','school','school','school','hill','school','school','school','gate','hill','sun','mark','gate','hill','hill','school']
+// Extra close-ups are free-camera bookmarks, independent of the 36-stop tour.
+// Keep them shareable without renumbering legacy links or fallback posters.
+const courtViews=[
+ ['一教 · 树下公告栏',-21.9,19.89,119,1.66,.22,5.47],
+ ['一教 · 排球场下坡',-30.52,18.75,78.37,1,.43,5],
+ ['二教 · 高处篮球场',152.8,34,123,-1.13,.35,6.37],
+ ['三教 · 二楼平台',315.8,43.65,124.27,-2.78,0.485,5.23],
+ ['三教 · 食堂路口',394.7,23.7,119.9,.97,.85,5.6],
+ ['操场 · 山路弯道',518.6,4.65,159.6,1.16,.355,6.77],
+ ['操场 · 篮球场端',509,4,347,-1.92,.49,7.25]
+].map(([name,x,y,z,a,e,w])=>{
+ const link=document.createElement('a')
+ link.textContent=name
+ el('courtViews').append(link)
+ return {name,link,pose:{x:(x-320)/4.8,y:y/4.8,z:(z-185)/4.8,a,e,w,h:w*.625}}
+})
+let closeUp=null
+function frameName(){return closeUp?.name||scenes[loc].name}
+function enterCloseUp(item){
+ cancel()
+ loc=0;overlay=false;closeUp=item;freeView=true
+ o={...item.pose}
+ sync();draw()
+ el('all').focus({preventScroll:true})
+}
+for(const item of courtViews)item.link.onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return
+ e.preventDefault();enterCloseUp(item)
+}
 const choices=[]
 for(const k of [0,1,2,4,8,14]){
  const label=({0:'全景',1:'校门',4:'一教'})[k]||scenes[k].name
@@ -97,17 +126,21 @@ el('tour').onclick=()=>{
 }
 function sync(){
  const check=(b,v)=>{b.classList.toggle('sel',v);b.setAttribute('aria-pressed',String(v))}
- times.forEach((b,i)=>check(b,i===mode));choices.forEach(([k,b])=>check(b,k===loc))
+ times.forEach((b,i)=>check(b,i===mode));choices.forEach(([k,b])=>check(b,k===loc&&!closeUp))
+ for(const item of courtViews){
+  item.link.href='#v3/0,'+mode+','+fields.map(k=>+item.pose[k].toFixed(6)).join(',')
+  item.link.setAttribute('aria-current',String(item===closeUp))
+ }
  document.body.classList.toggle('night',mode===3)
  el('compare').hidden=loc!==10||flat
- el('caption').hidden=!loc||loc===10
- el('caption').textContent=scenes[loc].name
+ el('caption').hidden=(!loc&&!closeUp)||loc===10
+ el('caption').textContent=frameName()
  const note=({4:'楼高推定',7:'高差推定',11:'楼高推定',12:'侧翼推定',13:'路径推定',14:'楼间距推定',16:'轮廓推定',17:'雕塑为意绘',18:'立面推定',19:'亭址与树位推定',20:'分界推定',22:'门廊朝向推定',23:'背面推定',24:'屋顶推定',25:'梯段与名称推定',26:'楼翼对应推定',27:'层数推定',28:'层数推定',29:'亭名对应推定',30:'园址推定',31:'入口朝向推定',32:'杆高与间距推定',33:'坡度推定',34:'高差推定',35:'石形与树位推定',36:'原学生活动中心 · 入口朝向推定'})[loc]
- el('credit').textContent='校园艺术示意'+(note?' · '+note:'')
+ el('credit').textContent='校园艺术示意'+(closeUp?' · 位置与细节推定':note?' · '+note:'')
  el('route').hidden=station<0;el('prev').disabled=station<=0
  el('step').textContent=String(station+1).padStart(2,'0')+' / '+route.length
  el('tour').innerHTML=icon(playing?'pause':'play')+(playing?'暂停导览':station>=0?'继续导览':'上山导览')
- el('marks').hidden=![0,10,15,21].includes(loc)||overlay
+ el('marks').hidden=!!closeUp||![0,10,15,21].includes(loc)||overlay
  document.body.classList.toggle('touring',station>=0)
  check(el('orbit'),rotateDrag)
  el('orbit').title=rotateDrag?'切回拖动平移':'切换为拖动环绕'
@@ -154,7 +187,7 @@ function paintPins(cam,fast){
  let count=0
  pins.forEach((b,i)=>{
   const [k,p]=viewer.tags[i], [x,y0,d]=viewer.project(cam,p), y=y0-15
-  b.hidden=!!(fast||!markers||overlay||![0,10,15,21].includes(loc)||x<44||x>W-(small?60:82)||d<.2||y<topClearance||y>H-(small?138:113)||count>=(small?3:loc===10?20:loc===21?7:5)||occupied.some(([u,v])=>Math.abs(u-x)<(small?78:96)&&Math.abs(v-y)<52))
+  b.hidden=!!(closeUp||fast||!markers||overlay||![0,10,15,21].includes(loc)||x<44||x>W-(small?60:82)||d<.2||y<topClearance||y>H-(small?138:113)||count>=(small?3:loc===10?20:loc===21?7:5)||occupied.some(([u,v])=>Math.abs(u-x)<(small?78:96)&&Math.abs(v-y)<52))
   if(!b.hidden){b.style.left=x+'px';b.style.top=y+'px';occupied.push([x,y]);count++}
  })
 }
@@ -187,7 +220,7 @@ function jump(step){
 function go(n,auto=false){
  if(!auto)cancel()
  clearTimeout(flier);cancelAnimationFrame(move);clearTimeout(tid);menu()
- overlay=false;freeView=false
+ closeUp=null;overlay=false;freeView=false
  if(n===0)rotateDrag=false
  const prev={...o},dest=preset(n),start=performance.now(),dur=(reduced||flat)?0:auto?3100:1030
  loc=n;travel=true;sync()
@@ -223,7 +256,7 @@ function shiftFocus(before,after){
 }
 function releasePreset(){
  freeView=true
- if(loc!==0&&loc!==10){loc=0;sync()}
+ if(closeUp||loc!==0&&loc!==10){closeUp=null;loc=0;sync()}
 }
 function scaleView(f){
  const wide=limit(o.w*f,3.25,250)
@@ -309,7 +342,7 @@ addEventListener('keydown',e=>{
  else if(e.key.toLowerCase()==='m')go(loc===10?0:10)
  else if(e.key==='Escape'&&!el('menu').hidden)menu()
  else if(e.key==='Home'||e.key==='Escape')go(0)
- else if(e.key===' '&&!flat&&e.target.tagName!=='BUTTON'){e.preventDefault();el('tour').click()}
+ else if(e.key===' '&&!flat&&!e.target.closest('button,summary,a')){e.preventDefault();el('tour').click()}
  else if(!flat&&'wasd'.includes(e.key.toLowerCase())&&e.key.length===1){
   e.preventDefault();cancel()
   const [dx,dy]=({w:[0,50],a:[50,0],s:[0,-50],d:[-50,0]})[e.key.toLowerCase()]
@@ -334,11 +367,14 @@ function shareCode(){
  return '#v3/'+vals.join(',')
 }
 function readView(){
+ closeUp=null
  if(!/^#v[23]\//.test(location.hash))return false
  const values=location.hash.slice(4).split(',').map(Number)
  const [i,t,x,y,z,a,e,w,h]=values
  if(values.length!==9||!values.every(Number.isFinite)||!scenes[i]||!themes[t]||Math.abs(x)>200||Math.abs(y)>32||Math.abs(z)>160||Math.abs(a)>200||e<.08||e>1.571||w<3||w>261||h<1||h>360)return false
- loc=i;mode=t;o={x,y,z,a,e,w,h};return true
+ loc=i;mode=t;o={x,y,z,a,e,w,h}
+ if(i===0)closeUp=courtViews.find(v=>fields.every(k=>Math.abs(v.pose[k]-o[k])<.00011))||null
+ return true
 }
 addEventListener('hashchange',()=>{cancel();overlay=false;if(!readView()){loc=0;o={...preset(0)}}sync();draw()})
 const offline=location.protocol==='file:'
@@ -370,12 +406,12 @@ function save(){
  }
  if(navigator.maxTouchPoints>0)popup(true,url)
  else{
-  const a=document.createElement('a');a.href=url;a.download=document.title.split(' · ')[0]+'_'+scenes[loc].name+'_'+themes[flat?1:mode].name+(flat?'.webp':'.png');a.click()
+  const a=document.createElement('a');a.href=url;a.download=document.title.split(' · ')[0]+'_'+frameName()+'_'+themes[flat?1:mode].name+(flat?'.webp':'.png');a.click()
   msg('已生成无控件画面')
  }
 }
 function fallback(){
- cancel();flat=true;g=null
+ closeUp=null;cancel();flat=true;g=null
  document.body.classList.add('off')
  el('flat').hidden=el('notice').hidden=false
  land.hidden=outline.hidden=el('start').hidden=true

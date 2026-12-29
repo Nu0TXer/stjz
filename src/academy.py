@@ -219,9 +219,9 @@ def _school(m):
         def line(x1,x2,dy,col):
             m.quad((x1,32.75+dy,2), (x2,32.75+dy,2),
                    (x2,34.53+dy,-.88), (x1,34.53+dy,-.88), col)
-        line(-length/2, length/2, 0, '#606C78')
+        line(-length/2, length/2, 0, '#A88C82')
         for i in range(-int(length*.56), int(length*.56)+1):
-            line(i*.86, i*.86+.086, .043, '#8F9A9A')
+            line(i*.86, i*.86+.086, .043, '#C8A79B')
         box(0, 33.27, -.88, length, 2.51, .32, TRIM)
         box(0,32.08,1.68,length,.19,.59,'#849393')
         box(0, 34.6, -.88, length, .24, .51, '#8C9796')
@@ -440,8 +440,8 @@ def _auditorium(m):
 
 def build(m):
     m.group('03 - First teaching block')
-    # The single court is on the opposite side of this block from the bay
-    # of four courts by the auditorium. Keep the two U-plans distinct.
+    # This U faces the staggered basketball and volleyball courts by the gym.
+    # Keep it distinct from the block by the auditorium.
     with m.at(5.5, 18, 154.4, -2.93):
         with m.scaled(.77,1.035,.86):
             with m.at(0,0,-118.5):

@@ -13,7 +13,11 @@ for line in targets:
   assert z.testzip() is None
   assert not any(f.startswith(('work/','private/','.git/','delivery/')) for f in z.namelist())
   if name=='stjz-project.zip':
-   for required in ('src/forecourt.py','tests/forecourt.py','tests/library_walk.py',
+   for required in ('src/exercise.py','src/third_hill.py','previews/exercise/index.html','src/third_terrace.py','previews/exercise/third-court.webp',
+                    'previews/exercise/third-lane.webp','previews/exercise/third-door.webp',
+                    'previews/exercise/third-hill.webp','tests/exercise.py','tests/court_views.py','docs/公告栏与单双杠.md',
+                    'src/gym_court.py','src/main_gate.py','docs/一教与体艺馆.md','previews/gym/index.html',
+                    'tests/gym_walk.py','tests/gate_walk.py','tests/west_walk.py','src/forecourt.py','tests/forecourt.py','tests/library_walk.py',
                     'docs/球场到守素亭.md','docs/观海平台近景.md',
                     'stjz.glb','stjz.blend','docs/山海与水岸.md','src/upstream.py','src/waterfront.py',
                     'src/trackside.py','tests/trackside.py','docs/运动场与影像.md','previews/track/index.html',
@@ -26,13 +30,17 @@ for line in targets:
     assert name in z.namelist()
    offline=z.read('README.offline.md').decode('utf8')
    paths=re.findall(r'!\[[^\]]+\]\(([^)]+)\)',offline)
-   assert len(paths)==len(set(paths))==37
+   assert len(paths)==len(set(paths))==41
    for path in paths:
     assert path.startswith('previews/') and z.read(path)==(ROOT/path).read_bytes(),path
+   for idx in range(1,8):
+    file=f'previews/exercise/{idx:02}.webp'
+    assert z.read(file)==(ROOT/file).read_bytes()
    for idx in range(1,6):
     for side in ('before','after'):
-     filename=f'previews/terraces/{side}-{idx:02}.webp'
-     assert z.read(filename)==(ROOT/filename).read_bytes(),filename
+     for gallery in ('gym','terraces'):
+      filename=f'previews/{gallery}/{side}-{idx:02}.webp'
+      assert z.read(filename)==(ROOT/filename).read_bytes(),filename
    for idx in range(1,10):
     for side in ('before','after'):
      filename=f'previews/track/{side}-{idx:02}.webp'
@@ -48,8 +56,12 @@ for line in targets:
      b=browser(p); t=b.new_page(offline=True,reduced_motion='reduce')
      errors=listen(t)
      t.goto((Path(temp)/'index.html').as_uri()); t.wait_for_function('!!g && !flat')
+     t.locator('#all').click()
+     t.locator('#courts summary').click()
+     t.locator('#courtViews a').nth(3).click()
+     assert t.locator('#caption').inner_text()=='三教 · 二楼平台'
      assert t.title()=='海关顶41号 · 汕头市金山中学'
-     for scene,label in [(6, '仲和堂'), (7, '景观天桥'), (8, '运动场'), (25, '百步梯'), (30, '春涛园'), (17, '观海平台'),
+     for scene,label in [(4, '第一教学楼'), (16, '体艺馆'), (6, '仲和堂'), (7, '景观天桥'), (8, '运动场'), (25, '百步梯'), (30, '春涛园'), (17, '观海平台'),
                          (31, '书锐天象厅'), (32, '旗杆'), (33, '校门侧坡'), (34, '仲和堂前坡道'),
                          (35, '硕洞'), (36, '克伦科教楼')]:
       t.locator('#all').click()
@@ -59,5 +71,5 @@ for line in targets:
      stats=json.loads((ROOT/'docs'/'stats.json').read_text('utf8'))
      assert t.evaluate('scenes.length===37 && g.stats.triangles')==stats['runs'][0]['initial']['triangles']
      assert not errors,errors
-     print('pages archive SHA-256, offline WebGL and twelve campus views passed')
+     print('pages archive SHA-256, offline WebGL and fourteen campus views passed')
      b.close()

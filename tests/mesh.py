@@ -17,6 +17,11 @@ for i,mesh in enumerate(meta['meshes']):
  p=v.reshape(-1,3)*4.8+np.array([320,0,185])
  hulls[int(mesh['name'][:2])]=np.array([p.min(0),p.max(0)])
  if int(mesh['name'][:2])==35:flag_vertices=p
+ if int(mesh['name'][:2])==11:
+    # Match the upper-storey outline used by landmarks.py. The bounds of
+    # the ground works now include the bank beside the exercise terrace.
+    upper=p[p[:,1]>=48]
+    third_axis=(upper[:,0].min()+upper[:,0].max())*.5
  print(mesh['name'],len(n),'faces')
 # Local drawing coordinates, cross-checked against community map landmarks.
 # Do not infer metric or compass accuracy from this regression test.
@@ -47,7 +52,9 @@ assert centre(3)[0]<centre(33)[0]<centre(32)[0]<centre(25)[0]
 assert centre(33)[0]<centre(34)[0]<centre(25)[0]
 assert centre(32)[2]<centre(34)[2]<centre(22)[2]
 assert hulls[34][1,1]>33 and hulls[34][0,1]<18.3
-assert centre(6)[0]<centre(35)[0]<centre(11)[0]
+assert abs(third_axis-352)<1.0
+assert centre(6)[0]<centre(35)[0]<third_axis
+assert hulls[35][1,0]<third_axis-3
 heights=[]
 for z in (166.42,169.8,173.18):
     pole=flag_vertices[(abs(flag_vertices[:,0]-345.34)<.23)&(abs(flag_vertices[:,2]-z)<.23)]

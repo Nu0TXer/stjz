@@ -11,7 +11,7 @@ IRON = '#536466'
 TILE = '#BE6250'
 
 
-def _sports_hall(m, plate):
+def _sports_hall(m, plate, letters):
     """Pale vaulted roof with a rounded perimeter, ribs and a recessed arcade."""
     m.group('20 - Sports and arts hall / estimated')
     box, beam = m.box, m.beam
@@ -23,7 +23,7 @@ def _sports_hall(m, plate):
         for i in range(-5,6):box(i*2.25,.06,25.85,.056,.025,11.25,'#BAB7AB')
         for i in range(5):box(0,.059,22.65+i*2.14,23,.024,.063,'#B6B5AA')
         for s in (-1,1):
-            for x,z,w,d in [(18.8,19.5,11.9,2.37),(29.05,11.92,1.54,5.63),(15.65,23.45,5.2,1.81)]:
+            for x,z,w,d in [(18.8,19.5,11.9,2.37),(29.05,11.92,1.54,5.63),(16.69,23.45,3.34,1.81)]:
                 box(s*x,.32,z,w,.73,d,'#989C8D')
                 box(s*x,.97,z,w-.27,.92,d-.27,'#718B52')
         n=52
@@ -57,32 +57,14 @@ def _sports_hall(m, plate):
                 return 31.47*r*cos(a),15.52+6.21*r*sin(a),18.57*t
             for i in range(20):
                 beam(rib(i),rib(i+1),.113,'#9EAFB5',4)
-        box(0,2.69,16.5,16,5.4,3.3,'#486975')
-        box(0,5.59,18.8,18,.57,6.2,WHITE)
-        for i in (-8,-4,0,4,8):box(i,2.68,18.2,.48,5.4,.59,WHITE)
-        # Align both sides of the entrance with a single top landing.
-        # The outer walk crosses the apron at z ~29 in this frame.
-        for i in range(4):
-            box(0,.18+.16*i,22-i,17-i,.36+.32*i,1.03,STONE)
-            box(0,.36+.32*i,22.47-i,17.04-i,.065,.11,'#E0DBD0')
-        box(0,.66,18.07,14,1.32,.89,STONE)
-        for side in (-1,1):
-            x=6.69*side
-            beam((x,1.64,22.45),(x,2.65,19.35),.078,IRON,6)
-            for j in range(4):
-                box(x,1.01+.32*j,22.3-j,.113,1.33,.125,IRON)
-        # The apron is slightly below the loop road. Blend the two
-        # instead of leaving a low lip across the entire entrance.
-        m.quad((-10,.071,22.5),(10,.071,22.5),(10,.251,29),(-10,.251,29.74),'#D7CDB7')
-        for i in range(6):
-            x=-6.5+2.6*i
-            box(x,3,18.21,.105,3.42,.157,'#C8CDC6')
-        for z in (-16.5,16.5):
-            for x in range(-18,19,6):
-                t=x/31
-                zz=z*(1-t*t)**.5
-                with m.at(x,0,zz,atan2(z*x,31**2*(1-t*t)**.5)):
-                    box(0,12.86,1.13*(1 if z>0 else -1),4.69,.16,.98,'#D9DBD0')
+        from gym_court import entrance
+        entrance(m,letters)
+        z=-16.5
+        for x in range(-18,19,6):
+            t=x/31
+            zz=z*(1-t*t)**.5
+            with m.at(x,0,zz,atan2(z*x,31**2*(1-t*t)**.5)):
+                box(0,12.86,-1.13,4.69,.16,.98,'#D9DBD0')
 
 
 def _lattice(m):
@@ -676,6 +658,45 @@ def _crossing(m):
 def _upper_stair(m,steps,blob,plate,way):
     """Five inferred flights between the gym path and the red garden walk."""
     b = m.box
+    # Seen from below in the school's September 2025 drill photographs.
+    # A circular iron frame surrounds a flat panel. The small print is omitted.
+    def panel(x,y,side):
+        with m.at(x,y,side*5.09,-side*.28):
+            red='#AA3B32'
+            for post in (-.52,.52):
+                b(post,1.48,0,.071,2.28,.09,red)
+            b(0,2.69,0,1.35,1.88,.11,red)
+            b(0,2.69,0,1.22,1.75,.135,'#F6EDD8')
+            b(0,3.38,0,.76,.085,.143,'#D9AA59')
+            def rim(i):
+                a=i*pi/9
+                return 1.21*cos(a),2.69+1.21*sin(a),0
+            for j in range(18):
+                m.beam(rim(j),rim(j+1),.065,red,4)
+            for s in (-1,1):
+                for h in (-.48,0,.48):
+                    m.beam((s*.68,2.69+h,0),(s*1.12,2.69+h*.74,0),.05,red,4)
+
+    def lamp(x,z):
+        dark='#384844'
+        m.beam((x,.03,z),(x,3.98,z),.096,dark,7)
+        m.beam((x,.05,z),(x,.61,z),.19,dark,7,r2=.13)
+        def globe(dx,dz,high):
+            foot=(x+dx,high-.31,z+dz)
+            m.beam((x,3.96,z),foot,.055,dark,5)
+            m.beam(foot,(x+dx,high-.19,z+dz),.11,dark,6,r2=.23)
+            blob(x+dx,high,z+dz,.34,.35,.34,'#F8EDC9',7,.008)
+        globe(0,0,5.06)
+        for s in (-1,1):
+            globe(s*.63,0,4.55)
+        # Only the original three globes advance the shared scenery generator.
+        state=getstate()
+        try:
+            for s in (-1,1):
+                globe(0,s*.63,4.55)
+        finally:
+            setstate(state)
+
     # The complete huandeng/4 photograph shows a cropped fourth run and
     # the level side bridge after two descents. Way 527044156 places this
     # junction about 39% down from the garden. The lower run count is inferred.
@@ -686,10 +707,14 @@ def _upper_stair(m,steps,blob,plate,way):
         (72.55,146.3,23.6,77.4,145.18,25.95,17),
         (79.05,144.8,25.95,83.68,143.72,28.30,16),
     ]
-    for x,z,y,X,Z,Y,n in flights:
+    for flight,(x,z,y,X,Z,Y,n) in enumerate(flights):
         length=hypot(X-x,Z-z)
         run,rise=length/n,(Y-y)/n
         with m.at(x,0,z,atan2(z-Z,X-x)):
+            if flight==0:
+                b(-.22,y+.015,0,.39,.055,8.27,'#58574B')
+                for j in range(26):
+                    b(-.22,y+.048,(j-12.5)*.318,.39,.025,.066,'#9E9987')
             # The high side of each run sits on masonry, not on the
             # preceding landing. Expose alternating pale granite nosings.
             b(length/2,(y+17.82)/2,0,length+.055,y-17.82,8.29,'#98917D')
@@ -699,18 +724,22 @@ def _upper_stair(m,steps,blob,plate,way):
                 b((j+.5)*run,y+h+.019,0,run+.016,.068,8.31,'#AAAEB0')
                 b((j+.126)*run,y+h+.048,0,run*.36,.038,8.316,'#676F78')
             for side in (-1,1):
-                offset=4.09*side
-                m.beam((0,y+.11,offset),(length,Y+.11,offset),.19,'#9D9486',4)
-                m.beam((0,y+1.6,offset),(length,Y+1.6,offset),.087,'#E5E3D7')
-                m.beam((0,y+.92,offset),(length,Y+.92,offset),.052,'#76887A')
-                for f in (0,.333,.667,1):
-                    yl=y+f*(Y-y)
-                    m.beam((length*f,yl,offset),(length*f,yl+1.6,offset),.074,IRON)
-                # A narrow hedge flanks each run, outside the clear width.
-                for j in range(5):
-                    t=(j+.5)/5
-                    b(length*t,y+t*(Y-y)+.09,side*4.48,length/5+.12,.99,.64,
-                      ('#518349','#5C904D','#547E45')[j%3])
+                # Tiled cheek rising with the tread noses. The hedge sits
+                # outside the white coping, leaving the full stair width clear.
+                a,c=side*4.14,side*5.59
+                for end in (a,c):
+                    m.quad((0,17.84,end),(length,17.84,end),
+                           (length,Y+.51,end),(0,y+.51,end),'#DCD9C7')
+                for xx,h in ((0,y),(length,Y)):
+                    m.quad((xx,17.84,a),(xx,h+.51,a),
+                           (xx,h+.51,c),(xx,17.84,c),'#BAB7A7')
+                m.quad((0,y+.51,a),(length,Y+.51,a),
+                       (length,Y+.51,c),(0,y+.51,c),'#F1EDDE')
+                for j in range(8):
+                    t=(j+.5)/8
+                    b(length*t,y+t*(Y-y)+.64,side*4.98,length/8+.03,.64,1.23,
+                      ('#597F42','#658A48','#527840')[j%3])
+                panel(.48*length,y+.48*(Y-y),side)
     for x,z,y,w in ((54.48,150.65,20,1.91),(62.28,148.78,21.8,1.96),
                     (70.8,146.72,23.6,3.73),(78.23,144.99,25.95,1.87),
                     (85.5,143.3,28.3,4.1)):
@@ -718,18 +747,14 @@ def _upper_stair(m,steps,blob,plate,way):
             b(0,(17.91-y)/2,0,w,y-17.91,8.44,'#ADA294')
             b(0,.04,0,w,.15,8.33,'#C3C5C6')
             for sign in (-1,1):
-                u=4.25*sign
-                # Keep the opening of the lab bridge free of lamps and rails.
+                u=4.84*sign
+                # Leave the whole level landing open to the lab footbridge.
                 if w==3.73 and sign==1:
-                    sx=1.93
+                    lamp(2.15,u)
                 else:
-                    sx=0
-                    m.beam((-w/2,1.6,u),(w/2,1.6,u),.084,'#E5E3D7')
-                    m.beam((-w/2,.92,u),(w/2,.92,u),.052,'#76887A')
-                m.beam((sx,0,u),(sx,4.55,u),.088,'#42645A')
-                for j in (-1,0,1):
-                    m.beam((sx,4.3,u),(sx+j*.55,4.83+.52*(j==0),u),.067,'#49655C')
-                    blob(sx+j*.55,5.16+.52*(j==0),u,.35,.37,.35,'#FFF6DF',7,.008)
+                    b(0,(18.35-y)/2,u,w,y-17.33,1.51,'#E4DFCF')
+                    b(0,.72,u+.12*sign,w,.45,1.19,'#567B40')
+                    lamp(0,u)
     _crossing(m)
     steps(64.3,164,18.25,72.55,162.32,23.62,3.28)
     m.group('01 - Terrain')
@@ -772,9 +797,9 @@ def build(m,plate,tree,blob,way,steps,letters):
     m.group('01 - Terrain')
     # The footpath behind the first block extends all the way to the lab,
     # turning inside the old campus road rather than stopping on bare air.
-    plate([(-37,99),(-5,99),(23,102),(38,101),(51,132),(59,155),
+    plate([(-37,99),(-15.8,109.7),(-10,106.9),(20,101.8),(25,104.0),(38,101),(51,132),(59,155),
            (58,191),(31,190),(7,193),(-27,201),(-36,158)],
-          18,-3,'#91AA69','#918F78')
+          18,-3,'#91AA69','#918F78',shade_edges=11)
     plate([(37,143),(71,136),(121,142),(138,169),(149,203),(152,212),
            (122,207.2),(101,209),(65,198),(53,192),(42,186)],
           18.02,-1,'#9AAE6D','#8A9373')
@@ -795,7 +820,7 @@ def build(m,plate,tree,blob,way,steps,letters):
         tree(x,y,z,h)
     plate([(181,204),(205,199),(223,217),(219,233),(197,235),(184,224)],
           22.01,3.8,'#8DAB63','#99947A')
-    _sports_hall(m,plate)
+    _sports_hall(m,plate,letters)
     _lab(m)
     _shurui(m,letters)
     m.group('01 - Terrain')
@@ -823,11 +848,8 @@ def build(m,plate,tree,blob,way,steps,letters):
     way([(18.5,94.1),(-9.8,89.4),(-24.1,73.5),(-26.5,51.3),(-18.8,36.7),
          (-5.2,31.4),(15.2,30.9),(39.4,37.6),(49.3,54),(50.1,71.5),
          (40.5,86),(18.5,94.1)],3.76,17.14)
-    steps(18.5,94.1,17.24,24.12,102.19,18.16,4.03,False)
-    way([(24.12,102.19),(31.7,114.6)],4.03,18.17)
-    steps(-9.8,89.4,17.23,-7.5,99.3,18.17,3.74,False)
-    way([(-7.5,99.3),(-7,102.02),(-27.24,108.23),(-24.92,130.8),
-         (-31.1,133.5)],3.47,18.19)
+    import gym_court
+    gym_court.approach(m,tree,blob)
     # Broken granite shoulder below the lookout and above the table area.
     for j in range(18):
         a=j*pi/17
@@ -838,7 +860,7 @@ def build(m,plate,tree,blob,way,steps,letters):
         a=j*2.41
         x,z=60+8*cos(a),111+25*sin(a)
         blob(x-2.4,26.7+3.15*cos(j),z,5.2,4.5,5.4,('#638D4E','#598445','#6B9648')[j%3],7,.19,.75)
-    for x,y,z,h in [(-29.1,13,92,24),(-31,18,123,10),(34.9,18,107,13),
+    for x,y,z,h in [(-41,20,99.95,18),(-31,18,123,10),(34.9,18,107,13),
                     (39.35,18,114,16),(42,17,106,14),(42,17,122,16),
                     (57,17,129,16),(58,17,131,12),(58,17,102,13),
                     (73,32,122,9),(111.6,33,115.7,6),(152,33,137,9)]:
@@ -856,8 +878,8 @@ def build(m,plate,tree,blob,way,steps,letters):
     with m.at(-32,0,6):
         _pavilion(m,plate,way,steps,blob,letters)
     m.group('13 - Green terraces')
-    for x,y,z,h in [(-30,16,78,22),(-21,16,91,21),(36,17,98,12),
-                    (34,17,102,9),(-11,17,82,11),(53,17,92,8),
+    for x,y,z,h in [(-44.8,7.66,76.6,17.6),(-37.34,21,93,18),(36,17,98,12),
+                    (34,17,102,9),(-22.8,16.8,70.8,10),(53,17,92,8),
                     (66,17,83,17),(62,17,87,14),(58,19,114,16),
                     (63,23,116,10),(116,33,92,12),(152,33,92.3,12)]:
         tree(x,y,z,h)

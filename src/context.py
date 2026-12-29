@@ -95,7 +95,7 @@ def _residence(m):
         box(0,26.22,0,8.47,.44,14.4,CHALK)
 
 
-def _incline(m, points, width, base, shoulder=1.0, handrail=False):
+def _incline(m, points, width, base, shoulder=1.0, handrail=False, rail_start=0):
     """A continuous walk with mitered corners, narrow stone edges and earth below.
 
     Stations are (drawing X, drawing Z, walking height). Anchor the sides in
@@ -122,6 +122,10 @@ def _incline(m, points, width, base, shoulder=1.0, handrail=False):
                 m.quad(prev[k],prev[k+1],row[k+1],row[k],col)
             if handrail:
                 a,b=prev[1],row[1]
+                if i==1 and rail_start:
+                    # Do not run the handrail across the adjoining court walk.
+                    t=rail_start/hypot(a[0]-b[0],a[2]-b[2])
+                    a=tuple(u+t*(v-u) for u,v in zip(a,b))
                 for h in (.88,1.64):
                     m.beam((a[0],a[1]+h,a[2]),(b[0],b[1]+h,b[2]),.074,'#667572',5)
                 n=max(1,round(hypot(a[0]-b[0],a[2]-b[2])/4))
@@ -210,8 +214,11 @@ def _west(m, tree, block, plate, way, steps):
     # The June 2025 image shows the two arms running towards the water,
     # with a pale return on the uphill side and a gap to the red roofs.
     m.group('14 - West campus / rebuilt dormitory terrace')
-    plate([(9,443),(33,416),(63,414),(76,425),(98,430),(123,440),
-           (124,460),(91,477),(67,486),(45,499),(14,491)],11.72,4.2,'#96AF73','#ABA08D')
+    # Chamfer the retaining corner above the low lane. Preserve the original
+    # shade draws so this small cut does not move unrelated trees.
+    plate([(9,443),(33,416),(63,414),(76,425),(98,430),(121.35,439.34),
+           (123.2,443.64),(124,460),(91,477),(67,486),(45,499),(14,491)],
+          11.72,4.2,'#96AF73','#ABA08D',shade_edges=11)
     with m.at(46,11.72,462,pi/2+.31):
         box(0,.11,0,53,.23,46,'#CEC4B1')
         with m.scaled(.81,.91,.82):
@@ -234,7 +241,11 @@ def _west(m, tree, block, plate, way, steps):
     # A raised pedestrian court (527044127) sits between the old and
     # new blocks. Descend outside its retaining line to the lake road.
     way([(72.3,481),(72,468),(70,455),(75,448),(82,436)],4.24,11.86)
-    way([(82,436),(88,448)],3.53,11.89)
+    # The short return reaches the older block's apron. Its exact route
+    # beside the facade is inferred, and no doorway position is assumed.
+    way([(82,436),(88,448),(87,449.64)],3.53,11.89)
+    with m.at(87.5,11.72,456.35,.43):
+        box(1.49,.11,-5.53,6.4,.24,2.03,'#CEC4B1')
     way([(75,448),(66,446),(64,453)],3.12,11.88)
     # Square the landing to the treads. The foot should meet the kerb,
     # and the full width of the top step must have a supporting platform.
@@ -252,7 +263,7 @@ def _west(m, tree, block, plate, way, steps):
           11.54,3.7,'#84A161','#907F6A')
     _incline(m,[(82,436,11.98),(89,432,12.12),(109,407,13.54),
                 (120,381,14.95),(131,355,16.48),(148,340,17.13),
-                (155,334,17.31)],4.25,11.36,6.3,True)
+                (155,334,17.31)],4.25,11.36,6.3,True,rail_start=2.45)
     m.group('17 - Surrounding buildings')
     # Low, broken red roofs on the water side. Their function is unknown.
     def roof(x,z,width,depth,n,ang):
@@ -358,9 +369,10 @@ def _quarters(m,block,way,plate,steps,letters,palm):
          (85,317),(90,324)],3.52,17.23)
     # Continue the loop around the old colonnade to the student centre
     # (527767763). Keep the short side leg clear of the entrance apron.
-    way([(195,249),(165,258),(176,296),(203.4,288.6),(195,249)],3.38,17.25)
+    # Run the return parallel to the arcade, outside both stone steps.
+    way([(195,249),(165,258),(176,296),(203.4,288.6),(204.12,285.6),(195,249)],3.38,17.25)
     way([(165,258),(168.5,251.6)],3.7,17.22)
-    way([(203.4,288.6),(204,292),(211,298)],3.42,17.23)
+    way([(203.4,288.6),(203.28,291.35),(211,298)],3.42,17.23)
     # East side of the U-shaped route (527767765) joins the foot of
     # the main climb, not an unsupported ribbon above the entrance.
     way([(157,324),(180,303),(211,298)],3.56,17.24)

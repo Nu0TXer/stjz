@@ -4,7 +4,7 @@ import trackside
 import upstream
 
 
-def build(m):
+def build(m,letters):
     m.group('06 - Basketball courts')
     # Raised courts beside the sail sculpture. Their retaining wall is
     # visible above the approach to the hall in the school photographs.
@@ -27,8 +27,11 @@ def build(m):
                     _court(m)
         # Open, visually light wire fence. Keep a pedestrian gap on both sides.
         for sign in (-1, 1):
-            with m.at(0, 0, sign * 19.16):
-                _fence(m, 42.1, 10)
+            if sign > 0:
+                with m.at(0, 0, 19.16):
+                    _fence(m, 42.1, 10)
+            # Leave the painted wall side open to the stair landing,
+            # as in the school festival photographs from the court.
             with m.at(sign * 21.05, 0, 0, pi/2):
                 for dz in (-10.4, 10.4):
                     with m.at(dz, 0, 0):
@@ -44,21 +47,25 @@ def build(m):
         with m.scaled(1.59,1.4,1.31):
             m.box(0,-.08,0,21.73,.442,18.55,'#BB5B4C')
             _court(m)
-    # The separate court belongs to the approach to the first teaching block.
+    # Separate game surfaces confirmed by the 2025 overhead view and
+    # the gym-to-classroom sightline. Keep both in the block's pick group.
+    import gym_court
     m.group('03 - First teaching block')
-    with m.at(5.5,18,154.4,-2.93):
-        with m.at(0,0,36.9):
-            with m.scaled(1.8,1.56,1.52):
-                m.box(0,.061,0,21.8,.14,18.6,'#C4544A')
-                _court(m)
-                for side in (-1,1):
-                    with m.at(10.81*side,0,0,pi/2):
-                        _fence(m,18.38,6)
+    gym_court.games(m,_court,_volleyball,letters)
     m.group('07 - Footbridge')
     trackside.bridge(m)
     m.group('01 - Terrain')
     trackside.road(m,upstream.ROAD)
     trackside.promenade(m)
+
+
+def upper_pair(m):
+    # Preserve the two original 33 x 19 envelopes and the gap between them.
+    for z in (113,134):
+        with m.at(132,33,z):
+            m.box(0,-.06,0,33,.41,19,'#C96D52')
+            with m.scaled(1.52,1.17,1.145):
+                _court(m,arched=True)
 
 
 def _volleyball(m):
@@ -96,7 +103,7 @@ def _volleyball(m):
     m.box(0,3,0,11.92,.096,.063,ivory)
 
 
-def _court(m):
+def _court(m,arched=False):
     ivory = '#FFF8DF'
     line_width = .088
 
@@ -128,6 +135,10 @@ def _court(m):
                 patch(8.39, k*4.35, 1.00, line_width)
             arc(5.25, 1.18, 0, 2*pi, 16)
             arc(7.88, 4.39, pi/2, 3*pi/2, 20)
+            if arched:
+                from gym_court import hoop
+                hoop(m,arc)
+                continue
             # White cantilever, translucent-looking board and burnt-orange hoop.
             m.box(9.71, .326, 0, .62, .30, .77, '#305857')
             m.box(9.77, 1.30, 0, .139, 1.89, .145, ivory)

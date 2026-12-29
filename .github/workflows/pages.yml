@@ -25,6 +25,7 @@ jobs:
       - run: node tests/frames.cjs && node tests/render.cjs
       - run: python -m pip install "numpy>=1.26,<3"
       - run: python tests/mesh.py && python tests/landmarks.py && python tests/buildings.py && python tests/terrain.py && python tests/trackside.py && python tests/entrances.py && python src/build.py && python src/check.py
+      - run: python tests/gym_walk.py && python tests/exercise.py && python tests/gate_walk.py && python tests/west_walk.py
       - name: Stage only the viewer and approved README images
         run: node src/readme_images.cjs --stage _site
       - if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'

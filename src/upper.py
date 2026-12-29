@@ -217,6 +217,10 @@ def _third_wings(m):
         box(x,-6.97,mid,w+.6,14,length+.32,'#ACAA9F')
         box(x,13.31,mid,w,26.62,length,MARBLE)
         for sign in (-1,1):
+            if side < 0 and sign < 0:
+                # One continuous stone elevation beside the pull-up bars.
+                # The former side panes would sit behind the new window bays.
+                continue
             with m.at(x+sign*w/2,0,mid,sign*pi/2):
                 for k in range(4):
                     for i in range(bays):
@@ -228,8 +232,17 @@ def _third_wings(m):
                     box(0,y,.19,length+.26,.44,.76,WHITE)
         if side<0:
             with m.at(x,0,back,pi):
-                for k in range(4):
+                for k in (2,3):
                     _window(m,0,3.15+k*6.16,w-2.32,3.31,6,k)
+                # Way 527767800 approaches the back wall from the bend.
+                # Its threshold and façade, unseen in the front view, are
+                # inferred separately from the confirmed door onto the mat.
+                _window(m,-2.31,9.31,6.67,3.31,4,1)
+                box(4.15,8.85,.056,3.14,4.51,.16,'#425350')
+                for u in (3.44,4.86):
+                    box(u,8.88,.158,1.33,4.23,.092,'#8A9992')
+                    box(u,9.19,.221,1.15,2.95,.054,'#42616B')
+                box(4.15,11.27,.39,3.63,.24,.92,TRIM)
         # Grey roof deck, short seams and stone curb.
         box(x,26.94,mid,w+.92,.63,length+.14,WHITE)
         box(x,27.33,mid,w-.31,.23,length-.05,'#849091')
@@ -412,7 +425,7 @@ def _court_lamp(m):
 
 
 
-def _third(m):
+def _third(m, letters):
     """Set the courtyard axis at x=352, with the sail in the inner court."""
     box = m.box
     box(-.5,-7.12,-1.83,67.22,14.14,27.93,'#B2A995')
@@ -489,10 +502,29 @@ def _third(m):
         # raised stones in the silhouette and small reveals in the frieze.
         with m.at(-26.6 if s<0 else 25.15,0,12.0 if s<0 else 14.0), m.scaled(1.43 if s<0 else 1.52,1.17,1):
             box(0,11.41,-9.33,9.79,22.82,18.66,MARBLE)
-            box(0,10.8,.15,7.52,21.46,.44,'#E7E4DD')
+            # The May 2026 court view shows two broad glazed bays between
+            # narrow lights below the blank gable. The tree hides part of the
+            # far wing, so repeat the near wing's spacing there.
+            box(0,13.615,.15,7.52,15.83,.44,'#E7E4DD')
+            box(0,5.73,.22,10.54,.19,1.31,WHITE)
+            box(0,5.55,.19,10.28,.17,.97,SHADE)
+            if s < 0 and letters:
+                letters('第三教学楼',3.06,4.29,.24,.49,'#463F39',1.07)
+            box(0,.39,.045,9.82,.66,.25,'#C4BDB1')
             for sign in (-1,1):
-                for j in range(21):
+                for j in range(5):
+                    box(sign*4.29,.61+j,.025,1.23,.94,.26,STONE)
+                for j in range(5,21):
                     box(sign*4.29,.61+j, .27, 1.23, .94, .66, STONE)
+                x=sign*1.29
+                _window(m,x,2.13,1.77,2.76,3,sign,frame='#484B4A',
+                        glass=('#716767','#736F6B','#5E6262'))
+                for jamb in (-1,1):
+                    box(x+jamb*.945,2.13,.053,.14,2.82,.24,'#ABA9A1')
+                box(x,3.57,.048,2.03,.13,.28,'#A8A69F')
+                box(x,.78,.045,2.03,.13,.31,TRIM)
+                _window(m,sign*2.91,2.13,.51,2.76,1,glass=('#535D5D',))
+                box(sign*3.39,2.98,.041,.29,4.95,.27,TRIM)
             for y in (19.36,21.54,22.99):
                 box(0,y,-9.35,10.53,.46,19.71,WHITE)
                 box(0,y-.31,.45,10.63,.13,.67,SHADE)
@@ -514,12 +546,6 @@ def _third(m):
                     for j in (-6.25,6.25):
                         for k in range(4):
                             _window(m,j,2.82+5.23*k,3.37,3.36,2,k)
-                else:
-                    for k in range(4):
-                        for j in (-1,1):
-                            _window(m, 4.22*j, 2.82+5.23*k, 6.06, 3.36, 4, j+k)
-                    for j in range(-3,4):
-                        box(2.09*j,10.79,.18,.29,21.34,.38,TRIM)
             with m.at(-s*4.895,0,-9.33,-s*pi/2):
                 for k in range(4):
                     for j in (-1,0,1):
@@ -545,7 +571,8 @@ def _forecourt(m):
     of risers and rail details remain inferred. Keep the sail at z=135.
     """
     box=m.box
-    upper,lower=35.395,22.41
+    import relief
+    upper,lower=relief.THIRD_BASE+.075,22.41
     def seat(x0,x1,z0,z1,y,foot=21.85):
         box((x0+x1)/2,(y+foot-.18)/2,(z0+z1)/2,x1-x0,y-foot-.18,z1-z0,'#B2AA9A')
         box((x0+x1)/2,y-.09,(z0+z1)/2,x1-x0,.18,z1-z0,'#E0D6C4')
@@ -599,26 +626,102 @@ def _forecourt(m):
     # An intermediate landing divides the two groups of broad, pale treads.
     mid=(upper+lower)*.5
     seat(346.45,358.65,174.95,177.55,lower)
-    flight((352.55,175),(352.55,164.44),11.75,16,lower,mid,green=True)
+    flight((352.55,175),(352.55,164.44),11.75,23,lower,mid,green=True)
     seat(346.675,358.425,162.53,164.44,mid)
     for side in (-1,1):
         box(352.55+side*6.37,mid+.18,163.485,1,.64,1.96,'#769550')
         for dy in (.87,1.49):
             box(352.55+side*5.965,mid+dy,163.485,.13,.129,1.94,RAIL)
-    flight((352.55,162.53),(352.55,151.97),11.75,16,mid,upper,green=True)
+    flight((352.55,162.53),(352.55,151.97),11.75,22,mid,upper,green=True)
     flight((381.52,147.45),(362.25,147.45),3.74,30,22.40,upper,pi/2)
-    # Court to upper walk. The fence is downstage of this connecting flight.
+    # The hill stair lands on the cross walk, never on the bars terrace.
+    # Follow the two legs of ways 527044142 and 527044143. The cross walk
+    # meets the front of the third block flush, with a turn for the court.
     m.group('01 - Terrain')
-    flight((302.23,145.35),(315.56,145.35),3.24,14,29.59,upper,-pi/2)
+    crest=relief.THIRD_CREST
+    approach=[(294.2,121.17,crest),(298.15,125.03,crest),(298.15,126.32,crest)]
+    relief.lane(m,approach,3.42,'#BFB7A5',base=21.8,side=.84,curb=False)
+    # A short rest on the way down is distinct from the junction below.
+    rest=(upper+crest)/2
+    flight((298.15,140.18),(298.15,134.04),3.24,12,upper,rest)
+    seat(296.53,299.77,132.43,134.04,rest)
+    flight((298.15,132.43),(298.15,126.31),3.24,12,rest,crest)
+    for x in (296.44,299.86):
+        for h,r in ((.87,.064),(1.49,.086)):
+            m.beam((x,rest+h,132.43),(x,rest+h,134.04),r,RAIL,5)
+    seat(296.44,315.56,140.18,143.59,upper)
+    rail((296.44,140.18),(296.44,143.5))
+    rail((296.44,143.5),(315.55,143.5))
+    rail((299.86,140.26),(315.71,140.26))
+    # The angle of the main lane leaves the stair entrance clear.
+    for sign in (-1,1):
+        x=298.15+sign*1.71
+        corner=125.03-sign*.72
+        tail=(296.62+sign*1.2,123.535-sign*1.22)
+        points=[(x,126.31),(x,corner),tail]
+        for p,q in zip(points,points[1:]):
+            for h,r in ((.87,.064),(1.49,.086)):
+                m.beam((p[0],crest+h,p[1]),(q[0],crest+h,q[1]),r,RAIL,5)
+            n=max(1,round(((p[0]-q[0])**2+(p[1]-q[1])**2)**.5/2.45))
+            for i in range(1,n+1):
+                box(p[0]+(q[0]-p[0])*i/n,crest+.69,p[1]+(q[1]-p[1])*i/n,
+                    .12,1.65,.12,RAIL)
+    # Narrow shadow courses on the retaining wall along the level return.
+    for i in range(6):
+        box(305.95,30.17+i*.89,143.605,18.98,.047,.055,'#A09989')
+    # A short flat return between silver rails appears in the April
+    # 2026 festival gallery, at the end of the painted court wall.
+    pause=(29.59+upper)/2
+    flight((302.23,145.35),(308.04,145.35),3.24,9,29.59,pause,-pi/2)
+    seat(308.04,309.75,143.73,146.97,pause)
+    for z in (143.64,147.06):
+        for h,r in ((.87,.064),(1.49,.086)):
+            m.beam((308.04,pause+h,z),(309.75,pause+h,z),r,RAIL,5)
+    flight((309.75,145.35),(315.56,145.35),3.24,9,pause,upper,-pi/2)
     seat(299.5,302.23,143.69,148.31,29.59)
+    # Wrap around the toe into the open court. The inside corner
+    # clears the final handrail and has no intervening fence.
+    seat(302.23,315.56,147.23,150.43,29.54,29.03)
+    seat(301.04,302.23,148.31,149.59,29.54,29.03)
+    seat(315.56,342,148.50,150.43,29.54,29.03)
     m.group('11 - Third teaching block')
     for a,b in [(316.9,327.1),(332,340.9)]:
-        box((a+b)/2,upper+.15,141.14,b-a,.31,1.17,'#C3B8A5')
-        box((a+b)/2,upper+.52,141.14,b-a-.19,.52,1.02,'#67904F')
+        box((a+b)/2,upper+.15,140.91,b-a,.31,.82,'#C3B8A5')
+        box((a+b)/2,upper+.52,140.91,b-a-.19,.52,.71,'#67904F')
+    # The April 2026 images show painted athletic figures below the
+    # cross walk. Evoke the colours with original geometric silhouettes.
+    _court_wall(m)
     for i in range(14):
         box(315.84+1.98*i,32.34,148.56,.054,5.64,.07,'#A49B8C')
     for j in range(6):
         box(328.77,30.04+j*.9,148.56,26.42,.046,.08,'#9F968B')
+
+
+def _court_wall(m):
+    # All artwork is flush to the wall, above the paved apron.
+    with m.at(328.78,30.11,148.68):
+        m.box(0,2.16,0,25.84,4.35,.11,'#D6D6B9')
+        def face(points,z,c):
+            m.quad(*[(x,y,z) for x,y in points],c)
+        face([(-12.9,0),(-10.6,4.29),(12.9,3.98),(12.9,0)],.07,'#6AB4AD')
+        face([(-12.9,0),(-12.9,.61),(12.9,2.47),(12.9,0)],.078,'#8FC7C1')
+        face([(-12.9,0),(-12.9,1.38),(10.6,.22),(11.87,0)],.086,'#A6CABB')
+        for i,x in enumerate((-10.51,-6.46,-2.35,2.31,6.51,10.57)):
+            with m.at(x,.37,.104):
+                c=('#EBBE65','#D68858','#628D9D','#F0D075','#7289A2','#E8A754')[i]
+                reach=.33*(i%3)
+                def limb(a,b,w,d):
+                    m.beam((*a,.0),(*b,.0),w,c,6,d)
+                limb((.21,2.37),(-.24,1.37),.29,.205)
+                m.beam((.46,2.86,-.08),(.46,2.86,.046),.277,c,10)
+                for knee,foot in [((.65,1.),(1.2-reach,.06)),
+                                   ((-.89,.54+reach),(-1.64,.77+reach))]:
+                    limb((-.24,1.42),knee,.191,.134)
+                    limb(knee,foot,.135,.072)
+                for elbow,hand in [((.83,1.88), (1.34,2.47+reach)),
+                                   ((-.61,2.29+reach),(-1.22,1.71+reach))]:
+                    limb((.16,2.37),elbow,.128,.104)
+                    limb(elbow,hand,.104,.054)
 
 
 def _dining(m):
@@ -764,8 +867,9 @@ def build(m, block, tree, steps, letters=None):
     import guoying
     guoying.build(m,letters)
     m.group('11 - Third teaching block')
-    with m.at(352, 35.32, 126):
-        _third(m)
+    from relief import THIRD_BASE
+    with m.at(352, THIRD_BASE, 126):
+        _third(m, letters)
     _forecourt(m)
     m.group('24 - Dining halls / waterside')
     _dining(m)

@@ -123,41 +123,73 @@ def _lattice(m):
 
 
 def _lookout_pool(m, blob):
-    """Round basin on the garden side of the deck (OSM way 527767795).
+    """Garden pool beside the tree. Only part of the bank is visible in 2025.
 
-    The 2025 side view shows rocks and planting along the near edge of the
-    plaza. The low stone courses, water level and planting detail are inferred.
+    Use the old basin as a scale cue, not as a surveyed waterline. Local +z
+    faces the stairs. Keep the central hexagonal paving clear of the bank.
     """
-    # Sweep a bevelled stone rim down to the water, including its darker edge.
-    stone=('#C6AE93','#BDAC98','#D7C2A6','#C6B5A1','#BCA18A')
-    sections=32
-    def point(i,r,y):
-        t=2*pi*i/sections
-        return r*sin(t),y,r*cos(t)
-    for i in range(sections):
-        profile=[
-            (2.65,-.02,None), (2.65,.19,stone[i%5]), (2.65,.35,stone[(i+2)%5]),
-            (2.72,.39,'#967E69'), (2.72,.51,'#D3BEA5'), (2.68,.55,'#F0D9BA'),
-            (2.36,.55,stone[(i//2)%5]), (2.31,.50,'#E2CCB3'), (2.31,.39,'#877E6C'),
-            (2.14,.39,'#358880'), (1.83,.39,'#439E95')]
-        last=None
-        for r,y,color in profile:
-            a,b=point(i,r,y),point(i+1,r,y)
-            if last:
-                m.quad(*last,b,a,color)
-            last=a,b
-        m.tri((0,.39,0),a,b,'#53ADA4')
-    for x,z,w in [(-1.49,.12,.50),(-.93,.21,.32),(.43,-1.30,.84),
-                  (.98,-1.13,.38),(.71,.95,.60),(.13,1.03,.33)]:
-        m.quad((x-w/2,.405,z),(x-.07,.405,z+.033),
-               (x+w/2,.405,z),(x+.10,.405,z-.023),'#A8DBCC')
-    # Small outcrops on one arc leave the water open towards the steps.
-    for j,t in enumerate((2.33,2.57,2.74,2.94,3.15,3.43,3.66)):
-        x,z=2.5*sin(t),2.5*cos(t)
-        r=(.29,.39,.24,.32,.43,.35,.27)[j]
-        blob(x,.55,z,r,r*.86,r,stone[(j+1)%5],6)
-        if j in (1,3,4):
-            blob(1.09*x,.76,1.09*z,.26,.41,.24,'#7E9C57',5)
+    rng=Random(527767795)
+    stone=('#AA7951','#BB9165','#D1A974','#956844','#C59766','#B58963')
+    gravel=('#A98D70','#B8A68D','#D0B394','#8D7864','#C3AA87')
+    def bank(t,offset=0):
+        r=2.23+.12*sin(3*t+.35)+.10*cos(5*t)+.17*sin(2*t)+offset
+        return 1.18*r*sin(t),.89*r*cos(t)
+    def point(t,d,y):
+        x,z=bank(t,d)
+        return x,y,z
+
+    # A dark strip at the foot of the wall, then shallow, staggered pebble
+    # courses. Share the exact inner edge with the flat water triangles.
+    n=44
+    for i in range(n):
+        a,b=2*pi*i/n,2*pi*(i+1)/n
+        prev=None
+        for d,y,col in ((.53,-.04,None),(.46,.51,'#896B46'),(.37,.57,'#B89A6F'),
+                        (.05,.55,'#8D795B'),(0,.50,'#AA8F74'),(0,.19,'#695C46'),
+                        (0,.16,'#484632'),(-.19,.16,'#315750'),(-.48,.16,'#386963')):
+            edge=point(a,d,y),point(b,d,y)
+            if prev:
+                m.quad(*prev,edge[1],edge[0],col)
+            prev=edge
+        m.tri((0,.16,0),*edge,'#478579')
+    for row in range(3):
+        count=52+row
+        for i in range(count):
+            t=(i+.47*row+rng.uniform(-.09,.09))*2*pi/count
+            h=.241+row*.104+rng.uniform(-.017,.017)
+            # Each pebble is a single faceted relief on the inside face.
+            p=point(t,-rng.uniform(.03,.07),h)
+            corners=[point(t+dt,.018,h+dy) for dt,dy in
+                     ((-.065,0),(-.026,.057),(.054,.043),(.056,-.034),(-.03,-.048))]
+            col=rng.choice(gravel)
+            for j,v in enumerate(corners):
+                m.tri(p,v,corners[j-1],col if j<3 else '#73624F')
+
+    # Embed varied, angular stones in the edge, with larger outcrops towards
+    # the tree and lower ones along the approach. No continuous capstone.
+    for i in range(33):
+        t=2*pi*(i+rng.uniform(-.16,.16))/33
+        x,z=bank(t,rng.uniform(.26,.41))
+        r=rng.uniform(.26,.49)*(1-.20*sin(t)-.15*cos(t))
+        blob(x,.58,z,r*1.18,r*rng.uniform(.61,1.34),r*.95,rng.choice(stone),6,.24)
+    for t in (3.82,4.21,4.53,4.88,5.18):
+        x,z=bank(t,.70)
+        blob(x,.39,z,.74,rng.uniform(.56,1.02),.69,rng.choice(stone),6,.22)
+    for t in (.3,1.13,1.98,2.26,2.96,3.35,3.76,4.43,4.95,5.35,5.73):
+        x,z=bank(t,.46)
+        blob(x,.52,z,.33,.32,.31,'#728541',5,.20)
+        for j in range(3):
+            a=t+2*pi*j/3
+            end=(x+.34*sin(a),rng.uniform(.9,1.61),z+.34*cos(a))
+            m.beam((x,.41,z),end,.032,'#675638',4,.013)
+            for k in range(3):
+                b=a+2.1*k
+                blob(end[0]+.105*sin(b),end[1]-.105*k,end[2]+.105*cos(b),
+                     .16,.115,.14,('#ACBA62','#809E43','#52723F')[k],4,.2)
+    for x,z,w in ((-1.29,.32,.54),(-.81,.42,.28),(.48,-.96,.61),
+                  (.87,-.83,.37),(.66,.9,.56),(.10,.99,.25)):
+        m.quad((x-w/2,.173,z),(x-.07,.173,z+.022),
+               (x+w/2,.173,z),(x+.08,.173,z-.019),'#93B9A4')
 
 
 def _deck_furniture(m, blob):
@@ -185,8 +217,8 @@ def _deck_furniture(m, blob):
                 m.beam((-.13+1.495*side,.748+k*.401,1.21),
                        (-.13+1.495*side,.748+k*.401,1.246),.036,'#BCC8C6',6)
         with m.at(0,1.53,0):_lattice(m)
-    # Seven-anchor projection gives (80.59, 107.42) in the drawing frame.
-    with m.at(-1.47,0,7.65):
+    # Tree side of the approach, facing the red lattice. Offset estimated.
+    with m.at(-7.56,0,5.7):
         _lookout_pool(m,blob)
     setstate(state)
 
@@ -414,7 +446,7 @@ def _pavilion_court(m, blob):
                 box((a+b)*.5,1.09+.49*row,-1.92,b-a-.052,.445,.12,
                     ('#A49A87','#A9A797','#968D7C','#B9AD95')[(j+row+j//3)%4])
         box(0,3.4,-2.65,13.49,.18,1.58,'#D2CBAD')
-        box(0,3.85,-2.59,13.18,.77,1.17,'#578453')
+        box(0,3.73,-2.64,13.18,.56,1.09,'#466E3E')
         # Pedestals, tabletops and drum stools flank the planting pit.
         for x in (-4.18,4.18):
             beam((x,0,.08),(x,.26,.08),.64,'#B1A18D',10,r2=.51)
@@ -435,9 +467,13 @@ def _pavilion_court(m, blob):
         # blob uses the scene generator's PRNG. Preserve the rest of the ridge.
         state = getstate()
         try:
-            for i in range(12):
-                blob(-6+.99*i,4.02,-2.54,.76,.45,.63,
-                     ('#608848','#70944D','#537A43')[i%3],5,.09)
+            # Two staggered rows soften the clipped edge above the stone seat.
+            for i in range(16):
+                blob(-6+.8*i,4.02+.05*sin(2*i),-2.68,.68,.47,.60,
+                     ('#608848','#729745','#537A43')[i%3],5,.11)
+            for i in range(15):
+                blob(-5.6+.8*i,3.85+.06*cos(3*i),-2.23,.56,.39,.34,
+                     ('#7FA350','#95AD50','#779C43')[i%3],5,.10)
             for i in range(7):
                 a=i*2.4
                 x,z=.96*cos(a),.88*sin(a)
@@ -450,8 +486,37 @@ def _pavilion_court(m, blob):
             setstate(state)
 
 
-def _pavilion(m,plate,way,steps,blob):
-    """Return stair and polygonal upturned eaves next to the library."""
+def _pavilion_rail(m):
+    """Curved rail facing the court. Keep the upper landing open behind it."""
+    def pos(t,y):
+        return 6.9*cos(t),y,6.9*sin(t)
+
+    def loop(y,w,h):
+        # The two-sided metal straps lie in the chord plane between posts.
+        profile=[(-.55,-1),(.55,-1),(1,-.62),(1,.62),
+                 (.55,1),(-.55,1),(-1,.62),(-1,-.62)]
+        def ring(d):
+            return [(x*(w-d),y+v*(h-d),0) for x,v in profile]
+        outside,inside=ring(0),ring(.058)
+        for j in range(8):
+            m.quad(outside[j-1],outside[j],inside[j],inside[j-1],'#798886')
+
+    delta=pi/16
+    r=6.9*cos(delta/2)
+    for i in range(17):
+        a=delta*i
+        m.beam(pos(a,.4),pos(a,2.75),.084,IRON,4)
+        if i==16:break
+        for y,thickness in ((.95,.065),(2.29,.062),(2.74,.093)):
+            m.beam(pos(a,y),pos(a+delta,y),thickness,IRON,4)
+        t=a+delta/2
+        with m.at(r*cos(t),0,r*sin(t),pi/2-t):
+            loop(1.62,.34,.67)
+            loop(2.515,.39,.204)
+
+
+def _pavilion(m,plate,way,steps,blob,letters):
+    """守素亭 and its return stair. See the city's 2026-11-23 reading event photo."""
     m.group('23 - Pavilion and stone steps')
     b=m.box
     plate([(229,229),(241,230),(244,239),(253,245),(254,254),(246,254),
@@ -462,15 +527,34 @@ def _pavilion(m,plate,way,steps,blob):
     way([(236,228),(235,222),(232,217),(226,207)],4,22.47)
     _pavilion_court(m,blob)
     with m.at(228,22.4,226,.1):
-        m.beam((0,-18,0),(0,0,0),6.91,'#A59682',16)
-        m.beam((0,0,0),(0,.47,0),7,'#D6C7AC',16)
-        for k in range(6):
-            for i in range(9):
-                a=(i+.5*(k%2))*pi/9
-                with m.at(6.9*cos(a),-.72-k*1.41,6.9*sin(a),pi/2-a):
-                    b(0,0,0,2.41,1.34,.32,('#AF9780','#B09C86','#B5A38F')[(3*i+k+i//3)%3])
+        m.beam((0,-18,0),(0,0,0),6.91,'#847D6B',32)
+        m.beam((0,0,0),(0,.47,0),7.13,'#D6C7AC',32)
+        # Stagger the visible stone courses against a recessed mortar core.
+        for row in range(7):
+            y=-row*.79
+            for i in range(14):
+                a=(i-.5*(row%2))*pi/14
+                t=a+pi/14
+                r=7+.026*sin(3*i+row)
+                color=('#B6AA90','#A69E8B','#C1B69C','#AEA38C')[(3*i+row+i//3)%4]
+                def edge(v,h,radius):
+                    return radius*cos(v),h,radius*sin(v)
+                left,right=a+.004,t-.004
+                u,v=edge(left,y-.068,r),edge(right,y-.068,r)
+                m.quad(u,v,edge(right,y-.78,r),edge(left,y-.78,r),color)
+                m.quad(u,v,edge(right,y-.01,6.87),edge(left,y-.01,6.87),'#C6BBA3')
+        # Face the plaque and the gap between the front columns toward the
+        # lower court. Rotate only the hexagon, leaving stairs and lamps fixed.
+        yaw=.55
+        with m.at(0,0,0,yaw):
+            b(0,6.08,4.015,3.24,1.29,.52,'#9F8549')
+            b(0,6.08,4.282,3.15,1.20,.042,'#184539')
+            letters('守素亭',0,6.08,4.329,.936,'#FFDD73',1.10)
         for i in range(6):
-            a=pi*i/3
+            a=pi*i/3-yaw
+            with m.at(4*cos(a),0,4*sin(a),pi/2-a):
+                b(0,6.16,0,1.19,.53,1.12,TRIM)
+                b(0,6.45,0,1.49,.20,1.26,WHITE)
             m.beam((4*cos(a),.46,4*sin(a)),(4*cos(a),7.64,4*sin(a)),.49,WHITE,10)
             m.beam((4*cos(a),6.86,4*sin(a)),(4*cos(a+pi/3),6.86,4*sin(a+pi/3)),.7,TRIM,4)
             def point(j,r,h):
@@ -482,11 +566,7 @@ def _pavilion(m,plate,way,steps,blob):
                 m.beam(e(j),e(j+1),.154,'#933E31',5)
             m.beam((0,11.48,0),e(0),.23,TILE,6)
         m.beam((0,11.39,0),(0,12.66,0),.45,'#924C39',6,r2=.04)
-        for i in range(16):
-            a=pi*i/16
-            def pos(t,y):return 6.9*cos(t),y,6.9*sin(t)
-            m.beam(pos(a,.4),pos(a,2.75),.091,IRON,4)
-            for y in (1.1,2.74):m.beam(pos(a,y),pos(a+pi/16,y),.111,IRON,5)
+        _pavilion_rail(m)
         for x in (-7.64,7.64):
             m.beam((x,-1,0),(x,4.44,0),.105,IRON)
             for off in (-1,0,1):
@@ -707,7 +787,7 @@ def build(m,plate,tree,blob,way,steps,letters):
              ('#5F9148','#608549','#6D9C43')[i%3],7,.21,.77)
     _lookout(m,plate,blob,tree)
     with m.at(-32,0,6):
-        _pavilion(m,plate,way,steps,blob)
+        _pavilion(m,plate,way,steps,blob,letters)
     m.group('13 - Green terraces')
     for x,y,z,h in [(-30,16,78,22),(-21,16,91,21),(36,17,98,12),
                     (34,17,102,9),(-11,17,82,11),(53,17,92,8),

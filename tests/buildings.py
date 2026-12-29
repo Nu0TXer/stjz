@@ -38,7 +38,7 @@ SITES = [
     (527044112, 29, -65, 135, 37),
     (527044114, 19, 118, 298, 32),
     (527044115, 27, 186, 274, 25),
-    (527044116, 17, 162, 241, 25),
+    (527044116, 37, 162, 241, 25),
     (527044122, 14, 104, 462, 28),
     (527044123, 14, 153, 438, 24),
     (527044125, 14, 46, 462, 33),  # West replacement near the old (46, 448) outline.
@@ -134,8 +134,100 @@ def check_garden(model):
     print('Three traditional garden glyphs: top-to-bottom stroke probes passed.')
 
 
+def check_shuodong(model):
+    # Look at the inscription from the court. Invert the local stone frame,
+    # then sample strokes and counters, independently of the chosen view.
+    tri = model[36].reshape(-1, 3, 3) - [216.1,22.37,190.08]
+    c,s = np.cos(1.72),np.sin(1.72)
+    x,y,z = tri.transpose(2,0,1)
+    face = np.stack([x*c-z*s,y],axis=2)[(np.abs(x*s+z*c-1.267)<.001).all(1)]
+    grid = np.arange(-16,17)*.041
+    probes = {
+        '洞': ([(7,4),(13,7),(4,11),(23,22),(26,29)], [(21,7),(17,11),(20,18),(18,27)]),
+        '碩': ([(21,6),(7,8),(6,10),(18,26)], [(8,3),(14,7),(11,10),(23,21),(29,25)])
+    }
+    assert ''.join(probes)[::-1] == '碩洞'
+    for i,(glyph,(ink,space)) in enumerate(probes.items()):
+        mask = raster(face,-.21+(i-.5)*1.5222+grid,5.57-grid)
+        assert all(mask[v,u] for u,v in ink), (glyph,'missing strokes')
+        assert not any(mask[v,u] for u,v in space), (glyph,'unexpected strokes')
+    # Tree crown above and behind the lettered face.
+    canopy = model[36][model[36][:,1]>40]
+    assert len(canopy)>100 and np.ptp(canopy[:,2])>18 and canopy[:,0].mean()<216
+    # Both nets run along X, on the lower terrace, apart from the track.
+    pts = model[6]
+    for x in (235.6,248.4):
+        net = pts[(np.abs(pts[:,0]-x)<6)&(np.abs(pts[:,2]-177)<.04)]
+        band = net[np.abs(net[:,1]-25.448)<.001]
+        assert len(band) and abs(np.ptp(band[:,0])-11.92)<.005
+        for z in (166.2,173.4,177,180.6,187.8):
+            paint = pts[(np.abs(pts[:,0]-x)<5.4)&(np.abs(pts[:,2]-z)<.05)
+                        &(np.abs(pts[:,1]-22.66)<.001)]
+            assert len(paint) and np.ptp(paint[:,0])>10.6
+    print('Shuodong inscription, tree crown and two lower volleyball courts passed.')
+
+
+def check_photo_details(model):
+    # Unrotate the finished mesh. Use the front plane, excluding the drop
+    # shadow and plaque. Triples are ordered as observed in each photograph.
+    def plane(group, origin, angle, depth):
+        tri = model[group].reshape(-1,3,3) - origin
+        x,y,z = tri.transpose(2,0,1)
+        c,s = np.cos(angle),np.sin(angle)
+        pts = np.stack([x*c-z*s,y],axis=2)
+        return pts[(np.abs(x*s+z*c-depth)<.001).all(1)]
+
+    def glyphs(face, name, centers, size, probes):
+        grid = np.arange(-14,15)*size*.033
+        for ch,(x,y),(ink,space) in zip(name,centers,probes,strict=True):
+            mask = raster(face,x+grid,y-grid)
+            assert all(mask[v,u] for u,v in ink), (ch,'missing strokes')
+            assert not any(mask[v,u] for u,v in space), (ch,'unexpected strokes')
+
+    library = plane(8,[295.5,19.12,236.5],np.pi/4,2.55)
+    glyphs(library,'圖書館',[(22.61,18.435-3.85*j) for j in range(3)],3.14,[
+        ([(21,10),(19,5),(14,20),(25,25),(7,14)],[(23,16),(17,16),(15,7)]),
+        ([(23,23),(22,20),(6,22),(20,4),(7,25)],[(25,9),(24,10),(9,22)]),
+        ([(17,23),(10,11),(15,16),(15,6),(11,4)],[(20,22),(19,19),(8,16)])])
+    plaque = plane(23,[196,22.4,232],.65,4.329)
+    glyphs(plaque,'守素亭',[(j*1.0296,6.08) for j in (-1,0,1)],.936,[
+        ([(23,11),(7,17),(17,23),(8,5),(11,21)],[(24,18),(9,15),(14,23)]),
+        ([(24,19),(18,13),(14,9),(5,25),(10,12)],[(20,8),(10,18),(16,4)]),
+        ([(22,8),(6,11),(15,18),(15,11),(8,9)],[(22,5),(18,19),(9,13)])])
+
+    # The distant arch was once mistaken for a gate on the path to the
+    # left of Shuodong. No masonry should be present on that short strip.
+    x,y,z = (model[36]-[221.45,22.17,196.94]).T
+    c,s = np.cos(1.72),np.sin(1.72)
+    old = (np.abs(x*c-z*s)<3.22)&(np.abs(x*s+z*c)<.61)&(y>.15)&(y<5.83)
+    assert not old.any(), 'Freestanding arch at Shuodong'
+
+    # Read the five characters at the upper right of the stonework on
+    # group 37. The front of the sign sits .006 proud of the moulding.
+    angle = .655+np.pi/2
+    name = plane(37,[161,22.17,238],angle,21.4+4.356)
+    glyphs(name,'克伦科教楼',[(7.75+j*1.024*1.07,10.56) for j in range(-2,3)],1.024,[
+        ([(18,20),(11,21),(11,20),(9,19),(10,22)],[(20,6),(17,5),(5,6)]),
+        ([(12,23),(14,17),(14,14),(13,15),(13,19)],[(23,17),(22,10),(18,6)]),
+        ([(24,5),(21,24),(8,19),(17,14),(23,6)],[(20,15),(7,11),(15,22)]),
+        ([(19,23),(19,20),(9,8),(11,12),(11,7)],[(21,25),(6,15),(15,11)]),
+        ([(24,18),(9,6),(19,10),(25,7),(19,12)],[(24,8),(21,17),(17,4)])])
+
+    x,y,z = (model[37].reshape(-1,3,3)-[161,22.17,238]).transpose(2,0,1)
+    c,s = np.cos(angle),np.sin(angle)
+    depth = x*s+z*c-21.4
+    # Project the jambs and lintel. Exclude the doors recessed behind them.
+    wall = np.stack([x*c-z*s-5.63,y],axis=2)[(depth>3.14).all(1)]
+    mask = raster(wall,np.array([-5,-3.2,0,3.2,5]),np.array([2.1,5.5,7.78,9.53]))
+    assert mask[:,[0,-1]].all() and mask[-1].all()
+    assert not mask[:2,1:-1].any() and not mask[2,2] and mask[2,1] and mask[2,3]
+    print('Library, pavilion and Kelun signs, Kelun arch and clear Shuodong path passed.')
+
+
 if __name__ == '__main__':
     model = meshes(Path(__file__).resolve().parents[1] / 'stjz.glb')
     check_sites(model)
     check_gate(model)
     check_garden(model)
+    check_shuodong(model)
+    check_photo_details(model)

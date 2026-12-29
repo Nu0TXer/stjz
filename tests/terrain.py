@@ -73,7 +73,7 @@ ROUTES.update(
     LAB_STEPS=(33, [(64.3,164,18.25),(72.55,162.32,23.62,9),(74.24,161.93,23.71)]),
     GARDEN=(1, [(85.5,143.3,28.30),(93.2,139.4,28.30),(93.4,132.92,28.30)]),
     LOOKOUT_STEPS=(1, [(89.7,121,33.38),(88.87,121.34,33.22),(81.2,113.1,34.20,10)]),
-    LOOKOUT=(21, [(81.2,113.1,34.20),(77,112,34.23),(75,108,34.23),(78,105,34.23)]),
+    LOOKOUT=(21, [(81.2,113.1,34.20),(81.37,108.69,34.23),(78,105,34.23),(73.22,101.07,34.23)]),
     GARDEN_UP=(1, [(93.4,132.92,28.28),(97.84,123.73,33.21,9),(97.8,121,33.39)]),
     GYM=(1, [(31.7,114.6,18.19),(33.7,129.7,18.19),(39.6,154.2,18.19),(47.2,152.4,18.2)]),
     GYM_LOWER=(1, [(37.41,168.08,18.19),(55.5,164.3,18.21),(64.3,164,18.21)]),
@@ -129,7 +129,7 @@ ROUTES.update(
 
 class Surface:
     """Barycentric heights over non-vertical triangles in the drawing plane."""
-    def __init__(self, model, groups=(1, 2, 6, 7, 9, 12, 14, 15, 18, 19, 21, 23, 32, 33, 34, 35)):
+    def __init__(self, model, groups=(1, 2, 6, 7, 9, 12, 14, 15, 18, 19, 21, 23, 32, 33, 34, 35, 36, 37)):
         # Earlier exports have fewer groups. An absent surface must appear as
         # missing in the report instead of raising a KeyError.
         parts = [model.get(g, np.empty((0, 3))).reshape(-1, 3, 3) for g in groups]
@@ -271,6 +271,26 @@ def check_garage(model):
     print(f'Garage: 13 profiles, {count} probes, fall 4.69 to -0.32, clear through portal')
 
 
+def check_kelun(model):
+    # Three routes from the upper apron through the arch, stopping just
+    # before the recessed doors. Include the trees on the court side.
+    ground=Surface(model,(1,9,13,23,36,37))
+    angle=.655+np.pi/2
+    c,s=np.cos(angle),np.sin(angle)
+    for x in (3.63,5.63,7.63):
+        # Begin on the road centre, at its intersection with each aisle.
+        d=np.linspace(24.4012-.5858*x,.75,466)
+        p=np.column_stack((161+x*c+(21.4+d)*s,238-x*s+(21.4+d)*c))
+        _,h=ground.hits(p)
+        y=np.where(h<27,h,-np.inf).max(1)
+        assert np.isfinite(y).all() and abs(y[0]-22.49)<.04
+        assert abs(y[-1]-23.61)<.02
+        rise=np.diff(y)
+        assert (rise>.12).sum()==5 and rise.max()<.32 and rise.min()>-.12
+        assert not ((h>y[:,None]+.08)&(h<y[:,None]+3.4)).any(), 'Kelun entry blocked'
+    print('Kelun entrance: 3 cross-checks, 1398 samples, five clear rises')
+
+
 def check_pools(model):
     court=Surface(model,(11,))
     lookout=Surface(model,(21,))
@@ -278,15 +298,33 @@ def check_pools(model):
         _,hits=s.hits(np.asarray(pts))
         ok=(np.abs(hits-y)<tol).any(axis=1)
         assert ok.all(), (y,np.asarray(pts)[~ok][:3])
-    # Both pools have a distinct raised rim and a pavement outside the coping.
+    # Independent probes in the finished mesh. The garden pool is beside the
+    # left tree. Keep the former basin and the approach to the sculpture dry.
+    def pond(x,z):
+        return 75.617+.54869*x+.83603*z,111.448-.83603*x+.54869*z
     t=np.linspace(0,2*np.pi,32,endpoint=False)
-    level(lookout,[(80.59+1.6*np.cos(a),107.43+1.6*np.sin(a)) for a in t],34.59,.02)
-    level(lookout,[(80.59,109.94)],34.75)
-    level(lookout,[(80.59,110.53)],34.228)
-    for side in (-1,1):
-        level(court,[(352+side*3.5,135.33+z) for z in (-1,0,1)],35.6595)
-        level(court,[(352+side*4.9,135.33),(352,135.33+side*2.1)],35.8975)
-        level(court,[(352+side*5.5,135.33)],35.395)
+    wet=[pond(r*np.cos(a),.75*r*np.sin(a)) for r in (.8,1.7) for a in t]
+    level(lookout,wet,34.36)
+    _,water=lookout.hits(np.asarray(wet))
+    assert not ((water>34.38)&(water<36)).any(), 'Blocked lookout water'
+    rim=[pond(2.89,0),pond(-3.12,0),pond(0,2.38),pond(0,-2.13)]
+    _,bank=lookout.hits(np.asarray(rim))
+    assert ((bank>34.66)&(bank<35.7)).any(axis=1).all(), 'Missing stone bank'
+    dry=[(80.59,107.42)]+[(80.59+r*np.cos(a),107.42+r*np.sin(a))
+                         for r in (1.3,2.5) for a in t]
+    level(lookout,dry,34.2)
+    _,path=lookout.hits(np.asarray(dry))
+    assert path.max()<34.24, 'Old central basin still obstructs the paving'
+    # Check the return curve as well as the four extrema. The old rectangular
+    # coping left masonry at the corners and no water fore and aft.
+    def ring(r):
+        return [(352+4.68*r*np.cos(a),135.33+4.23*r*np.sin(a)) for a in t]
+    level(court,ring(.81),35.66)
+    level(court,ring(.951),35.8975)
+    outside=ring(1.10)+[(352+x,135.33+z) for x in (-4.89,4.89) for z in (-2.1,2.1)]
+    level(court,outside,35.395)
+    _,heights=court.hits(np.asarray(outside))
+    assert not ((heights>35.41)&(heights<36.3)).any(), 'Old rectangular coping remains'
     # Travel from inside the gallery across the old parapet line to the new rail.
     for x in (345,350,354,359):
         pts=[(x,z) for z in np.linspace(123.4,130.45,71)]
@@ -371,6 +409,7 @@ def check(model, vegetation=False):
     check_court_and_pond(surface)
     check_garage(model)
     check_pools(model)
+    check_kelun(model)
 
 
 if __name__ == '__main__':

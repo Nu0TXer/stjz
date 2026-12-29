@@ -171,7 +171,7 @@ class Outline(BasePen):
    self._lineTo(tuple(a[k]*u**3+3*b[k]*u*u*t+3*c[k]*u*t*t+d[k]*t**3 for k in (0,1)))
  def _closePath(self):pass
 fontpath=Path(sys.argv[1]) if len(sys.argv)>1 else Path('C:/Windows/Fonts/NotoSerifSC-VF.ttf')
-def letters(text,x,y,z,h,col,step=1.11):
+def letters(text,x,y,z,h,col,step=1.11,*,emit=q):
  ft=TTFont(fontpath,fontNumber=2 if fontpath.suffix.lower()=='.ttc' else -1)
  gs=ft.getGlyphSet(location={'wght':700} if 'fvar' in ft else None)
  cmap=ft.getBestCmap()
@@ -191,7 +191,7 @@ def letters(text,x,y,z,h,col,step=1.11):
   for dy in range(-96,902,9):
    a=pairs(dy+.1);c=pairs(dy+8.9)
    if len(a)!=len(c):a=c=pairs(dy+4.5)
-   for j in range(0,len(a)-1,2):q(pt(a[j],dy),pt(a[j+1],dy),pt(c[j+1],dy+9),pt(c[j],dy+9),col)
+   for j in range(0,len(a)-1,2):emit(pt(a[j],dy),pt(a[j+1],dy),pt(c[j+1],dy+9),pt(c[j],dy+9),col)
  ft.close()
 def tree(x,y,z,h):
  # Keep canopies clear of both curves of the track in plan view.
@@ -383,7 +383,7 @@ def library():
    # Front lounge, two strips of windows and the service wing.
    for k in range(13):
     u=k*3.84-20.75
-    if j!=3 and -3<u<15:continue
+    if u>16 or (-3<u<15 and j!=3):continue
     b(u,y+3.08,1.85,2.79,3.13,.24,'#486774')
     b(u,y+3.75,2.01,2.82,.16,.18,ivory)
     b(u,y+3.1,2.01,.13,3.17,.13,white)
@@ -392,17 +392,9 @@ def library():
     b(-22.56,y+3.2,z,.22,2.93,2.9,teal)
     b(-22.72,y+3.93,z,.14,.13,2.94,ivory)
     b(-22.72,y+3.2,z,.14,2.94,.14,'#ACBDBE')
-   for i in range(6):
-    with m.at(29,y,-2,(i+.5)*pi/6):
-     b(0,3.12,4.05,1.63,2.87,.18,'#4D6975')
-     b(0,3.65,4.16,1.68,.15,.13,ivory)
-   b(2.35,y+.88,1.97,53.5,.82,.65,white)
+   b(-3.83,y+.88,1.97,41.15,.82,.65,white)
    b(-22.61,y+.88,-21.23,.63,.88,42.82,white)
    plate(shape(.95),y+1.26,y+.28,white,ivory)
-  for side in (-1,1):
-   for u in (-1,1):
-    x=2.5+side*22+u*2.41
-    ln((x,.1,3.2),(x-side*3.99,24.45,3.2),.95,'#f5eee4',4)
   plate(shape(.53),23.83,22.2,'#eee9d9',white)
   band(arc(.35),23.76,.97,'#f7ecd9')
   for i in range(3,24,3):
@@ -428,33 +420,16 @@ def library():
    for k in range(19):
     x=-12+k*41/18
     ln(vault(x,i),vault(x,i+1),.106,white,4)
-  with m.at(6,0,-17.25):
-   # Bow canopy with transparent-looking faceted turquoise panels
-   def top(i,r,y):
-    a=-1.38+i*2.76/16
-    return (sin(a)*r,y,17.8+cos(a)*r*.72)
-   for i in range(16):
-    a,c,e,f=top(i,11.4,10),top(i+1,11.4,10),top(i+1,7.8,15.1),top(i,7.8,15.1)
-    q(a,c,e,f,['#399e9c','#45b6ae'][i%2])
-    tri((0,15.1,17),e,f,'#5caba9')
-    for p1,p2 in [(a,f),(a,c),(e,f)]:ln(p1,p2,.16,'#d3e3ce',4)
-   for r,y0 in [(11.65,9.85),(11.71,10.85),(11.75,11.38)]:
-    line([top(i,r,y0) for i in range(17)],.16,white,4)
-   for i in range(17):ln(top(i,11.65,9.84),top(i,11.75,11.37),.119,rail,4)
-   for i in range(-2,3):
-    b(i*3.15,18.8,19.15,2.9,3.5,.38,'#547885')
-    b(i*3.15,18.98,19.38,2.95,.15,.12,white)
-   b(12.4,15.5,19.93,3.71,11.5,.42,'#eee8da')
-   for j,c in enumerate('图书馆'):letters(c,12.4,19-j*3.17,20.23,2.97,'#253941')
-   b(0,4.89,19.37,17,9.9,.44,'#2d6268')
-   for i in [-8,-4,0,4,8]:b(i,4.9,20,.65,10,.72,white)
-   for i in range(5):b(0,.23*i+.13,24.15-i*.98,25-i,.25,8.8-i,ivory)
+  import library_entry
+  library_entry.build(m,letters)
   for a in (pi/4-.46,pi/4+.41):
    with m.at(-13,0,0,-a):
     b(0,1.49,-43.0,5.87,3.21,10.5,'#b6a693')
     b(0,3.052,-47.60,5.9,.15,1.43,ivory)
-    steps(0,-47,3.1,0,-38.2,6.31,5.8)
+    steps(0,-47,3.1,0,-38.2,6.31,5.8,rail=False)
     b(0,6.17,-37.98,6.02,.57,1.78,'#d2c9ba')
+  import library_court
+  library_court.build(m,letters)
 library()
 # Fan the low portico paving out towards the path coming up from the gate.
 # The highest edge abuts the lane, the lowest runs flush under the step.
@@ -467,8 +442,14 @@ with m.at(295.5,19.12,236.5,pi/4):
    return (x,.01+.265*t,11.08+t*length)
   for j in range(4):
    t=j*.25;v=t+.25
-   q(along(i,t),along(i+1,t),along(i+1,v),along(i,v),
-     ['#DDD3BA','#D9CEB7'][(i+j)%2])
+   q(along(i,t),along(i+1,t),along(i+1,v),along(i,v),'#E2D8C7')
+   # Tile bands pick up the red and grey paving in front of the seated figure.
+   def tile_corner(k,u):
+    x,y,z=along(k,u)
+    return x,y+.013,z
+   q(tile_corner(i+.039,t+.018),tile_corner(i+.961,t+.018),
+     tile_corner(i+.961,v-.018),tile_corner(i+.039,v-.018),
+     ['#B9947F','#AD8F7B','#BC9F88','#AB9082'][(i//2+j//2)%4])
   for k in (i,i+1):
    a=along(k,1)
    if k in (0,10):
@@ -483,8 +464,8 @@ for i in range(9):strip(253,22.2,156+i*5,83,.26,'#cdbfa7')
 for i in range(14):strip(216+i*6,22.23,175,.22,44,'#d3c4a9')
 # Sun and Moon sculptural pair
 terrace(214.5,173,11.3,12.1,22.48,21.4,'#90AD52','#BDA681',2.35,.006)
-for x,z,r,h in ((211,188,4.6,5.7),(206,184,3.84,4.4),(211,182,2.73,3.6)):
- blob(x,22+h*.51,z,r,h*.79,r*.88,'#B2A184',8,.18)
+import shuodong
+shuodong.build(m,letters,blob)
 with m.at(214.5,22.48,173,1.02):
  for j in (-1,1):
   for n in range(19):
@@ -718,7 +699,7 @@ for x,z,rx,ry,rz in [(-123,161,18,31,42),(72,9,26,29,18),(136,4,45,47,18),(195,-
   blob(v,h,u,R(7,13),R(8,15),R(7,12),C(['#568844','#518951','#6c9d46','#54975a','#6fa250','#829d40','#528357','#397655']),6,.13,.73)
 def grove(x,z,X,Z,y,n,lo,hi):
  for i in range(n):tree(R(x,X),y,R(z,Z),R(lo,hi))
-for args in [(111,198,119,201,18,5,9,14),(58,174,63,191,18,3,8,13),(198,198,209,202,22,4,5,7),(51,290,67,318,17.34,8,11,23),(289,95,302,123,22,4,11,16),(354,47,371,54,35,4,9,14),(416,173,429,179,18,4,11,15),(373,232,382,239,4,3,9,16),(240,218,244,220,22,3,8,10),(332,217,338,222,22,5,8,13),(294,133,302,140,22,3,7,11),(513,64,521,68,3.5,8,9,16),(589,141,615,169,1.39,9,11,23),(371,368,394,374,1.4,7,8,17),(440,357,517,361,1.4,10,7,16)]:
+for args in [(111,198,119,201,18,5,9,14),(58,174,63,191,18,3,8,13),(196,198,202,201,22,4,3.7,5.4),(51,290,67,318,17.34,8,11,23),(289,95,302,123,22,4,11,16),(354,47,371,54,35,4,9,14),(416,173,429,179,18,4,11,15),(373,232,382,239,4,3,9,16),(240,218,244,220,22,3,8,10),(332,217,338,222,22,5,8,13),(294,133,302,140,22,3,7,11),(513,64,521,68,3.5,8,9,16),(589,141,615,169,1.39,9,11,23),(371,368,394,374,1.4,7,8,17),(440,357,517,361,1.4,10,7,16)]:
  grove(*args)
 for x,z in [(220,150),(237,146),(271,145),(282,138),(294,155)]:
  tree(x,22 if x in (220,294) else 27,z,R(10,14))
@@ -815,13 +796,13 @@ with m.at(278.55,22.18,202.93,-.08):
   a=j*D/6
   dx,dz=cos(a),sin(a)
   elbow=(.45*dx,2.54,.44*dz)
-  fork=(dx*1.16,5.73+R(-.6,.9),dz*1.16)
-  crown=(dx*3.58,R(8.73,11.29),dz*3.23)
+  fork=(dx*1.16,7.35+R(-.6,.9),dz*1.16)
+  crown=(dx*3.58,R(11.75,14.31),dz*3.23)
   ln((dx*.78,.31,dz*.67),elbow,.49,'#E1DBCA',6,r2=.38)
   ln(elbow,fork,.39,'#796447',6,r2=.34)
   ln(fork,crown,.34,'#685739',5,r2=.18)
   blob(*crown,R(3.42,4.32),R(3,4.16),3.16,C(['#4D753B','#5A843C','#709D4B']),7,.18)
- blob(0,11.76,0,4.61,4.1,4.37,'#6E984B',8,.135)
+ blob(0,14.78,0,4.61,4.1,4.37,'#6E984B',8,.135)
 random.setstate(state)
 for x in (296,):
  for z in (167,180,191):
@@ -958,7 +939,7 @@ random.seed(4152)
 ridge.build(m,plate,tree,blob,way,steps,letters)
 import context
 random.seed(4153)
-context.build(m,tree,block,blob,plate,way,steps)
+context.build(m,tree,block,blob,plate,way,steps,letters,palm)
 # The granite outcrop under the red walk and the trees above the main
 # court are visible in the two school panoramas. Leave the steps open.
 m.group('13 - Green terraces')
@@ -980,7 +961,7 @@ for x,z,y,r in [(272,273,4,7),(248,291,4,5),(224,240,4,5),(285,277,6,6),
  (354,272,5,9),(300,268,5,7),(267,257,4,6),(275,250,6,8),(367,248,4,6),
  (362.8,253,7.81,7),(221,207,22,5),(238,198,22,4),(289,204,22,5),
  (365,179,22,5),(392,192,22,5),(301,76,33,6),
- (273,143,27,5),(190,217,22,6),(210,201,18,7),(187,197,17,5),
+ (273,143,27,5),(195.4,222.5,22,4.25),(202,203,22,3.3),(187,197,17,5),
  (242,146,27,5),(375,247,4,7),(278,140,27,4)]:
  tree(x,y,z,2.15*r)
  for j in range(5):

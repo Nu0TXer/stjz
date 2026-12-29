@@ -2,10 +2,13 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const src=fs.readFileSync('src/renderer.js','utf8')
 const {scenes,route,tags}=vm.runInNewContext(src+'\nModelViewer')
-assert.equal(scenes.length,35)
+assert.equal(scenes.length,37)
 assert.equal(scenes[6].name,'仲和堂')
 assert.equal(scenes[34].name,'仲和堂前坡道')
-assert.equal(new Set(route).size,34)
+assert.equal(scenes[35].name,'硕洞')
+assert.equal(scenes[36].name,'克伦科教楼')
+assert.equal(new Set(route).size,36)
+assert.equal(route.length,36)
 assert.equal(route.at(-1),0)
 assert.ok(route.every(i=>i!==10 && scenes[i]))
 assert.ok(tags.every(([i])=>scenes[i].id>0))
@@ -22,7 +25,7 @@ const {catalogue,rewrite}=require('../src/readme_images.cjs')
 const source=fs.readFileSync('README.md','utf8')
 const items=catalogue(source)
 const screenshots=items.map(item=>item.file)
-assert.equal(screenshots.length,35)
+assert.equal(screenshots.length,37)
 assert.ok(source===rewrite(source,items,false),'Refresh screenshot URLs with node src/readme_images.cjs --update')
 assert.ok(source.includes('](https://nu0txer.github.io/stjz/previews/)'))
 // Test the relative paths in the offline archive and their matching camera links.
@@ -41,6 +44,13 @@ for(const folder of ['grade','track']){
   if(folder==='track' && ['4','8'].includes(id))continue
   assert.ok(screenshots.includes(file) && readme.includes('('+file+')]('+url+')'),file)
  }
+}
+// These two README thumbnails link to the rock and the actual school doorway.
+for(const id of [35,36]){
+ const view=scenes[id]
+ const fields=['x','y','z','a','e','w','h'].map(k=>+view[k].toFixed(6))
+ const href='https://nu0txer.github.io/stjz/#v3/'+[id,1,...fields].join(',')
+ assert.ok(readme.includes('(previews/'+id+'.webp)]('+href+')'),view.name+' camera bookmark')
 }
 const gallery=fs.readFileSync('previews/compare/index.html','utf8')
 const ids=Array.from(gallery.matchAll(/\['(\d\d)','/g),m=>m[1])

@@ -23,7 +23,7 @@ with serve() as url, sync_playwright() as p:
         print('menu',w,h,issues if any(issues) else 'ok',flush=True)
         assert not any(issues), (w,h,issues)
         tab.locator('#all').click()
-    for k in range(35):
+    for k in range(37):
         tab.locator('#all').click()
         tab.locator('#menu').get_by_role('button',name=tab.evaluate('i=>scenes[i].name',k),exact=True).click()
         tab.wait_for_function('i=>loc===i&&!travel',arg=k)
@@ -37,7 +37,7 @@ with serve() as url, sync_playwright() as p:
           history.replaceState(null,'',location.pathname)
           return ok
         }""",key), k
-        if k not in (3,4,11,12,13,14,16,17,18,19,20,22,23,24,25,26,27,28,29,30,31,32):continue
+        if k not in (2,3,4,11,12,13,14,16,17,18,19,20,22,23,24,25,26,27,28,29,30,31,32,35,36):continue
         ids=tab.evaluate("""()=>{
           const wanted=scenes[loc].id, ids=[]
           const targets=[[.5,.5],[.46,.47],[.56,.54],[.52,.61],[.4,.4],[.6,.6]]
@@ -61,13 +61,14 @@ with serve() as url, sync_playwright() as p:
     tab.set_viewport_size({'width':390,'height':844})
     for k, name, field in [(25, '百步梯', '梯段与名称推定'), (30, '春涛园', '园址推定'),
                            (31, '书锐天象厅', '入口朝向推定'), (32, '旗杆', '杆高与间距推定'),
-                           (33, '校门侧坡', '坡度推定'), (34, '仲和堂前坡道', '高差推定')]:
+                           (33, '校门侧坡', '坡度推定'), (34, '仲和堂前坡道', '高差推定'),
+                           (35, '硕洞', '石形与树位推定'), (36, '克伦科教楼', '原学生活动中心 · 入口朝向推定')]:
         tab.locator('#all').click()
         tab.locator('#menu').get_by_role('button',name=name,exact=True).click()
         tab.wait_for_function('i=>loc===i&&!travel&&!queued',arg=k)
         assert tab.locator('#caption').inner_text() == name
         assert field in tab.locator('#credit').text_content()
-        if k in (25,30,31,32):
+        if k in (25,30,31,32,35,36):
             assert tab.evaluate('''()=>{
                 const [x,y]=viewer.project(viewer.camera(o,land.width,land.height),
                     loc===32?viewer.vec(345.34,39.5,169.8):[o.x,o.y,o.z])

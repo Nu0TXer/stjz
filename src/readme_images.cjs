@@ -15,7 +15,7 @@ const approved = new Set([
   ...after('track', [1,2,3,5,6,7,9]),
   ...after('grade', [1,2,3,4,5,6]),
   ...after('coast', [1,2,3,9]),
-  ...[3,12,14,17,19,25,26,27,30,31,32].map(n => two(n)+'.webp'),
+  ...[3,12,14,17,19,25,26,27,30,31,32,35,36].map(n => two(n)+'.webp'),
   ...[6,7,33,34].map(n => 'tour-'+two(n)+'.jpg')
 ].map(name => 'previews/'+name))
 

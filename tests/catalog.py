@@ -8,7 +8,7 @@ from common import ROOT, browser, listen
 out = ROOT/'work'/'qa'
 preview = ROOT/'previews'
 tour=json.loads((out/'tour.json').read_text('utf8'))
-assert len(tour['route'])==34 and tour['route'][-1]==0 and not tour['errors']
+assert len(tour['route'])==36 and tour['route'][-1]==0 and not tour['errors']
 with sync_playwright() as p:
     b=browser(p)
     tab=b.new_page(offline=True,viewport={'width':390,'height':844})
@@ -79,11 +79,10 @@ with sync_playwright() as p:
     assert not errors,errors
     print('25 offline free camera bookmarks opened and panned.')
     cells=''.join(f'<img src="stop{i:02}.jpg">' for i in range(len(tour['route'])))
-    cells+='<img src="../../previews/10.webp">'
     sheet=out/'tour.html'
-    sheet.write_text('<style>body{display:grid;grid-template-columns:repeat(5,480px);'
+    sheet.write_text('<style>body{display:grid;grid-template-columns:repeat(6,480px);'
                      'background:#153632;gap:4px;margin:0}img{width:480px;height:300px}</style>'+cells,'utf8')
-    tab.set_viewport_size({'width':2416,'height':2124})
+    tab.set_viewport_size({'width':2900,'height':1820})
     tab.goto(sheet.as_uri())
     tab.evaluate('Promise.all([...document.images].map(img=>img.decode()))')
     tab.screenshot(path=preview/'tour.jpg',quality=89)

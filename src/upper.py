@@ -322,33 +322,94 @@ def _second_floor(m):
             trim(edge-back-.33)
 
 
+def _globe(m, x, y, z, r, color):
+    for j in range(5):
+        a,b=pi*(j/5-.5),pi*((j+1)/5-.5)
+        m.beam((x,y+r*sin(a),z),(x,y+r*sin(b),z),
+               r*cos(a),color,8,r*cos(b))
+
+
 def _sail_pool(m):
-    """Rectangular pool around the sail. OSM way 527767729, fitted to its axis."""
-    # Local height .075 is the court. Return both inner faces to the wet ledge.
-    m.box(0,.14,0,10.16,.17,4.55,'#635B53')
-    m.box(0,.26,0,9.68,.13,4.1,'#317D7D')
-    m.box(0,.316,0,9.02,.047,3.54,'#4EABA7')
-    for s in (-1,1):
-        for x,z,w,d in [(0,s*2.1,10.2,.4),(s*4.9,0,.4,3.80)]:
-            m.box(x,.285,z,w,.42,d,'#8B5246')
-            m.box(x,.49,z,w+.028,.095,d+.058,'#B17358')
-            m.box(x,.55,z,w+.058,.055,d+.078,'#D09B79')
-        for j in range(-4,5):
-            m.box(j*1.06,.581,2.1*s,.026,.014,.451,'#925A48')
-        for j in (-1,0,1):
-            m.box(s*4.9,.581,1.07*j,.448,.014,.026,'#925A48')
-    # Interrupted arcs of reflected sky alongside the plinth.
-    for k,(rx,rz) in enumerate([(2.71,1.31),(3.16,1.49),(3.96,1.65)]):
-        def ripple(a,t):
-            return (rx*t*cos(a),.354+.005*k,rz*t*sin(a))
-        for j in range(48):
-            if (j*3+k*8)%19<8:continue
-            a=j*pi/24
-            b=a+pi/24
-            m.quad(ripple(a,1),ripple(b,1),ripple(b,.972),ripple(a,.972),
-                   ('#A2DCD2','#72C4BF','#9AD7C8')[k])
-    m.box(0,.40,0,4.54,.65,2.12,'#A4A69C')
-    m.box(0,.73,0,4.64,.115,2.22,'#D2CBB6')
+    """Keep the old map centre. The curvature is fitted to two school photos."""
+    # The visible light coping is bullnosed. The rear return and minor radius
+    # are estimates. Local .075 is the paving, .34 indicates the blue lining.
+    n=64
+    def p(i,r,y):
+        angle=2*pi*i/n
+        return 4.68*r*cos(angle),y,4.23*r*sin(angle)
+    profile=[(1.05,.076),(1.05,.106),(.991,.106),(.991,.35),
+             (1,.44),(.993,.521),(.97,.5775),(.936,.5775),
+             (.914,.53),(.901,.433),(.898,.341),(.886,.341),(.886,.16)]
+    colors=('#AAA490','#D3CCBA','#999485','#BFB9AE','#D6CEBD',
+            '#E4DECF','#EEE8D9','#DAD4C8','#A49E97','#A49F90','#78C0CC','#2D88AC')
+    for i in range(n):
+        m.tri((0,.34,0),p(i,.889,.34),p(i+1,.889,.34),'#398FB3')
+        for j,((r,y),(R,Y)) in enumerate(zip(profile,profile[1:])):
+            def face(u,v,col):
+                m.quad(p(u,r,y),p(v,r,y),p(v,R,Y),p(u,R,Y),col)
+            if i%4==0 and 2<=j<=9:
+                face(i,i+.062,'#887F78')
+                face(i+.062,i+1,colors[j])
+            else:
+                face(i,i+1,colors[j])
+        if i%7 in (0,1,2,5):
+            r=.72+.024*(i//7%3)
+            m.quad(p(i,r,.352),p(i+.86,r,.352),p(i+.88,r+.012,.352),
+                   p(i,r+.012,.352),'#84CDD9')
+    # A blue mosaic floor visible in the side view. Clip each line to the wet edge.
+    for a,b,along in ((4.13,3.73,True),(3.73,4.13,False)):
+        for i in range(1,int(b/.19)+1):
+            t=i*.19
+            length=2*a*(1-(t/b)**2)**.5
+            for v in (-t,t):
+                if along:
+                    m.quad((-length/2,.344,v),(length/2,.344,v),
+                           (length/2,.344,v+.014),(-length/2,.344,v+.014),'#63B0C5')
+                else:
+                    m.quad((v,.346,-length/2),(v,.346,length/2),
+                           (v+.014,.346,length/2),(v+.014,.346,-length/2),'#62AAC7')
+    for y,w,d,h,col in ((.52,3.92,2.86,.82,'#8A4940'),(.99,4.03,2.97,.14,'#AD6A59'),
+                        (1.12,3.46,2.47,.13,'#DDD7C5')):
+        m.box(0,y,0,w,h,d,col)
+
+    # A shorter inner fin, a tall swept blade and a folded silver ribbon.
+    for side in (-1,1):
+        def blade(t,u,v):
+            half=.37-.33*t
+            height=8.24 if side>0 else 5.96
+            x=side*(.48+.48*sin(t*pi))-(.27 if side<0 else .82)*t*t
+            return x+half*u,1.18+height*t,(.53-.45*t)*v
+        for j in range(12):
+            for k,col in enumerate(('#D7D0BD','#A5947B','#FAF2DE','#B5B3A4')):
+                corners=((-1,-1),(1,-1),(1,1),(-1,1),(-1,-1))
+                (u,v),(U,V)=corners[k:k+2]
+                m.quad(blade(j/12,u,v),blade(j/12,U,V),blade((j+1)/12,U,V),
+                       blade((j+1)/12,u,v),col)
+    for i in range(36):
+        def ribbon(j,r,dy):
+            t=j*pi/18
+            return (2.68*r*sin(t)-.39,4.04-1.32*sin(t)-.59*cos(t)+dy,1.42*r*cos(t))
+        for r,R,y,Y,col in ((1,.93,.21,.21,'#FFF3D9'),(1,1,-.17,.21,'#E3DFCD'),
+                            (.93,.93,.21,-.17,'#C2BAA6'),(.93,1,-.17,-.17,'#B8B2A2')):
+            m.quad(ribbon(i,r,y),ribbon(i+1,r,y),ribbon(i+1,R,Y),ribbon(i,R,Y),col)
+    for x,y,z,r in ((.35,8.84,0,.35),(-3.04,5.9,.24,.275)):
+        _globe(m,x,y,z,r,'#EAB251')
+        anchor=(-.19,8.67,0) if x>0 else (-3.04,5.42,0)
+        m.beam((x,y,z),anchor,.056,'#BFA05D',5)
+
+
+def _court_lamp(m):
+    iron='#4C6261'
+    m.beam((0,.07,0),(0,.6,0),.28,iron,8,.18)
+    m.beam((0,.6,0),(0,4.36,0),.132,iron,8,.095)
+    for j in range(4):
+        with m.at(ang=j*pi/2):
+            m.beam((0,3.34,0),(.64,3.7,0),.09,iron,5)
+            m.beam((.64,3.7,0),(.99,3.57,0),.089,iron,5)
+            m.beam((.99,3.57,0),(.99,3.4,0),.069,iron,5,.15)
+            _globe(m,.99,3.08,0,.359,'#FFE8AA')
+    _globe(m,0,4.61,0,.426,'#FFF2CA')
+
 
 
 def _third(m):
@@ -420,17 +481,9 @@ def _third(m):
     _second_floor(m)
     with m.at(0,0,9.33):
         _sail_pool(m)
-    for s in (-1,1):
-        for j in range(9):
-            def p(t):
-                return (s*(.53+sin(t*pi)*.49)-t*t*1.56,.76+8.09*t,9.33)
-            m.beam(p(j/9), p((j+1)/9), .39-.035*j, WHITE, 5, .355-.035*j)
-    for i in range(18):
-        def point(j):
-            t = j*pi/9
-            return (2.13*sin(t),2.34+.47*sin(t),9.33+1.17*cos(t))
-        m.beam(point(i),point(i+1),.16,TRIM,4)
-
+    for side in (-1,1):
+        with m.at(side*8.73,0,13.12):
+            _court_lamp(m)
     for s in (-1,1):
         # A blank central panel with a toothed ashlar border, using real
         # raised stones in the silhouette and small reveals in the frieze.

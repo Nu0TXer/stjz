@@ -344,7 +344,7 @@ def _west(m, tree, block, plate, way, steps):
         setstate(state)
 
 
-def _quarters(m,block,way,plate,steps):
+def _quarters(m,block,way,plate,steps,letters,palm):
     """Staff housing, old two-storey colonnade, and the activity centre."""
     box=m.box
     m.group('19 - Staff housing / curved gallery')
@@ -411,28 +411,64 @@ def _quarters(m,block,way,plate,steps):
             m.tri((s*15.36,12.28,-11.1),(s*15.36,12.28,12.1),(s*7.6,15.04,.5),'#707D7F')
     # 527044116: stepped U. The left return stops before the footpath,
     # and the opposite one continues a little farther towards the pavilion.
-    m.group('17 - Surrounding buildings')
+    m.group('37 - Kelun / former student activity centre')
     with m.at(161,17.04,238,.655):
-        block(-2,-3.93,0,46.5,14.98,3,0,'#B88C6F','#F2E8D1',False)
+        block(-8,-3.93,0,34.5,14.98,3,0,'#B88C6F','#F2E8D1',False)
         box(-.43,.1,9.34,18.52,.27,11.66,'#D6CDBE')
-        for side,x,z,length,width in [(-1,-17.61,9.38,11.35,15.02),
-                                       (1,15.37,11.2,14.99,12.1)]:
-            block(x,z,0,length,width,3,pi/2,'#B88C6F','#F2E8D1',False)
-            with m.at(x+side*(width/2+.1),0,z,side*pi/2):
-                for k in range(3):
-                    for j in (-1,0,1):
-                        box(length*j/3,2.75+k*5.15,.28,.12,2.87,.46,CHALK)
-                        box(length*j/3,2.75+k*5.15,.36,length*.27,.105,.19,CHALK)
-                    box(0,.28+k*5.15,.18,length,.46,.52,CHALK)
-            # Recessed vertical stair window and sill on the courtyard ends.
+        # The high court-facing wing and its arch are now modelled separately.
+        x,z,length,width=-17.61,9.38,11.35,15.02
+        block(x,z,0,length,width,3,pi/2,'#B88C6F','#F2E8D1',False)
+        with m.at(x-(width/2+.1),0,z,-pi/2):
             for k in range(3):
-                box(x,2.72+5.15*k,z+length/2+.07,2.91,3.42,.18,GLASS)
-                box(x,2.72+5.15*k,z+length/2+.21,.16,3.49,.16,CHALK)
-                box(x,.96+5.15*k,z+length/2+.17,3.38,.18,.61,LINTEL)
+                for j in (-1,0,1):
+                    box(length*j/3,2.75+k*5.15,.28,.12,2.87,.46,CHALK)
+                    box(length*j/3,2.75+k*5.15,.36,length*.27,.105,.19,CHALK)
+                box(0,.28+k*5.15,.18,length,.46,.52,CHALK)
+        # Shallow reveals on the gable end of the shorter wing.
+        for k in range(3):
+            y=2.9+5.15*k
+            edge=z+length/2
+            for sign in (-1,1):
+                bx=x+sign*width*.212
+                box(bx,y,edge+.206,1.18,2.44,.138,'#486772')
+                box(bx,y+.53,edge+.31,1.19,.095,.105,CHALK)
+                box(bx,y-1.25,edge+.30,1.43,.119,.48,LINTEL)
+                box(bx,y,edge+.293,.082,2.44,.086,LINTEL)
+            box(x,y+1.44,edge+.22,width*.77,.121,.72,CHALK)
+            box(x,y+.61,edge+.244,2.93,.11,.061,CHALK)
+        # Recessed vertical stair window and sill on the courtyard ends.
+        for k in range(3):
+            box(x,2.72+5.15*k,z+length/2+.119,2.91,3.42,.18,GLASS)
+            box(x,2.72+5.15*k,z+length/2+.21,.16,3.49,.16,CHALK)
+            box(x,.96+5.15*k,z+length/2+.17,3.38,.18,.61,LINTEL)
+        import kelun
+        kelun.build(m,letters,palm)
         # Keep the covered entry inside the court and off the approach.
         for i in range(-2,3):
             box(i*4,1.73,7.46,.42,3.52,.47,CHALK)
         box(0,3.54,5.91,18,.31,4.29,CHALK)
+        # The secondary lobby and galleries open onto the lower court.
+        box(0,3.69,8.02,18.12,.28,.27,'#B47954')
+        box(0,1.79,4.06,7.72,3.16,.20,'#345963')
+        for i in range(-3,4):
+            box(i*1.25,1.78,4.214,.089,3.25,.079,'#CBD1C6')
+        box(0,2.96,4.22,7.68,.11,.064,'#CBD1C6')
+        for level in (1,2):
+            y=5.15*level
+            box(0,y+.16,4.67,19.35,.36,2.21,CHALK)
+            box(0,y+1.12,5.69,19.2,1.52,.27,'#E6DEC9')
+            box(0,y+1.03,5.846,19.22,.27,.063,'#B98268')
+            box(0,y+1.93,5.69,19.32,.13,.4,CHALK)
+            for i in range(-2,3):
+                box(i*4,y+2.64,5.38,.39,5.12,.38,CHALK)
+        for side in (-1,1):
+            x=side*7.84
+            box(x,.49,11.88,1.54,.67,4.12,'#D7C7B4')
+            for k in range(4):
+                m.beam((x,.79,10.44+.96*k),(x,1.56,10.44+.96*k),
+                       .75,('#698B44','#80A450')[k%2],7,.57)
+            for j in range(3):
+                box(side*4.49,.255,8.8+2.18*j,.072,.04,2.16,'#AC9881')
     # 527044114: the two long ends run parallel, with a diagonal rear wing.
     m.group('19 - Staff housing / curved gallery')
     with m.at(117,17.04,299,.53):
@@ -784,7 +820,7 @@ def _channel(m,shore,hill):
                         m.box(0,h+2,0,w*.58,4.4,11,'#A7BEBC')
 
 
-def build(m, tree, block, blob, plate, way, steps):
+def build(m, tree, block, blob, plate, way, steps, letters, palm):
     _west(m, tree, block, plate, way, steps)
     _landscape(m, blob)
-    _quarters(m, block, way, plate, steps)
+    _quarters(m, block, way, plate, steps, letters, palm)

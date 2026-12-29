@@ -48,7 +48,7 @@ def check(stage, online):
     gallery = Gallery()
     gallery.feed(index.decode('utf8'))
     assert gallery.links == gallery.images
-    assert len(set(gallery.images)) == len(gallery.images) == 35
+    assert len(set(gallery.images)) == len(gallery.images) == 37
     expected = {'index.html', 'sw.js', 'previews/index.html'}
 
     def check_one(src):
@@ -68,7 +68,7 @@ def check(stage, online):
     assert expected == actual, expected ^ actual
     for name in ('index.html', 'sw.js'):
         assert (stage/name).read_bytes() == (ROOT/'dist'/name).read_bytes()
-    print('Pages gallery and 35 images match original renders.', 'Online verified.' if online else 'Local stage verified.')
+    print('Pages gallery and 37 images match original renders.', 'Online verified.' if online else 'Local stage verified.')
 
 
 if __name__ == '__main__':

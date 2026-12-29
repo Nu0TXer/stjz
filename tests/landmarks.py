@@ -52,7 +52,7 @@ checks = [
      [(-74.26, -240.32), (-74.07, -261.33), (-34.21, -260.96), (-34.40, -239.96)]),
     (8, 'Library', 34, 9, 524896183,
      [(-88.42, -144.76), (-72.72, -164.05), (-101.57, -205.34), (-121.28, -179.24)]),
-    (9, 'Sun and Moon', 23.2, 5, 5130269786,
+    (9, 'Sun and Moon', 23.8, 5, 5130269786,
      [(-50.62, -115.77)]),
     (10, 'Second', 37, 6, 527044092,
      [(-54.97, -56.61), (-65.12, -97.66), (-28.25, -120.43), (5.74, -80.06)]),
@@ -78,7 +78,7 @@ checks = [
      [(-125.08,-82.86), (-141.84,-107.18), (-119.64,-100.33), (-147.28,-89.72)]),
     (19, 'Staff', 24, 8, 527044114,
      [(-137.91,-11.12), (-160.68,-67.72), (-126.85,-13.61), (-183.61,-35.96)]),
-    (17, 'Activity', 24, 6, 527044116,
+    (37, 'Kelun', 24, 6, 527044116,
      [(-110.72,-51.41), (-105.60,-97.36), (-85.95,-81.16), (-127.64,-65.36)]),
 ]
 
@@ -115,7 +115,7 @@ def outline(vertices, key, name, height):
         assert len(deck)>25 and np.ptp(deck, axis=0).min()>20, name
         return deck
     if key == 9:
-        # The sculpture shares its group with plazas, rails and stairs.
+        # The shared 23.8 cut clears the new flower border and the paving.
         # Isolate the small, oblique facets of the two spheres by shape,
         # independently of x,z, so moving them across the square is visible.
         tri = vertices.reshape(-1, 3, 3)
@@ -127,9 +127,6 @@ def outline(vertices, key, name, height):
                   & (tri[:, :, 1].max(1) < 30.5))
         vertices = tri[sphere].reshape(-1, 3)
     points = vertices[vertices[:, 1] > height][:, [0, 2]]
-    if key == 17:
-        # The activity centre is the only block on this terrace in group 17.
-        points = points[(points[:,0] > 123) & (points[:,1] > 205) & (points[:,1] < 272)]
     if key == 24:
         # Diagonal lane between the halls. Neither outline may be clipped.
         sides = (vertices[:, 0] + vertices[:, 2] > 548).reshape(-1, 3)
@@ -164,7 +161,7 @@ def main():
         before = ''
         # The old model bundled different structures in the staff and
         # peripheral groups. Only compare the 13 unchanged identities.
-        if key in previous and key not in (17, 19, 25, 26, 27):
+        if key in previous and key not in (19, 25, 26, 27, 37):
             prior = outline(previous[key], key, name, 39.6 if key == 21 else height)
             old.append(np.linalg.norm(centre(prior) - target))
             common.append(error)

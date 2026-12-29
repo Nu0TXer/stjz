@@ -33,13 +33,17 @@ def build(m):
                 for dz in (-10.4, 10.4):
                     with m.at(dz, 0, 0):
                         _fence(m, 17.25, 4, 1 if dz < 0 else -1)
-    # Lower playing surfaces facing the curved library. The two pitches
-    # on the community map do not have the same dimensions.
-    for x,width in ((242,1.24),(277,1.59)):
-        with m.at(x,22.4,177):
-            with m.scaled(width,1.4,1.31):
-                m.box(0,-.08,0,21.73,.442,18.55,'#BB5B4C')
-                _court(m)
+    # Lower courts facing the library. The April 2026 festival overview
+    # shows the two volleyball courts beside Shuodong (OSM 527767752).
+    with m.at(242,22.4,177):
+        m.box(0,-.112,0,26.9452,.6188,24.3005,'#BB5B4C')
+        for x in (-6.4,6.4):
+            with m.at(x,0,0):
+                _volleyball(m)
+    with m.at(277,22.4,177):
+        with m.scaled(1.59,1.4,1.31):
+            m.box(0,-.08,0,21.73,.442,18.55,'#BB5B4C')
+            _court(m)
     # The separate court belongs to the approach to the first teaching block.
     m.group('03 - First teaching block')
     with m.at(5.5,18,154.4,-2.93):
@@ -55,6 +59,41 @@ def build(m):
     m.group('01 - Terrain')
     trackside.road(m,upstream.ROAD)
     trackside.promenade(m)
+
+
+def _volleyball(m):
+    """Long axis along Z, with a red aisle between the two green courts."""
+    ivory = '#FFF8E6'
+    half, line = 5.4, .085
+
+    def patch(x,z,w,d,y=.26,color=ivory):
+        l,r,a,b=x-w/2,x+w/2,z-d/2,z+d/2
+        m.quad((l,y,a),(l,y,b),(r,y,b),(r,y,a),color)
+
+    # Stop transverse paint exactly at the inside edges of the sidelines.
+    patch(0,0,11.8,22.66,.23,'#3B9D82')
+    patch(0,0,2*half-line,line)
+    for side in (-1,1):
+        patch(side*half,0,line,4*half+line)
+        patch(0,side*2*half,2*half-line,line)
+        patch(0,side*2*half/3,2*half-line,line)
+        x=side*5.96
+        m.beam((x,.19,0),(x,3.19,0),.075,'#285D4D',8)
+        for y in (.78,1.54,2.30):
+            m.beam((x,y,0),(x,y+.13,0),.081,'#BCD5A8',8)
+
+    # Fine double-sided woven strips, separated in depth at crossings.
+    thread='#374F4C'
+    for i in range(-24,25):
+        x=i*.24
+        m.quad((x-.011,1.86,0),(x+.011,1.86,0),
+               (x+.011,3,0),(x-.011,3,0),thread)
+    for i in range(1,5):
+        y=1.86+i*.228
+        m.quad((-5.96,y-.011,.009),(5.96,y-.011,.009),
+               (5.96,y+.011,.009),(-5.96,y+.011,.009),thread)
+    m.box(0,1.86,0,11.92,.043,.04,'#B5C2AF')
+    m.box(0,3,0,11.92,.096,.063,ivory)
 
 
 def _court(m):

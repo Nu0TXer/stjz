@@ -45,6 +45,8 @@ def check(stage, online):
     if online:
         live = get(BASE, 'text/html')
         assert live.replace(b'\r\n', b'\n') == index.replace(b'\r\n', b'\n'), 'Stale Pages gallery'
+    # An implicit icon request would go to the account root, outside /stjz/.
+    assert b'<link rel="icon" href="data:,' in index
     gallery = Gallery()
     gallery.feed(index.decode('utf8'))
     assert gallery.links == gallery.images

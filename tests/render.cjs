@@ -23,7 +23,7 @@ const image=f=>{
 }
 const courtNotes=fs.readFileSync('docs/公告栏与单双杠.md','utf8')
 const closeUps=Array.from(courtNotes.matchAll(/previews\/exercise\/(\d{2})\.webp\)\]\(\.\.\/dist\/index\.html#v3\/([^)]*)\)/g))
-assert.equal(closeUps.length,7,'Close-up gallery links')
+assert.equal(closeUps.length,9,'Close-up gallery links')
 for(const [i,[,id,hash]] of closeUps.entries()){
  assert.equal(id,String(i+1).padStart(2,'0'))
  const fields=hash.split(',').map(Number)
@@ -36,13 +36,13 @@ const {catalogue,rewrite}=require('../src/readme_images.cjs')
 const source=fs.readFileSync('README.md','utf8')
 const items=catalogue(source)
 const screenshots=items.map(item=>item.file)
-assert.equal(screenshots.length,41)
+assert.equal(screenshots.length,43)
 assert.ok(source===rewrite(source,items,false),'Refresh screenshot URLs with node src/readme_images.cjs --update')
 assert.ok(source.includes('](https://nu0txer.github.io/stjz/previews/)'))
 // Test the relative paths in the offline archive and their matching camera links.
 const readme=rewrite(source,items,true)
-for(const angle of ['hill','court']){
- const file='previews/exercise/third-'+angle+'.webp'
+for(const angle of ['third-hill','third-court','08','09']){
+ const file='previews/exercise/'+angle+'.webp'
  const link=courtNotes.split('(../'+file+')](')[1]?.split(')')[0]
  assert.ok(link?.startsWith('../dist/index.html#v3/'),file)
  const url=link.replace('../dist/index.html','https://nu0txer.github.io/stjz/')
@@ -77,12 +77,21 @@ assert.equal(new Set(ids).size,32)
 for(const id of ids){
  for(const sign of ['before','after'])image('compare/'+sign+'-'+id+'.webp')
 }
-const sets={terrain:4,access:10,coast:10,grade:6,track:9,gym:5}
+const sets={terrain:4,access:10,coast:10,grade:6,track:9,gym:5,hillside:5}
 for(const [folder,count] of Object.entries(sets)){
  if(folder!=='terrain'){
   const html=fs.readFileSync('previews/'+folder+'/index.html','utf8')
   const numbers=Array.from(html.matchAll(/\['(\d\d)','/g),m=>Number(m[1]))
   assert.deepEqual(numbers,Array.from({length:count},(_,i)=>i+1),folder)
+  if(folder==='hillside'){
+   assert(html.includes('/commit/7df0934347575e25f184feab147e46326776aee2'))
+   const views=JSON.parse(html.split('id="views">')[1].split('</script>')[0])
+   for(const [key,index] of [[1,7],[4,8]]){
+    const [x,y,z,...rest]=views[key]
+    const pose=[(x-320)/4.8,y/4.8,(z-185)/4.8,...rest].map(k=>+k.toFixed(6))
+    assert.equal(closeUps[index][2],'0,1,'+pose.join(','))
+   }
+  }
   if(folder==='gym')assert(html.includes('/commit/e3e78c51a08e0c86ac537e60103a0dbf176dc433'))
   if(folder==='track')assert(html.includes('/commit/f650c79c90642e64ecbb6006f4975e29f82b5951'))
   if(folder==='coast')assert(html.includes('/commit/e7e549ccc802b15f480b33d64913a2c660ca647c'))
@@ -98,4 +107,4 @@ for(let i=0;i<scenes.length;i++){
  image(name);image('fallback/'+name)
 }
 for(let i=0;i<4;i++)image('light-'+i+'.webp')
-console.log(`Checked ${scenes.length} view pairs, 7 exercise close-ups, 4 light studies, ${ids.length} gallery pairs, ${sets.terrain} terrain pairs, ${sets.access} access pairs, ${sets.coast} coast pairs, ${sets.track} track pairs, ${sets.gym} gym pairs and ${sets.grade} grade pairs.`)
+console.log(`Checked ${scenes.length} view pairs, 9 court and hillside views, 4 light studies, ${ids.length} gallery pairs, ${sets.terrain} terrain pairs, ${sets.access} access pairs, ${sets.coast} coast pairs, ${sets.track} track pairs, ${sets.gym} gym pairs, ${sets.hillside} hillside pairs and ${sets.grade} grade pairs.`)

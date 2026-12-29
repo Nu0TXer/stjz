@@ -15,7 +15,7 @@ for line in targets:
   if name=='stjz-project.zip':
    for required in ('src/exercise.py','src/third_hill.py','previews/exercise/index.html','src/third_terrace.py','previews/exercise/third-court.webp',
                     'previews/exercise/third-lane.webp','previews/exercise/third-door.webp',
-                    'previews/exercise/third-hill.webp','tests/exercise.py','tests/court_views.py','docs/公告栏与单双杠.md',
+                    'src/square_hill.py','previews/hillside/index.html','previews/exercise/third-hill.webp','tests/exercise.py','tests/court_views.py','docs/公告栏与单双杠.md',
                     'src/gym_court.py','src/main_gate.py','docs/一教与体艺馆.md','previews/gym/index.html',
                     'tests/gym_walk.py','tests/gate_walk.py','tests/west_walk.py','src/forecourt.py','tests/forecourt.py','tests/library_walk.py',
                     'docs/球场到守素亭.md','docs/观海平台近景.md',
@@ -30,15 +30,15 @@ for line in targets:
     assert name in z.namelist()
    offline=z.read('README.offline.md').decode('utf8')
    paths=re.findall(r'!\[[^\]]+\]\(([^)]+)\)',offline)
-   assert len(paths)==len(set(paths))==41
+   assert len(paths)==len(set(paths))==43
    for path in paths:
     assert path.startswith('previews/') and z.read(path)==(ROOT/path).read_bytes(),path
-   for idx in range(1,8):
+   for idx in range(1,10):
     file=f'previews/exercise/{idx:02}.webp'
     assert z.read(file)==(ROOT/file).read_bytes()
    for idx in range(1,6):
     for side in ('before','after'):
-     for gallery in ('gym','terraces'):
+     for gallery in ('gym','terraces','hillside'):
       filename=f'previews/{gallery}/{side}-{idx:02}.webp'
       assert z.read(filename)==(ROOT/filename).read_bytes(),filename
    for idx in range(1,10):

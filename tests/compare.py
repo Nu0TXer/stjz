@@ -14,6 +14,7 @@ VIEW_IDS=(15,1,4,11,12,8,13,2,7,14,16,17,18,19,20,21,22,23,24,3,9,25,26,27,28,29
 
 parser=argparse.ArgumentParser(description=__doc__)
 series=parser.add_mutually_exclusive_group()
+series.add_argument('--hillside',action='store_true',help='compare the May First courts, square and upper dormitory with 7df0934')
 series.add_argument('--gym',action='store_true',help='compare the gym, court pair and campus approaches to e3e78c5')
 series.add_argument('--terraces',action='store_true',help='compare the forecourt and library walks to 7f7ace0')
 series.add_argument('--terrain',action='store_true',help='compare the hillside paths to bf84c65')
@@ -59,7 +60,7 @@ elif args.access:
         9: [166,26,382,.655,.93,73,43],        # Staff residence to west campus
         10: [78,15,471,.25,.67,22,12],         # Lakeside steps
     }
-elif args.coast or args.grade or args.track or args.gym:
+elif args.coast or args.grade or args.track or args.gym or args.hillside:
     BASE='e7e549ccc802b15f480b33d64913a2c660ca647c'
     BASE_SHA256='3ebbd2fe10d04b5500588fb69b6b2157e3de0184fa58831033312c481b97ea1b'
     # Use the same camera data as the offline "start here" links.
@@ -72,7 +73,10 @@ elif args.coast or args.grade or args.track or args.gym:
     if args.gym:
         BASE='e3e78c51a08e0c86ac537e60103a0dbf176dc433'
         BASE_SHA256='baaa114b7660857d78b1a025213de0b800b4f8ab122662dd264c8e11f1cf6e48'
-    counts = dict(grade=6,track=9,coast=10,gym=5)
+    if args.hillside:
+        BASE='7df0934347575e25f184feab147e46326776aee2'
+        BASE_SHA256='e1038e18dd767eee608e4e78e5ff1d06ca52e02bbc826b08a7e079cfa74676e9'
+    counts = dict(hillside=5,grade=6,track=9,coast=10,gym=5)
     gallery = next(name for name in counts if getattr(args,name))
     html=(ROOT/'previews'/gallery/'index.html').read_text('utf8')
     data=html.split('<script type="application/json" id="views">')[1].split('</script>')[0]
@@ -114,7 +118,7 @@ def previous_model():
             data=cached.read_bytes()
             if hashlib.sha256(data).hexdigest()==BASE_SHA256:
                 return data
-    if (args.track or args.terraces or args.gym) and not (ROOT/'.git').exists():
+    if (args.track or args.terraces or args.gym or args.hillside) and not (ROOT/'.git').exists():
         # An unpacked archive may sit inside another repo. Never read the
         # enclosing history. Keep the bundled baseline and retake the new views.
         return None
@@ -147,6 +151,7 @@ if args.access:folder='access'
 if args.terrain:folder='terrain'
 if args.terraces:folder='terraces'
 if args.gym:folder='gym'
+if args.hillside:folder='hillside'
 if args.coast:folder='coast'
 if args.grade:folder='grade'
 if args.track:folder='track'

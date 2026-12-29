@@ -1,4 +1,4 @@
-"""Capture the seven court bookmarks, then exercise them offline at phone width."""
+"""Capture the nine court and hillside bookmarks, then exercise them offline at phone width."""
 import base64
 import re
 from playwright.sync_api import sync_playwright
@@ -16,7 +16,7 @@ with sync_playwright() as p:
     t.goto(uri)
     t.wait_for_function('!!g && !flat')
     links=t.locator('#courtViews a')
-    assert links.count()==7
+    assert links.count()==9
     notes=(ROOT/'docs'/'公告栏与单双杠.md').read_text('utf8')
     for width,height in [(1440,900),(390,844),(320,568),(844,390)]:
         t.set_viewport_size(dict(width=width,height=height))
@@ -86,5 +86,5 @@ with sync_playwright() as p:
                 t.evaluate('window.scrollTo(0,0)')
                 t.screenshot(path=checks/f'walk-{w}-{name}.jpg',full_page=True)
     assert not errors,errors
-    print('All 7 bookmarks, 4 viewport sizes, offline links, pan and illustrated walk passed')
+    print('All 9 bookmarks, 4 viewport sizes, offline links, pan and illustrated walk passed')
     b.close()

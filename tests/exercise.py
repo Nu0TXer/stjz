@@ -77,12 +77,27 @@ for name,group,x,z,y,a,w in zones:
     probes+=len(points)
     print(name,'two bar heights, paired rails and both edges clear')
 
-# Third block, level two. The grips run along the wall, with a separate
-# pair of foot plates per span. Probe the plates just clear of the posts.
 def line(x,z):
     return np.column_stack(np.broadcast_arrays(x,z))
 
 
+# Follow the two ways up at the dormitory end of Guoying. Probe the
+# finished geometry independently of the generator's route constants.
+for offset in (-1.85,0.,1.85):
+    p=line(np.linspace(129,166,371),97.35+offset)
+    y=levels(p,40.4)
+    assert 4.76<y[-1]-y[0]<4.84 and abs(np.diff(y)).max()<.026, ('ramp',offset)
+    assert np.diff(y).min()>-.005
+for offset in (-.56,0.,.56):
+    y=levels(line(np.linspace(143.86,157.3,265),101.51+offset),40)
+    assert np.allclose(y[[0,-1]],[33.34,38.16],atol=.04)
+    assert (np.diff(y)>.22).sum()==12 and np.diff(y).min()>-.04, ('court steps',offset)
+# The square occupies the intermediate shelf below the portico.
+y=levels(np.array([[131,115],[200,121],[236.52,108.13]]),47.15)
+assert 4.3<y[1]-y[0]<5.4 and 8.4<y[2]-y[1]<9.1, ('terraces',y)
+
+# Third block, level two. The grips run along the wall, with a separate
+# pair of foot plates per span. Probe the plates just clear of the posts.
 deck=41.989
 third=Surface(model,(11,))
 for z in (114,119,124,129,134):
@@ -149,7 +164,7 @@ for offset in (-1.,0.,1.):
 for offset in (-2.,-.55,.47,1.1,2.):
     points=line(np.linspace(263.15,286,130),np.linspace(135.27,129.98,130)+offset)
     y=levels(points,46.5)
-    assert abs(np.diff(y)).max()<.065 and 3.7<y[-1]-y[0]<4.28
+    assert abs(np.diff(y)).max()<.065 and 1.84<y[-1]-y[0]<2.15
 for offset in (-1.52,0.,1.52):
     for a,b in [((294.2,121.17),(308.85,102.18)),((308.85,102.18),(323,100.3))]:
         dx,dz=np.subtract(b,a)
@@ -178,9 +193,22 @@ for offset in (-.79,0.,1.03):
 # Additional cross-sections at the dormitory stair, the short rear spur
 # and the court entrance. Reject a rail or an isolated step at the turn.
 for offset in (-.84,0.,.84):
-    y=levels(np.linspace((305.57,102.09),(302.8,88.72),296)+[offset,0],51,earth)
-    assert np.allclose(y[[0,-1]],[44.56,48.19],atol=.06)
-    assert np.diff(y).min()>-.05 and np.diff(y).max()<.41 and (np.diff(y)>.17).sum()>=10
+    p=np.linspace((305.65,102.08),(300.25,75.08),541)+[offset,-.2*offset]
+    y=levels(p,62,earth)
+    assert np.allclose(y[[0,-1]],[44.56,60.16],atol=.06), (offset,y[0],y[-1])
+    dy=np.diff(y)
+    assert dy.min()>-.05 and dy.max()<.415 and (dy>.17).sum()==39, (
+        'West ascent',offset,p[dy.argmax()],dy.max(),p[dy.argmin()],dy.min(),(dy>.17).sum())
+    for z in (93.38,83.78):
+        assert np.ptp(y[abs(p[:,1]-z)<.94])<.04, ('landing',offset,z)
+    p=np.linspace((346.4,87.54),(310.6,83.96),681)+[-.1*offset,offset]
+    y=levels(p,62,earth)
+    assert np.allclose(y[[0,-1]],[43.26,60.16],atol=.06)
+    dy=np.diff(y)
+    assert dy.min()>-.05 and dy.max()<.45 and (dy>.17).sum()==39, ('East ascent',offset)
+    for x in (335,322):
+        assert np.ptp(y[abs(p[:,0]-x)<1.6])<.04, ('east landing',offset,x)
+    walk(np.linspace((299.91,73.36),(310.9,76.1),101)+[0,offset],60.09,60.2)
     y=levels(np.linspace((321.42,103.56),(321.25,108.68),139)+[offset,0],46,earth)
     assert np.allclose(y[[0,-1]],[44,deck],atol=.075)
     assert np.diff(y).max()<.06 and np.diff(y).min()>-.55

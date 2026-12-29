@@ -14,17 +14,17 @@ with sync_playwright() as p:
     tab=b.new_page(offline=True,viewport={'width':390,'height':844})
     errors=listen(tab)
     start_links=[]
-    series=[('compare',32),('access',10),('coast',10),('track',9),('gym',5)]
+    series=[('compare',32),('access',10),('coast',10),('track',9),('gym',5),('hillside',5)]
     for folder,count in series:
         tab.goto((preview/folder/'index.html').as_uri())
         choices=tab.locator('nav button')
         assert choices.count()==count
         for idx,button in enumerate(choices.all(),1):
             button.click()
-            if folder in ('access','coast','track','gym'):
+            if folder in ('access','coast','track','gym','hillside'):
                 assert tab.url.endswith(f'#{idx:02}'), (folder,idx,tab.url)
                 assert tab.locator('h2').inner_text()==button.inner_text()
-                if folder in ('coast','track','gym'):
+                if folder in ('coast','track','gym','hillside'):
                     start_links.append(tab.locator('#explore').evaluate('a=>a.href'))
                 for side,selector in [('before','#left'),('after','#right')]:
                     assert tab.locator(selector).get_attribute('src')==f'{side}-{idx:02}.webp'
@@ -36,7 +36,7 @@ with sync_playwright() as p:
         assert slider.input_value()=='100'
         slider.press('Home')
         assert slider.input_value()=='0'
-        if folder in ('track','gym'):
+        if folder in ('track','gym','hillside'):
             for w,h in ((320,568),(390,844),(1440,900)):
                 tab.set_viewport_size({'width':w,'height':h})
                 assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -80,7 +80,7 @@ with sync_playwright() as p:
             if w==390:
                 start_links.append(card.locator('a').evaluate('a=>a.href'))
     # The comparison images also act as bookmarks into the free camera.
-    assert len(set(start_links))==10+9+5+grade_count
+    assert len(set(start_links))==10+9+5+5+grade_count
     for link in start_links:
         tab.goto(link)
         tab.wait_for_function('!!g && !flat && loc===0')

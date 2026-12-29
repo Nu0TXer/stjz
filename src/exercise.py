@@ -89,7 +89,7 @@ def build(m, blob):
     m.group('01 - Terrain')
     lower_slope(m)
     # Beside the UPPER pair by May First, not the lower library court.
-    m.box(152.09,33.014,122.4,7.27,.231,16.27,'#CDA78D')
+    m.box(152.81,33.014,122.4,5.83,.231,16.27,'#CDA78D')
     with m.at(152.64,33.1295,122.4,-pi/2):
         bars(m,13.34,4.06,reverse=True)
 

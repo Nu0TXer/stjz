@@ -50,7 +50,7 @@ def check(stage, online):
     gallery = Gallery()
     gallery.feed(index.decode('utf8'))
     assert gallery.links == gallery.images
-    assert len(set(gallery.images)) == len(gallery.images) == 41
+    assert len(set(gallery.images)) == len(gallery.images) == 43
     expected = {'index.html', 'sw.js', 'previews/index.html'}
 
     def check_one(src):

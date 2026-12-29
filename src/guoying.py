@@ -90,9 +90,9 @@ def _court_side(m, letters):
 def build(m, letters):
     m.group('30 - Guoying building')
     b = m.box
-    with m.at(168.45,33,126.6,1.714),m.scaled(.88,1,1.13):
+    with m.at(167.85,37.8,126.6,1.714),m.scaled(.88,1,1.13):
         # Short return at left joins the lower teaching block across the slope.
-        b(-20,-5.6,0,13.5,11.4,12.94,'#ADA893')
+        b(-20,-8,0,13.5,16.2,12.94,'#ADA893')
         b(0,-.66,0,52.98,1.62,12.68,SHADE)
         b(0,10.29,0,52.77,20.51,10.37,CHALK)
         _court_side(m,letters)

@@ -60,11 +60,11 @@ def build(m,letters):
 
 
 def upper_pair(m):
-    # Preserve the two original 33 x 19 envelopes and the gap between them.
-    for z in (113,134):
+    # Reach the Second block tree strip, leaving a separate strip for the bars.
+    for z in (113.3,135.8):
         with m.at(132,33,z):
-            m.box(0,-.06,0,33,.41,19,'#C96D52')
-            with m.scaled(1.52,1.17,1.145):
+            m.box(0,-.06,0,35.8,.41,20.85,'#C96D52')
+            with m.scaled(1.64,1.17,1.24):
                 _court(m,arched=True)
 
 

@@ -71,28 +71,74 @@ def _inscription(m, letters):
         m.quad(*(bend(v) for v in strip), _RED)
 
 
-def _handrails(m):
-    # The two eight-tread flights are built in library() with rail=False.
-    # Set the posts on the outer edges of the treads and level off at the door.
-    for angle in (pi/4-.46, pi/4+.41):
-        with m.at(-13, 0, 0, -angle):
-            for x in (-2.72, 2.72):
-                for i in (0, 2, 4, 6, 7):
-                    z = -46.86 + i*1.1
-                    y = 3.1 + (i+1)*3.21/8
-                    m.box(x, y+.66, z, .14, 1.5, .14, '#647C90')
-                for h in (.33, .66, .99, 1.36):
-                    top = h > 1
-                    color = '#809CB5' if top else '#98ADBD'
-                    r = .105 if top else .058
-                    start = (x, 3.1+3.21/8+h, -46.86)
-                    turn = (x, 6.31+h, -39.16)
-                    m.beam(start, turn, r, color, 5)
-                    m.beam(turn, (x, 6.31+h, -38.29), r, color, 5)
+def _rail(m,x,z0,h0,z1,h1,n):
+    for i in range(n+1):
+        t=i/n
+        m.box(x,h0+(h1-h0)*t+.63,z0+(z1-z0)*t,.12,1.54,.12,'#667E90')
+    for h in (.32,.68,.99,1.36):
+        m.beam((x,h0+h,z0),(x,h1+h,z1),.094 if h>1 else .052,
+               '#657F92' if h>1 else '#93A9B8',5)
+
+
+def _west_steps(m):
+    """Ascending door on the right, sunken opening on the left as seen
+    from the court. The internal route beyond the opening is unknown.
+    """
+    b=m.box
+    # Thirteen shorter treads reach the existing slab at the same elevation.
+    for i in range(13):
+        h=3.14+3.21*(i+1)/13
+        z=-47+(i+.5)*8.09/13
+        b(0,(h+3.01)/2,z,5.79,h-3.01,8.09/13+.008,'#989A97')
+        b(0,h-.046,z-.013,5.82,.092,8.09/13+.017,'#DCD9CD')
+    for x in (-2.71,2.71):
+        _rail(m,x,-46.82,3.39,-39.44,6.35,6)
+        _rail(m,x,-39.44,6.35,-38.22,6.35,1)
+    b(0,6.23,-38.61,5.84,.24,.64,'#D4D3C7')
+    # Shadow inside the upper doorway, white tiled jambs and louvres.
+    b(0,8.38,-38.97,4.84,4.05,.19,'#383A3B')
+    for x in (-2.44,-.73,.73,2.44):
+        b(x,8.38,-39.13,.11,4.09,.14,'#B0B5B1')
+    for x in (-2.61,2.61):
+        b(x,8.35,-39.11,.27,4.09,1.18,'#E4E5DE')
+    b(0,10.19,-39.35,5.52,.28,1.1,'#CBCBC4')
+    b(0,9.66,-39.13,4.86,.11,.15,'#878C87')
+    # The low landing occupies the existing gap in the ground contours.
+    # Its roofline is open to daylight between the walk and the curved wall.
+    b(5.99,1.49,-45.12,6.17,3.26,3.92,'#AAA398')
+    b(5.98,3.08,-45.22,6.21,.14,4.19,'#A89F94')
+    b(5.96,.20,-40.44,6.12,.65,5.55,'#C6BFB2')
+    b(4.45,2.15,-38.61,2.93,3.28,.17,'#293333')
+    for x in (3.04,4.29,5.8):
+        b(x,2.15,-38.73,.113,3.28,.13,'#707775')
+    for i in range(5):
+        b(6.26+.55*i,2.28,-38.06,.52,2.81,.22,'#425759')
+    b(5.94,3.86,-38.74,6.01,.21,1.05,'#D4D3C7')
+    b(4.38,3.42,-38.72,1.16,.26,.068,'#AA9764')
+    # Descend into the lightwell, then turn along the window strip.
+    for j in range(9):
+        h=3.15-2.62*(j+1)/9
+        z=-43.13+(j+.5)*.416
+        b(7.38,h/2,z,3.31,h,.43,'#958E83')
+        b(7.38,h-.042,z,3.33,.084,.432,'#CCC6B8')
+    for x in (5.82,8.93):
+        _rail(m,x,-43.18,3.15,-39.62,.53,4)
+    for y in (3.56,4.05,4.48):
+        m.beam((3.06,y,-43.19),(5.82,y,-43.19),.063,'#7E929D',5)
+    for x in (3.06,4.42,5.82):
+        b(x,3.8,-43.19,.102,1.39,.12,'#73868D')
+    # Edge band, mortar joints and the apron across both approaches.
+    b(3,1.54,-47.44,12.13,3.16,.88,'#ABA395')
+    for i in range(6):
+        b(i*2.01-1.96,3.137,-47.49,.044,.022,.78,'#817A71')
 
 
 def build(m, letters):
-    """Add the details inside library() after its two unrailed flights."""
     _fascia(m)
     _inscription(m, letters)
-    _handrails(m)
+    with m.at(-13,0,0,-pi/4+.46):
+        _west_steps(m)
+    with m.at(-13,0,0,-pi/4-.41):
+        for x in (-2.72,2.72):
+            _rail(m,x,-46.86,3.50125,-39.16,6.31,4)
+            _rail(m,x,-39.16,6.31,-38.29,6.31,1)

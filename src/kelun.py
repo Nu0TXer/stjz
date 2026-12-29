@@ -75,10 +75,14 @@ def _portal(m,letters):
                             break
                         face(inside(a),a,inside(b),b,max(.012,left+.017),right-.013,
                              -.082-.009*((j+row)%3),STONE[(3*row+j+side)%6])
-                m.box(side*5.87,y+.26,-2.2,.135,.522,4.22,STONE[row%6])
+                if y>=8.32:
+                    m.box(side*5.87,y+.26,-2.2,.135,.522,4.22,STONE[row%6])
             m.box(side*5.16,1.49,-.52,1.48,3,.99,'#E2D9C9')
-            m.box(side*5.16,5.72,-2.51,1.42,11.42,3.72,TILE)
-            m.box(side*4.27,3.04,-2.61,.49,6.07,3.26,'#DBD4C6')
+            # The festival view from the pavilion side shows light through
+            # the return arch. The opposite reveal is drawn symmetrically.
+            with m.at(side*5.89,0,-2.58,side*pi/2):
+                _arch(m,1.36,1.78,5.89,8.32,1.82,.23,1.87,False)
+            m.box(side*5.16,9.87,-2.51,1.42,3.16,3.72,TILE)
         m.box(0,11.64,-2.08,12.08,.42,4.77,LIME)
         m.box(0,9.86,-2.19,9.14,3.04,4.01,TILE)
         m.box(0,8.32,-2.6,8.85,.13,3.45,ASH)
@@ -226,8 +230,8 @@ def build(m,letters,palm):
                 p,q=row[j:j+2]
                 m.quad(p,q,(q[0],-.25,q[2]),(p[0],-.25,p[2]),'#AA9784')
         # Cap the narrow return of the raised paving.
-        b(12.19,.26,9.74,.445,.53,12.38,'#E5D8BF')
-        b(12.19,.56,9.74,.51,.12,12.42,LIME)
+        b(12.19,.26,8.69,.445,.53,10.26,'#E5D8BF')
+        b(12.19,.56,8.69,.51,.12,10.30,LIME)
         for x in (-6.18,-2.36,1.46,5.28,9.10):
             b(x,.009,10.57,.041,.018,10.72,'#998E7F')
         for i in range(3):

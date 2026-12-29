@@ -51,6 +51,17 @@ with sync_playwright() as p:
             tab.wait_for_function("document.querySelector('h2').textContent==='转角平台'")
             assert tab.locator('#right').get_attribute('src')=='after-06.webp'
         assert not errors,errors
+    # The five walk studies are paired directly inside the field notes.
+    pairs=[preview/'terraces'/f'{side}-{i:02}.webp' for i in range(1,6)
+           for side in ('before','after')]
+    tab.goto((preview/'compare'/'index.html').as_uri())
+    assert tab.evaluate("""urls => Promise.all(urls.map(async url => {
+        const image=new Image()
+        image.src=url
+        await image.decode()
+        return image.naturalWidth===1120 && image.naturalHeight===700
+    })).then(values=>values.every(Boolean))""", [file.as_uri() for file in pairs])
+    assert all(a.read_bytes()!=b.read_bytes() for a,b in zip(pairs[::2],pairs[1::2]))
     grade_count=6
     tab.goto((preview/'grade'/'index.html').as_uri())
     for w,h in ((1440,900),(320,568),(390,844)):
@@ -97,4 +108,4 @@ for scene in (33,34,6,7):
     shutil.copyfile(out/f'stop{stop:02}.jpg',preview/f'tour-{scene:02}.jpg')
 for name in ('stats.json','tour.json'):
     shutil.copyfile(out/name,ROOT/'docs'/name)
-print(f'{grade_count+sum(n for _,n in series)} comparison pairs decoded, mobile slider and tour sheet checked.')
+print(f'{len(pairs)//2+grade_count+sum(n for _,n in series)} comparison pairs decoded, mobile slider and tour sheet checked.')

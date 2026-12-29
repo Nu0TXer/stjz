@@ -13,7 +13,9 @@ for line in targets:
   assert z.testzip() is None
   assert not any(f.startswith(('work/','private/','.git/','delivery/')) for f in z.namelist())
   if name=='stjz-project.zip':
-   for required in ('stjz.glb','stjz.blend','docs/山海与水岸.md','src/upstream.py','src/waterfront.py',
+   for required in ('src/forecourt.py','tests/forecourt.py','tests/library_walk.py',
+                    'docs/球场到守素亭.md','docs/观海平台近景.md',
+                    'stjz.glb','stjz.blend','docs/山海与水岸.md','src/upstream.py','src/waterfront.py',
                     'src/trackside.py','tests/trackside.py','docs/运动场与影像.md','previews/track/index.html',
                     'previews/track/before-01.webp','previews/track/after-09.webp',
                     'src/garage.py','docs/水池与车库.md','previews/grade/after-06.webp',
@@ -27,6 +29,10 @@ for line in targets:
    assert len(paths)==len(set(paths))==37
    for path in paths:
     assert path.startswith('previews/') and z.read(path)==(ROOT/path).read_bytes(),path
+   for idx in range(1,6):
+    for side in ('before','after'):
+     filename=f'previews/terraces/{side}-{idx:02}.webp'
+     assert z.read(filename)==(ROOT/filename).read_bytes(),filename
    for idx in range(1,10):
     for side in ('before','after'):
      filename=f'previews/track/{side}-{idx:02}.webp'

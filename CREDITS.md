@@ -12,4 +12,6 @@
 
 2026 年 12 月复核运动场时参看了 [Esri World Imagery 来源图层](https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/4)所列的 Vantor 影像、[学校第三十一届创造节图文](https://mp.weixin.qq.com/s/Cn3_Yql3sqF4C66CsBhWFA)、[塔山航拍](https://www.bilibili.com/video/BV1ismtBdE7L/?t=263)与[礐石航拍](https://www.bilibili.com/video/BV1p4xt6UEmx/?t=54)。[运动场与影像](docs/运动场与影像.md)分列影像日期、场地反馈和模型推定。九组对照均用工程模型渲染，未收录现场照片、在线地图或视频帧。
 
+[守素亭、图书馆和观海平台复核](docs/球场到守素亭.md)另参照[学校 2025 年护考报道](https://mp.weixin.qq.com/s/bZ3r8hjYoD-xw9dqpO-sZg)、[2026 年创造节图集](https://mp.weixin.qq.com/s/Cn3_Yql3sqF4C66CsBhWFA)与[2026 年 9 月发布的校园视频](https://www.bilibili.com/video/BV1FrYR6zEjN/)。五组对照图由本项目渲染。
+
 本作品为校友视角的独立创作，未使用学校官方徽标，不代表校方发布。项目未擅自对用户原有作品指定开源许可。正式公开仓库前，由权利人决定代码、模型和预览的许可范围。

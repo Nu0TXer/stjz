@@ -14,6 +14,7 @@ VIEW_IDS=(15,1,4,11,12,8,13,2,7,14,16,17,18,19,20,21,22,23,24,3,9,25,26,27,28,29
 
 parser=argparse.ArgumentParser(description=__doc__)
 series=parser.add_mutually_exclusive_group()
+series.add_argument('--terraces',action='store_true',help='compare the forecourt and library walks to 7f7ace0')
 series.add_argument('--terrain',action='store_true',help='compare the hillside paths to bf84c65')
 series.add_argument('--access',action='store_true',help='compare campus entrances and connecting paths to c1b6cc9')
 series.add_argument('--grade',action='store_true',help='compare court grade, garage and pool details')
@@ -22,7 +23,17 @@ series.add_argument('--coast',action='store_true',help='compare campus and coast
 parser.add_argument('model',nargs='?',help='override the reference GLB')
 args=parser.parse_args()
 cameras={}
-if args.terrain:
+if args.terraces:
+    BASE='7f7ace02524825c224cdac295557736164fdfa1d'
+    BASE_SHA256='d97a06a3db7d3dc5b0d6c674d673f2f4d757010652b6d13f3745b9113f0e18df'
+    cameras={
+        1: [193,28.92,230.95,1.773,.256,8.74,5.4625],
+        2: [270,24.3,206.3,-3.09,.87,6.21,3.88125],
+        3: [75,36.7,103,.89,.23,5.87,3.66875],
+        4: [198,23,207,.35,1.32,18,11.25],
+        5: [249,22,223,-.77,.92,12,7.5],
+    }
+elif args.terrain:
     BASE='bf84c652fa2e5b7d56a59da055abaa6a844cdd02'
     BASE_SHA256='83ccd4cc364ab59087c023d02350c899c14e7befe5812bb6456c68d20c8000a1'
     cameras={
@@ -96,7 +107,7 @@ def previous_model():
             data=cached.read_bytes()
             if hashlib.sha256(data).hexdigest()==BASE_SHA256:
                 return data
-    if args.track and not (ROOT/'.git').exists():
+    if (args.track or args.terraces) and not (ROOT/'.git').exists():
         # An unpacked archive may sit inside another repo. Never read the
         # enclosing history. Keep the bundled baseline and retake the new views.
         return None
@@ -127,6 +138,7 @@ new=(ROOT/'stjz.glb').read_bytes()
 folder='compare'
 if args.access:folder='access'
 if args.terrain:folder='terrain'
+if args.terraces:folder='terraces'
 if args.coast:folder='coast'
 if args.grade:folder='grade'
 if args.track:folder='track'

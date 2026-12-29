@@ -223,6 +223,57 @@ def _deck_furniture(m, blob):
     setstate(state)
 
 
+def _garden_edges(m, rim, blob):
+    """View from the steps, BV1FrYR6zEjN at 03:01. Keep the centre walk open."""
+    def lawn(cx, cz, outline):
+        for i, (x, z) in enumerate(outline):
+            u, v = outline[i-1]
+            a, b = (x,.105,z), (u,.105,v)
+            m.tri((cx,.17,cz),a,b,('#8FAE54','#91AF59','#94B15D')[i%3])
+            m.quad(a,(x,0,z),(u,0,v),b,'#758B48')
+
+    # Looking towards the characters, the hedge ends to the left of 金.
+    # The stones and the fallen timber meet the back of the existing bank.
+    lawn(-10.6,1.9,[(-14.65,-2.1),(-7.73,-3.66),(-7.42,.1),(-6.98,2.6),
+                    (-8.2,3.77),(-11,5.9),(-14.55,5.18)])
+    with m.at(-10.76,0,-2.08,.18):
+        m.box(0,.83,0,6.29,1.53,1.61,'#44703B')
+        for j in range(7):
+            x=(j-3)*.88
+            m.box(x,1.31,0,.909,1.22+.044*(j%3),1.75+.071*(j%2),
+                  ('#587F39','#618B3F','#56853F')[j%3])
+            blob(x,1.94,.54,.61,.23,.46,'#7EAA49',5,.16)
+    m.beam((-11.4,.47,4.04),(-8.87,.77,3.11),.39,'#614838',8,.32)
+    m.beam((-9.67,.67,3.39),(-9.39,1.13,3.12),.19,'#5A4433',6,.12)
+    for x,z,size in [(-9.05,3.03,.64),(-8.33,2.8,.46),(-7.54,2.9,.53)]:
+        blob(x,.44,z,size,.89*size,size*.94,'#B28A61',6,.24)
+
+    # A second, low crown stands between the walkway and the tall side tree.
+    lawn(9.2,3.83,[(4.23,.41),(10.86,.11),(13.74,1.17),(14.28,4.55),
+                    (10.57,7.07),(6.07,7.94),(4.67,4.81)])
+    with m.at(8.38,.13,2.92):
+        trunk='#634C38'
+        m.beam((0,-.1,0),(-.25,1.51,.05),.34,trunk,7,.245)
+        m.beam((-.25,1.48,.05),(.23,2.97,-.08),.253,trunk,7,.12)
+        for x,y,z,r in [(-1.51,2.13,.35,1.32),(1.32,2.19,.38,1.27),
+                         (-.78,2.49,-.94,1.34),(.32,3.03,-.13,1.59)]:
+            m.beam((-.24,1.46,.04),(x,y,z),.144,trunk,6,.066)
+            blob(x,y,z,r,.51,.81*r,'#34643A',7,.12)
+            for i in range(4):
+                a=i*pi/2+.54
+                blob(x+.52*r*cos(a),y+.33,z+.38*r*sin(a),r*.63,.49,.52*r,
+                     ('#4C8043','#557F36','#54863C','#639342')[i],6,.15)
+
+    # Pale blocks follow the curved railing in short straight segments.
+    for k in (15,18):
+        x,z=rim(k)
+        u,v=rim(k+3)
+        length=hypot(u-x,v-z)-.14
+        with m.at((x+u)/2,0,(z+v)/2,atan2(z-v,u-x)):
+            m.box(0,.418,1.37,length-.32,.82,.94,'#BDCBC6')
+            m.box(0,.87,1.37,length,.21,1.13,'#F1EFE7')
+
+
 def _lookout(m, plate, blob, tree):
     m.group('21 - Sea terrace / red lattice')
     box, beam = m.box, m.beam
@@ -232,15 +283,16 @@ def _lookout(m, plate, blob, tree):
             a=-1.56+3.12*i/24
             return 17*sin(a),5-16*cos(a)
         outline=[rim(i) for i in range(25)]+[(7,10),(-12,14)]
-        plate(outline,0,-10,'#DBA490','#ABA298')
+        plate(outline,0,-10,'#BC928A','#ABA298')
+        silver='#CAD7D6'
         for i,j in (rim(0),rim(24)):
-            beam((i,0,j),(i,2.95,j),.113,IRON,6)
+            beam((i,0,j),(i,2.95,j),.113,silver,6)
         for k in range(24):
             x,z=rim(k);u,v=rim(k+1)
             beam((x,.12,z),(u,.12,v),.24,'#E2D3C0',4)
-            if k and k%3==0:beam((x,0,z),(x,2.95,z),.107,IRON,6)
+            if k and k%3==0:beam((x,0,z),(x,2.95,z),.107,silver,6)
             for y in (.71,1.43,2.14,2.89):
-                beam((x,y,z),(u,y,v),.112 if y>2.8 else .066,IRON,5)
+                beam((x,y,z),(u,y,v),.112 if y>2.8 else .066,silver,5)
         # Rows of flush, alternating hexagonal pavers in the central area.
         for r in range(-10,14):
             for c in range(-15,16):
@@ -249,8 +301,14 @@ def _lookout(m, plate, blob, tree):
                 def p(i):
                     t=i*pi/3
                     return x+.507*sin(t),.028,z+.507*cos(t)
+                # Set the grey courses into the same mesh as the pink pavers.
+                # Each odd row is offset half a tile towards the right.
+                band=(c==0 and z>=-3.53 or r in (-2,5) and -6.12<x<6.4)
+                palette=('#A29188','#AE9F96','#AA9A92','#BCAAA0') if band else (
+                    '#DCACA4','#E1B0A8','#D8A29B','#DFADA7')
+                colour=palette[(r*r+c*3)%4]
                 for k in range(4):
-                    m.tri(p(0),p(k+1),p(k+2),('#D9AC99','#DFB4A3','#D4978B','#D1A99A')[(r*r+c*3)%4])
+                    m.tri(p(0),p(k+1),p(k+2),colour)
         for x in (-13.36,13.32):
             tree(x,0,3.32,13.7 if x<0 else 12.34)
             for j in range(3):
@@ -275,6 +333,7 @@ def _lookout(m, plate, blob, tree):
                      (x+.12,3.03,3.22),.22,'#D8CCB9',5,.13)
             for j in range(4):
                 beam((x,4.4+j*.13,3.32),(x,4.48+j*.13,3.32),.77,'#A78C6C',8)
+        _garden_edges(m,rim,blob)
         setstate(state)
         _deck_furniture(m,blob)
 
@@ -524,9 +583,17 @@ def _pavilion(m,plate,way,steps,blob,letters):
     way([(238,249.1),(246,249),(253,253)],4.25,17.25)
     steps(238,248,17.19,238,232,22.46,5.25)
     plate([(230,224),(241,225),(241,233),(231,233)],22.42,13.8,'#CABB9F','#998875')
-    way([(236,228),(235,222),(232,217),(226,207)],4,22.47)
+    # Bring the path from the tree court onto the hardstanding, clear
+    # of the first riser of the new pavilion flight.
+    from relief import lane
+    lane(m,[(238,232.1,22.46),(238,229,22.444),
+            (238,224,22.411),(238,220,22.24),(238,218,22.226),
+            (237,214,22.36),(236,207,22.50)],4.05,'#BEB3A1',base=16,curb=False)
     _pavilion_court(m,blob)
-    with m.at(228,22.4,226,.1):
+    import forecourt
+    with m.at(32,0,-6):
+        forecourt.build(m,plate,blob)
+    with m.at(228,26.4,226,.655+pi/2),m.scaled(.81,1,.81):
         m.beam((0,-18,0),(0,0,0),6.91,'#847D6B',32)
         m.beam((0,0,0),(0,.47,0),7.13,'#D6C7AC',32)
         # Stagger the visible stone courses against a recessed mortar core.
@@ -545,7 +612,7 @@ def _pavilion(m,plate,way,steps,blob,letters):
                 m.quad(u,v,edge(right,y-.01,6.87),edge(left,y-.01,6.87),'#C6BBA3')
         # Face the plaque and the gap between the front columns toward the
         # lower court. Rotate only the hexagon, leaving stairs and lamps fixed.
-        yaw=.55
+        yaw=-.30
         with m.at(0,0,0,yaw):
             b(0,6.08,4.015,3.24,1.29,.52,'#9F8549')
             b(0,6.08,4.282,3.15,1.20,.042,'#184539')
@@ -567,7 +634,7 @@ def _pavilion(m,plate,way,steps,blob,letters):
             m.beam((0,11.48,0),e(0),.23,TILE,6)
         m.beam((0,11.39,0),(0,12.66,0),.45,'#924C39',6,r2=.04)
         _pavilion_rail(m)
-        for x in (-7.64,7.64):
+        for x in (-8.72,13.74):
             m.beam((x,-1,0),(x,4.44,0),.105,IRON)
             for off in (-1,0,1):
                 m.beam((x,3.8,0),(x+off,4.75+int(not off),0),.098,IRON)

@@ -20,6 +20,13 @@ header>*,.pin{pointer-events:auto}
 .glass,dialog{background:var(--paper);border:1px solid #fff9;box-shadow:0 5px 24px #10282022,0 1px 3px #152f2220;border-radius:16px;padding:5px}
 #time button{font-size:13px;min-height:38px;font-weight:600}
 button.sel,button[aria-pressed=true],#all[aria-expanded=true]{background:var(--ink);color:#fffaf0}
+#levels{position:absolute;left:var(--edge);top:var(--top);gap:2px}
+#levels button{font-size:13px}
+@media(max-width:880px){
+ #levels{top:calc(var(--top) + 60px);left:50%;transform:translateX(-50%)}
+ #levels button{font-size:12px;padding:0 10px;min-height:36px}
+}
+@media(max-height:520px){#levels{left:var(--edge);transform:none;top:calc(var(--top) + 52px)}}
 #time .sel{background:#f3e4c8;color:#963d21}
 #tools button,#zoom button{width:40px;padding:0}
 #zoom{position:absolute;right:var(--edge);top:49%;transform:translateY(-36%);flex-direction:column;gap:3px}
@@ -97,7 +104,7 @@ dialog .quiet{font-size:12px;color:#577063;margin-bottom:0;border-top:1px solid 
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-.off .veil{display:none}.off #caption{background:#143e36cc;padding:5px 18px;border-radius:28px;font-size:16px}.off #notice{pointer-events:none}
+.off .veil{display:none}.off #levels{left:var(--edge);top:var(--top);transform:none}@media(max-width:440px){.off #levels{top:calc(var(--top) + 51px)}.off #notice{top:max(20%,124px)}}.off #caption{background:#143e36cc;padding:5px 18px;border-radius:28px;font-size:16px}.off #notice{pointer-events:none}
 @media(max-width:440px){.touring #zoom{bottom:calc(var(--bottom) + 117px)}}@media(max-width:350px){.touring #caption{display:none}}
 
 @media(max-height:445px) and (min-width:751px){#zoom{top:50%;transform:translateY(-50%);bottom:auto}#zoom button{min-height:28px}}

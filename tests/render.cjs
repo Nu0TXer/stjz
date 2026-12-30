@@ -2,11 +2,20 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const src=fs.readFileSync('src/renderer.js','utf8')
 const {scenes,route,tags}=vm.runInNewContext(src+'\nModelViewer')
-assert.equal(scenes.length,37)
+assert.equal(scenes.length,44)
 assert.equal(scenes[6].name,'仲和堂')
 assert.equal(scenes[34].name,'仲和堂前坡道')
 assert.equal(scenes[35].name,'硕洞')
 assert.equal(scenes[36].name,'克伦科教楼')
+for(const [index,name,id] of [
+ [37,'饶园',38],[38,'翘苑',39],[39,'游泳馆',40],[40,'体艺馆二楼',41],
+ [41,'学术报告厅',42],[42,'梦之谷',-6],[43,'日晷',-7]
+]){
+ assert.equal(scenes[index].name,name)
+ assert.equal(scenes[index].id,id)
+ assert.equal(tags.some(([k])=>k===index),index<=38)
+ assert.ok(!route.includes(index))
+}
 assert.equal(new Set(route).size,36)
 assert.equal(route.length,36)
 assert.equal(route.at(-1),0)
@@ -23,7 +32,7 @@ const image=f=>{
 }
 const courtNotes=fs.readFileSync('docs/公告栏与单双杠.md','utf8')
 const closeUps=Array.from(courtNotes.matchAll(/previews\/exercise\/(\d{2})\.webp\)\]\(\.\.\/dist\/index\.html#v3\/([^)]*)\)/g))
-assert.equal(closeUps.length,9,'Close-up gallery links')
+assert.equal(closeUps.length,13,'Close-up gallery links')
 for(const [i,[,id,hash]] of closeUps.entries()){
  assert.equal(id,String(i+1).padStart(2,'0'))
  const fields=hash.split(',').map(Number)
@@ -36,7 +45,7 @@ const {catalogue,rewrite}=require('../src/readme_images.cjs')
 const source=fs.readFileSync('README.md','utf8')
 const items=catalogue(source)
 const screenshots=items.map(item=>item.file)
-assert.equal(screenshots.length,43)
+assert.equal(screenshots.length,50)
 assert.ok(source===rewrite(source,items,false),'Refresh screenshot URLs with node src/readme_images.cjs --update')
 assert.ok(source.includes('](https://nu0txer.github.io/stjz/previews/)'))
 // Test the relative paths in the offline archive and their matching camera links.
@@ -64,8 +73,8 @@ for(const folder of ['grade','track','gym']){
   assert.ok(screenshots.includes(file) && readme.includes('('+file+')]('+url+')'),file)
  }
 }
-// These two README thumbnails link to the rock and the actual school doorway.
-for(const id of [35,36]){
+// Every recent gallery link must open its exact camera and section.
+for(const id of [35,36,37,38,39,40,41,42,43]){
  const view=scenes[id]
  const fields=['x','y','z','a','e','w','h'].map(k=>+view[k].toFixed(6))
  const href='https://nu0txer.github.io/stjz/#v3/'+[id,1,...fields].join(',')
@@ -86,6 +95,7 @@ for(const [folder,count] of Object.entries(sets)){
   if(folder==='hillside'){
    assert(html.includes('/commit/7df0934347575e25f184feab147e46326776aee2'))
    const views=JSON.parse(html.split('id="views">')[1].split('</script>')[0])
+   for(const index of [9,12])assert.ok(html.includes('../../dist/index.html#v3/'+closeUps[index][2]),'hillside profile')
    for(const [key,index] of [[1,7],[4,8]]){
     const [x,y,z,...rest]=views[key]
     const pose=[(x-320)/4.8,y/4.8,(z-185)/4.8,...rest].map(k=>+k.toFixed(6))
@@ -107,4 +117,4 @@ for(let i=0;i<scenes.length;i++){
  image(name);image('fallback/'+name)
 }
 for(let i=0;i<4;i++)image('light-'+i+'.webp')
-console.log(`Checked ${scenes.length} view pairs, 9 court and hillside views, 4 light studies, ${ids.length} gallery pairs, ${sets.terrain} terrain pairs, ${sets.access} access pairs, ${sets.coast} coast pairs, ${sets.track} track pairs, ${sets.gym} gym pairs, ${sets.hillside} hillside pairs and ${sets.grade} grade pairs.`)
+console.log(`Checked ${scenes.length} view pairs, 13 court and hillside views, 4 light studies, ${ids.length} gallery pairs, ${sets.terrain} terrain pairs, ${sets.access} access pairs, ${sets.coast} coast pairs, ${sets.track} track pairs, ${sets.gym} gym pairs, ${sets.hillside} hillside pairs and ${sets.grade} grade pairs.`)

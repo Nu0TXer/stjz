@@ -15,7 +15,7 @@ for line in targets:
   if name=='stjz-project.zip':
    for required in ('src/exercise.py','src/third_hill.py','previews/exercise/index.html','src/third_terrace.py','previews/exercise/third-court.webp',
                     'previews/exercise/third-lane.webp','previews/exercise/third-door.webp',
-                    'src/square_hill.py','previews/hillside/index.html','previews/exercise/third-hill.webp','tests/exercise.py','tests/court_views.py','docs/公告栏与单双杠.md',
+                    'src/square_hill.py','src/high_walk.py','src/motto_bank.py','previews/hillside/index.html','previews/exercise/third-hill.webp','tests/exercise.py','tests/court_views.py','docs/公告栏与单双杠.md',
                     'src/gym_court.py','src/main_gate.py','docs/一教与体艺馆.md','previews/gym/index.html',
                     'tests/gym_walk.py','tests/gate_walk.py','tests/west_walk.py','src/forecourt.py','tests/forecourt.py','tests/library_walk.py',
                     'docs/球场到守素亭.md','docs/观海平台近景.md',
@@ -23,17 +23,24 @@ for line in targets:
                     'src/trackside.py','tests/trackside.py','docs/运动场与影像.md','previews/track/index.html',
                     'previews/track/before-01.webp','previews/track/after-09.webp',
                     'src/garage.py','docs/水池与车库.md','previews/grade/after-06.webp',
-                    'previews/grade/index.html','previews/grade/after-01.webp','previews/grade/after-02.webp','previews/coast/index.html','previews/coast/after-01.webp','previews/coast/after-10.webp','tests/views.py','tests/catalog.py','docs/实拍复核.md','docs/空间复核.md','docs/天梯复核.md','src/heritage.py','src/residences.py','src/guoying.py','docs/建筑清单.md','tests/buildings.py','tests/footprints.py','docs/footprints.json','previews/buildings.html','previews/buildings.jpg','previews/plan-zoom.webp','previews/inscription.webp','previews/compare/after-30.webp','previews/locations.html','previews/staff.webp','previews/35.webp','previews/36.webp','src/shuodong.py','docs/硕洞与克伦科教楼.md','src/atlas.py','tests/atlas.py','previews/compare/after-26.webp','docs/近期航拍.md','src/ridge.py','src/chuntao.py','src/flags.py','previews/31.webp','previews/32.webp','previews/33.webp','previews/34.webp','previews/terrain/after-03.webp','src/relief.py','tests/terrain.py','tests/entrances.py','previews/access/index.html','previews/access/after-10.webp','docs/台阶与入口.md','docs/山路与高差.md','previews/30.webp','previews/compare/after-31.webp','dist/index.html','docs/tour.json','tests/landmarks.py','.github/workflows/pages.yml'):
+                    'previews/grade/index.html','previews/grade/after-01.webp','previews/grade/after-02.webp','previews/coast/index.html','previews/coast/after-01.webp','previews/coast/after-10.webp','tests/views.py','tests/catalog.py','docs/实拍复核.md','docs/空间复核.md','docs/天梯复核.md','src/heritage.py','src/residences.py','src/guoying.py','docs/建筑清单.md','tests/buildings.py','tests/footprints.py','docs/footprints.json','previews/buildings.html','previews/buildings.jpg','previews/plan-zoom.webp','previews/inscription.webp','previews/compare/after-30.webp','previews/locations.html','previews/staff.webp','previews/35.webp','previews/36.webp','src/gardens.py','src/rao_court.py','src/west_detail.py','tests/gardens.py','docs/两座纪念园.md','previews/rao-garden.webp','previews/qiao-garden.webp','previews/west-bend.webp','previews/west-court.webp','previews/37.webp','previews/38.webp','src/shuodong.py','docs/硕洞与克伦科教楼.md','src/atlas.py','tests/atlas.py','previews/compare/after-26.webp','docs/近期航拍.md','src/ridge.py','src/chuntao.py','src/flags.py','previews/31.webp','previews/32.webp','previews/33.webp','previews/34.webp','previews/terrain/after-03.webp','src/relief.py','tests/terrain.py','tests/entrances.py','previews/access/index.html','previews/access/after-10.webp','docs/台阶与入口.md','docs/山路与高差.md','previews/30.webp','previews/compare/after-31.webp','dist/index.html','docs/tour.json','tests/landmarks.py','.github/workflows/pages.yml'):
     assert required in z.namelist()
    for name in ('src/readme_images.cjs','src/readme_gallery.html','tests/readme.py',
+                'previews/deck-axis.webp','previews/deck-stage.webp','previews/pond-tree.webp','previews/pond-edge.webp','previews/pond-name.webp',
+                'src/garden_marks.py','src/dining_detail.py','src/interiors.py','tests/nearby.py','tests/sections.py',
+                'docs/室内场馆.md','docs/食堂复核.md',
                 'src/library_entry.py','src/library_court.py','src/kelun.py','docs/公众号实拍复核.md'):
     assert name in z.namelist()
    offline=z.read('README.offline.md').decode('utf8')
    paths=re.findall(r'!\[[^\]]+\]\(([^)]+)\)',offline)
-   assert len(paths)==len(set(paths))==43
+   assert len(paths)==len(set(paths))==50
    for path in paths:
     assert path.startswith('previews/') and z.read(path)==(ROOT/path).read_bytes(),path
-   for idx in range(1,10):
+   for idx in range(44):
+    for folder in ('previews','previews/fallback'):
+     path=f'{folder}/{idx:02}.webp'
+     assert z.read(path)==(ROOT/path).read_bytes(),path
+   for idx in range(1,14):
     file=f'previews/exercise/{idx:02}.webp'
     assert z.read(file)==(ROOT/file).read_bytes()
    for idx in range(1,6):
@@ -63,13 +70,14 @@ for line in targets:
      assert t.title()=='海关顶41号 · 汕头市金山中学'
      for scene,label in [(4, '第一教学楼'), (16, '体艺馆'), (6, '仲和堂'), (7, '景观天桥'), (8, '运动场'), (25, '百步梯'), (30, '春涛园'), (17, '观海平台'),
                          (31, '书锐天象厅'), (32, '旗杆'), (33, '校门侧坡'), (34, '仲和堂前坡道'),
-                         (35, '硕洞'), (36, '克伦科教楼')]:
+                         (35, '硕洞'), (36, '克伦科教楼'), (37, '饶园'), (38, '翘苑'),
+                         (39, '游泳馆'), (40, '体艺馆二楼'), (41, '学术报告厅'), (42, '梦之谷'), (43, '日晷')]:
       t.locator('#all').click()
       t.locator('#menu').get_by_role('button',name=label,exact=True).click()
       t.wait_for_function('i=>loc===i && !travel && !queued',arg=scene)
       assert t.locator('#caption').inner_text()==label
      stats=json.loads((ROOT/'docs'/'stats.json').read_text('utf8'))
-     assert t.evaluate('scenes.length===37 && g.stats.triangles')==stats['runs'][0]['initial']['triangles']
+     assert t.evaluate('scenes.length===44 && g.stats.triangles')==stats['runs'][0]['initial']['triangles']
      assert not errors,errors
-     print('pages archive SHA-256, offline WebGL and fourteen campus views passed')
+     print('pages archive SHA-256, offline WebGL and 21 campus views passed')
      b.close()

@@ -175,5 +175,5 @@ def build(m):
         _may(m)
     m.group('26 - December Ninth building')
     from relief import DECEMBER
-    with m.at(332,DECEMBER+.08,57.8,-.118):
+    with m.at(332,DECEMBER+.08,56.85,-.118):
         _december(m)

@@ -5,7 +5,8 @@ ways constrain the bends, not the levels. The public photos constrain the
 order of the terraces. Neither the grades nor the stair counts are a survey.
 """
 from math import atan2, hypot, pi
-from relief import (DECEMBER, THIRD_LEVEL, UPPER, cross_sections,
+import high_walk
+from relief import (QIYI_UPPER, DECEMBER, THIRD_LEVEL, UPPER, cross_sections,
                     lane, slope)
 
 
@@ -19,12 +20,13 @@ def _shoulder(m, start, sign, toes):
 def terrain(m, plate):
     # The west approach used to terminate at the front wall. Leave a
     # complete cross-walk between the final landing and the doorway.
+    high_walk.grade(m,plate)
     h=DECEMBER
     plate([(284.2,73.8),(286.6,45.3),(310,31),(349,30),(355,41),
-           (350,72),(346,81.1),(313,80.7),(307,76.6),(299,74.9)],
+           *reversed(high_walk.RIM),(307,76.6),(305.45,74.1),(299,73.87)],
           h,34.1,'#96AA65','#ACA587',shade_edges=0)
-    slope(m,[(284.2,73.8,h),(286.6,47.4,h),(310,31,h),(349,30,h),
-             (355,41,h),(350,72,h),(346,81.1,h)],
+    slope(m,[(284.2,73.8,h),(286.6,45.3,h),(310,31,h),(349,30,h),
+             (355,41,h),(350.45,73.26,h),(346,83.61,h)],
             [(272,78,44),(264,46,36),(302,17,35),(353,17,34.9),
              (368,39,36),(356.5,69,40.1),(350.4,84.5,42.6)])
     # Hold the slope below the landings. Both shoulders meet the same
@@ -37,27 +39,28 @@ def terrain(m, plate):
     # bench under each landing. The banks return to the road at the foot.
     slope(m,[(279,86,46.5),(299,90,48),(309,89,48.3),(313,89,52.3),
              (324,90,48.7),(345,91,40.9),(352,83,41.8)],
-            [(277,76,42.2),(299,75.4,55),(309,76,55),(313,82,56),
+            [(277,76,42.2),(299,75.4,51.5),(309,76,53.2),(313,82,56),
              (324,82,52),(345,82,40),(350,72,53)])
     slope(m,[(279,86,46.5),(277,76,42.2),(272,78,44)],
             [(299,90,48),(299,75.4,55),(284.2,73.8,h)])
-    slope(m,[(284.2,73.8,h),(297.8,74.9,h),(298.2,75.2,59.5)],
-            [(280,85,46.5),(297,87,50),(298.4,83,54.25)])
-    slope(m,[(303,75.6,59.83),(304.5,83.5,53.5),(306,91.7,48.6),(307.3,98,45.1)],
+    slope(m,[(305.31,75.6,58.4),(306.24,83.5,52.1),(306.21,91.7,48.6),(307.3,98,45.1)],
             [(309,77.1,59.89),(309.6,83.5,59.7),(311,91.7,51.7),(311,98,45.18)])
+    front=[(x-.18,z+1.68,y-.58) for x,z,y in EAST]
+    # Return the cross-stair bank under the square landing and join its
+    # exposed corner to the west flight without an open cut between them.
+    slope(m,[(306.23,81.5,53.37),(306.5,85.58,52.69),(306.69,91.72,48.71),(307.3,98,45.11)],
+            [(310.89,81.5,59.74),front[-1],(311.5,91.72,52.96),(312.06,98,45.06)])
     for r in (-1,1):
-        verge=[(x+r*1.82,z-r*.36,y-.64) for x,z,y in WEST]
-        side=[(x+r*5,z-r*1,y-1.32) for x,z,y in WEST]
+        verge=[(x+r*1.82,z-r*.1365,y-.64) for x,z,y in WEST]
+        side=[(x+r*4.5,z-r*.3375,y-1.32) for x,z,y in WEST]
         slope(m,verge,side)
     # Cross stair. Its front bank faces the school, and the back wall
     # meets the upper lawn. The recess stops before the turn at x=311.
-    front=[(x-.18,z+1.68,y-.58) for x,z,y in EAST]
     slope(m,front,[(346,96.9,39),(337,97.1,40.45),(333,97.2,41.02),
                    (324,97.6,42.78),(320,97.8,43.4),(311,99.4,44.16)])
     rear=[(x+.18,z-1.88,y-.55) for x,z,y in EAST]
-    slope(m,rear,[(346,81.1,h),(337,81,h),(333,80.9,h),(324,80.8,h),
-                  (320,80.7,h),(312.8,80.55,h)],('#7E9462','#A1A48A','#92A965','#89986F'))
-    slope(m,[(350,72,h),(346,81.1,h),(346,85.74,42.8)],
+    slope(m,rear,[(x,z,h) for x,z in high_walk.RIM[-2::-1]],('#7E9462','#A1A48A','#92A965','#89986F'))
+    slope(m,[(350.45,73.26,h),(346,83.61,h),(346,85.6,42.8)],
             [(355.7,69,40.1),(351,83,42.5),(351,86.1,42.6)])
     _shoulder(m,1,1,[(232,151,27.27),(263,149,27.2),(288,146,26.8),
                      (296.56,142.7,27.7),(297.1,139.9,33.7),
@@ -110,23 +113,31 @@ def _upper_ground(m):
                 for j in range(length):
                     b(x0+j+.5,2.49,12,.036,4.1,.036,'#518D70')
         # White concrete lattice over the two planes cut into the hill.
-        for start,angle,count in [((-16,0,-14),0,8),((16,0,-14),.62,5)]:
-            with m.at(*start,angle):
-                w=count*4
-                m.quad((0,0,0),(w,0,0),(w,12,-8),(0,12,-8),'#668248')
-                m.quad((0,12,-8),(w,12,-8),(w,-8,-18),(0,-8,-18),'#567B44')
-                for j in range(count+1):
-                    m.beam((j*4,.1,0),(j*4,12.1,-8),.239,'#DFDFCC',4)
-                for j in range(5):
-                    m.beam((0,j*3+.1,-2*j),(w,j*3+.1,-2*j),.239,'#E8E5D3',4)
+        # Share the fold. Leave the rear access walk clear.
+        foot=[(-16,0,-14),(6,0,-14),(12.6,0,-18)]
+        crest=[(-16,11.2,-21),(4,11.2,-21),(12,11.2,-25)]
+        for i,n in enumerate((7,3)):
+            def point(u,v):
+                def mix(a,b,t):
+                    return tuple(x+(y-x)*t for x,y in zip(a,b))
+                return mix(mix(foot[i],foot[i+1],u),mix(crest[i],crest[i+1],u),v)
+            for j in range(n):
+                a,b=j/n,(j+1)/n
+                m.quad(point(a,0),point(b,0),point(b,1),point(a,1),
+                       ('#698349','#718850','#657B47')[j%3])
+                for k in range(5):
+                    m.beam(point(a,k/4),point(b,k/4),.176,'#E4E3CF',4)
+            for j in range(n+1):
+                m.beam(point(j/n,0),point(j/n,1),.196,'#D5D7BF',4)
+            u,v=crest[i:i+2]
+            m.quad(u,v,(v[0],-6,v[2]-9),(u[0],-6,u[2]-9),'#58784A')
 
 
-# Repeated short runs keep the intermediate platforms genuinely level.
-# Each tuple gives the bottom and top of one flight in plan. Endpoints
-# are measured along the clear walking surface, above the nosings.
-WEST=[(305.37,100.68,44.56),(304.17,94.68,49.76),
-      (303.65,92.08,49.76),(302.25,85.08,54.96),
-      (301.73,82.48,54.96),(300.33,75.48,DECEMBER+.16)]
+# July First's second floor fixes the level of the upper intermediate
+# landing. The lengths are estimates from the frontal view.
+WEST=[(305.37,100.68,44.56),(304.881,94.16,49),
+      (304.7145,91.94,49),(304.2945,86.34,QIYI_UPPER),
+      (304.044,83.0,QIYI_UPPER),(303.432,74.84,DECEMBER+.16)]
 EAST=[(346,87.5,43.26),(337,86.6,48.89),
       (333,86.2,48.89),(324,85.3,54.52),
       (320,84.9,54.52),(311,84,DECEMBER+.16)]
@@ -138,8 +149,12 @@ def _ascent(m, steps, edge, points, width):
         X,Z,Y=b
         length=hypot(X-x,Z-z)
         if i%2:
-            lane(m,[a,b],width,base=39,curb=False)
+            # Flat rest between flights, with full contact at both ends.
+            with m.at((x+X)/2,y,(z+Z)/2,atan2(x-X,z-Z)):
+                m.box(0,(39-y)/2,0,width,y-39,length+.018,'#D1C4AB')
             for side in (-1,1):
+                if points is WEST and i==3 and side==1:
+                    continue
                 t=side*(width/2-.27)/length
                 edge((x+t*(Z-z),y,z-t*(X-x)),(X+t*(Z-z),Y,Z-t*(X-x)),1.46)
         else:
@@ -147,7 +162,7 @@ def _ascent(m, steps, edge, points, width):
             # fills down to the level of its own lower landing.
             with m.at((x+X)/2,y,(z+Z)/2,atan2(x-X,z-Z)):
                 m.box(0,(38.9-y)/2,0,width,y-38.94,length,'#BBB39D')
-            steps(x,z,y-.04,X,Z,Y-.04,width,risers=13,skirt=.39)
+            steps(x,z,y-.04,X,Z,Y-.04,width,risers=(11,11,17)[i//2] if points is WEST else 13,skirt=.39)
 
 
 def walks(m, steps, edge):
@@ -160,11 +175,11 @@ def walks(m, steps, edge):
         m.box(0,0,0,3.48,6.14,9.57,'#A79C8D')
     steps(356.8,96.47,38.16,352.1,88.15,43.22,3.51)
     lane(m,[(352.1,88.15,43.26),(351,86.2,43.26)],3.59,base=36,curb=False)
-    lane(m,[(305.69,105.42,44.55),(305.7,102.33,44.56),WEST[0]],3.92,base=36,curb=False)
+    lane(m,[(305.69,105.42,44.55),(305.494,102.33,44.56),(305.3535,100.46,44.56)],3.92,base=36,curb=False)
     _ascent(m,steps,edge,WEST,3.8)
     _ascent(m,steps,edge,EAST,3.6)
     lane(m,[(351,86.2,43.26),(347.6,87.66,43.26),EAST[0]],3.65,base=37,curb=False)
-    lane(m,[WEST[-1],(299.91,73.36,60.16),(310.9,76.1,60.16)],
+    lane(m,[WEST[-1],(303.2655,72.62,60.16),(310.9,76.1,60.16)],
          3.81,base=48,curb=False)
     lane(m,[(309.25,83.82,60.16),(309.6,79.58,60.16),
             (310.9,76.1,60.16)],3.61,base=43,curb=False)
@@ -172,11 +187,12 @@ def walks(m, steps, edge):
     # and let the rail finish before the visitor turns up the walk.
     with m.at(311,60.16,84,-.099669):
         m.box(-1.78,-.67,0,3.61,1.337,3.64,'#D6C8B2')
+    edge((307.58,60.15,82.09),(307.34,60.15,85.34),1.38,'#657F77')
+    edge((307.34,60.15,85.34),(310.83,60.15,85.69),1.38,'#657F77')
     # Guard the two exposed edges without crossing the upper turns.
     edge((284.38,60.12,72.03),(297.72,60.12,73.18),1.29,'#557670')
-    edge((313.27,59.96,80.47),(345.81,59.96,80.87),1.25,'#557670')
-    edge((345.81,59.96,80.87),(349.55,59.96,72.04),1.25,'#557670')
-    for x,z,y in ((300.24,84,54.71),(306.57,93.06,49.42),(313.89,79.8,60)):
+    high_walk.walks(m)
+    for x,z,y in ((301.3,81.1,54.71),(307.11,93.06,48.7)):
         m.beam((x,y-2,z),(x,y+3.5,z),.117,'#455D56',6)
         m.box(x,y+3.72,z,.55,.65,.55,'#F5E6BC')
         m.box(x,y+4.1,z,.77,.13,.77,'#41685F')

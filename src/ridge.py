@@ -34,10 +34,12 @@ def _sports_hall(m, plate, letters):
             for i in range(n):
                 m.quad(point(i,y,r),point(i+1,y,r),point(i+1,top,r),point(i,top,r),c)
         ring(0,15,.943,'#DDDCD2')
-        for y in (1.95,8.43):
-            ring(y,y+4.68,.949,'#62828C')
-            ring(y+3.15,y+3.37,.953,TRIM)
-            ring(y+4.71,y+5.2,.99,WHITE)
+        # The stairs end on the sports deck. Keep the pool glazing below its sill.
+        for y,top,bar in ((1.02,3.82,3.03),(7.1,13.11,11.58)):
+            ring(y,top,.949,'#62828C')
+            ring(bar,bar+.22,.953,TRIM)
+            ring(top+.04,top+.53,.99,WHITE)
+        ring(4.34,4.50,.99,TRIM)
         for i in range(n):
             beam(point(i,0,.958),point(i,14.6,.958),.46 if i%2==0 else .16,TRIM,5)
         ring(14.3,15.46,1.014,'#E9EAE5')
@@ -138,14 +140,19 @@ def _lookout_pool(m, blob):
         count=52+row
         for i in range(count):
             t=(i+.47*row+rng.uniform(-.09,.09))*2*pi/count
-            h=.241+row*.104+rng.uniform(-.017,.017)
-            # Each pebble is a single faceted relief on the inside face.
+            h=.249+row*.112+rng.uniform(-.017,.017)
+            # Set the same staggered pebbles on both sides of the coping.
             p=point(t,-rng.uniform(.03,.07),h)
             corners=[point(t+dt,.018,h+dy) for dt,dy in
                      ((-.065,0),(-.026,.057),(.054,.043),(.056,-.034),(-.03,-.048))]
             col=rng.choice(gravel)
             for j,v in enumerate(corners):
                 m.tri(p,v,corners[j-1],col if j<3 else '#73624F')
+            outside=point(t,.55,h)
+            for j in range(5):
+                a,b=corners[j],corners[j-1]
+                m.tri(outside,(a[0]*1.21,a[1],a[2]*1.21),
+                      (b[0]*1.21,b[1],b[2]*1.21),col if j<3 else '#897357')
 
     # Embed varied, angular stones in the edge, with larger outcrops towards
     # the tree and lower ones along the approach. No continuous capstone.
@@ -153,11 +160,17 @@ def _lookout_pool(m, blob):
         t=2*pi*(i+rng.uniform(-.16,.16))/33
         x,z=bank(t,rng.uniform(.26,.41))
         r=rng.uniform(.26,.49)*(1-.20*sin(t)-.15*cos(t))
-        blob(x,.58,z,r*1.18,r*rng.uniform(.61,1.34),r*.95,rng.choice(stone),6,.24)
+        # Low at the open lip, increasingly rugged towards the rockery.
+        # Small gaps reveal the pale pebble courses at oblique angles.
+        h=r*rng.uniform(.61,1.34)
+        if cos(t)>-.04 and sin(t)>-.75:
+            h*=.46
+            r*=.73
+        blob(x,.552,z,r*1.18,h,r*.95,rng.choice(stone),6,.24)
     for t in (3.82,4.21,4.53,4.88,5.18):
         x,z=bank(t,.70)
         blob(x,.39,z,.74,rng.uniform(.56,1.02),.69,rng.choice(stone),6,.22)
-    for t in (.3,1.13,1.98,2.26,2.96,3.35,3.76,4.43,4.95,5.35,5.73):
+    for t in (1.51,1.83,1.98,2.26,2.96,3.35,3.76,4.43,4.95,5.02,5.11):
         x,z=bank(t,.46)
         blob(x,.52,z,.33,.32,.31,'#728541',5,.20)
         for j in range(3):
@@ -292,7 +305,11 @@ def _lookout(m, plate, blob, tree):
                 for k in range(4):
                     m.tri(p(0),p(k+1),p(k+2),colour)
         for x in (-13.36,13.32):
-            tree(x,0,3.32,13.7 if x<0 else 12.34)
+            # Retain the left trunk position and lift the canopy above the crest.
+            if x<0:
+                with m.at(x,0,3.32),m.scaled(.8,1.26,.8):
+                    tree(0,0,0,13.7)
+            else:tree(x,0,3.32,12.34)
             for j in range(3):
                 t=j*pi*2/3
                 beam((x+1.7*cos(t),0,3.32+1.7*sin(t)),(x,4.72,3.32),.114,'#81634B',5)
@@ -793,6 +810,47 @@ def _upper_stair(m,steps,blob,plate,way):
            [(75.35,17.92,155.3),(81.47,17.92,149.3),(94.01,17.92,149.2),(109,17.91,159.2)])
 
 
+def _court_trees(m,tree):
+    """The white rail and the teaching wing have separate rows of trees."""
+    state=getstate()
+    try:
+        # The uphill aisle passes between the white posts and these trunks.
+        # Flatten each crown across the aisle to keep it out of the windows.
+        with m.at(155.53,37.92,104.56,-atan2(42.04,5.79)):
+            for x,h in ((4.5,6.91),(11.66,9.08),(17.71,7.87),(23.2,9.45),
+                        (30.22,8.29),(36.44,7.36)):
+                with m.at(x,0,-2.12),m.scaled(1,1,.43):
+                    tree(0,0,0,h)
+        for x,h in ((117.61,8.81),(124.31,10.29),(133.32,9.05),(140.76,8.23)):
+            tree(x,33.08,102.93,h)
+        # Tall narrow crown at the end of the path from the May portico.
+        with m.at(113.56,33.27,115.97):
+            m.beam((0,-.23,0),(0,9.1,0),.235,'#635441',6,r2=.069)
+            for y,r,c in ((3.1,1.49,'#396243'),(4.9,1.25,'#43734A'),
+                          (6.68,1.03,'#3C7048'),(8.23,.76,'#538457')):
+                m.beam((0,y,0),(0,y+2.91,0),r,c,9,r2=.071)
+    finally:
+        setstate(state)
+
+
+def _may_bend(m,plate):
+    """Stone cheek under the bend between the May walk and the upper courts."""
+    # Follow the outer edge of the carriageway until the red garden catches
+    # up with it again. This also closes the sliver between the two aprons.
+    face=[(101.3,127.6),(102.25,129.4),(102.99,131.43),(103.55,134.22),
+          (104.01,138.14),(104.48,142.12),(105.18,145.64)]
+    plate([(101.21,127.58),(103,127.54),(105.83,145.65),(104.36,145.65),
+           (102.52,138.91)],28.143,17.87,'#C68370','#9D9078',shade_edges=0)
+    plate([*face,(106.39,145.66),(105.32,127.09)],33.057,27.85,
+          '#969D70','#968D79',shade_edges=0)
+    for (x,z),(X,Z) in zip(face,face[1:]):
+        d=hypot(X-x,Z-z)
+        with m.at((x+X)/2,33.06,(z+Z)/2,atan2(z-Z,X-x)):
+            m.box(0,0,.03,d+.064,.227,.32,'#D6CEB7')
+            for i in range(1,6):
+                m.box(0,-i*.85,.023,d+.013,.064,.055,'#847B67')
+
+
 def build(m,plate,tree,blob,way,steps,letters):
     m.group('01 - Terrain')
     # The footpath behind the first block extends all the way to the lab,
@@ -826,6 +884,7 @@ def build(m,plate,tree,blob,way,steps,letters):
     m.group('01 - Terrain')
     # The lookout and May building are almost level. The red walk at the
     # head of the long stair is a separate, lower ledge below the granite.
+    _may_bend(m,plate)
     plate([(57.8,96),(66,82),(84.6,82),(87.2,93),(87,107),(81.4,117.4),
            (78.6,121.6),(63.4,117.8)],34.08,10,'#82A462','#948F78')
     steps(88.87,121.34,33.22,81.2,113.1,34.20,4.07,False)
@@ -863,13 +922,17 @@ def build(m,plate,tree,blob,way,steps,letters):
     for x,y,z,h in [(-41,20,99.95,18),(-31,18,123,10),(34.9,18,107,13),
                     (39.35,18,114,16),(42,17,106,14),(42,17,122,16),
                     (57,17,129,16),(58,17,131,12),(58,17,102,13),
-                    (73,32,122,9),(111.6,33,115.7,6),(152,33,137,9)]:
+                    (73,32,122,9),(109.53,33.36,114.71,6),(152,33,137,9)]:
         tree(x,y,z,h)
     # Upper wooded brow and granite shoulder flanking the long stair.
     for x,y,z,h in [(73,29,127,10),(78.45,33.8,120.1,11),(118,33,147.19,15),
                     (125,32.9,147.12,14),(113,33,145,11),(82.4,34.08,90.5,7),
-                    (73,26,133,8),(113.8,33,104.8,10),(152,33,107,11)]:
-        tree(x,y,z,h)
+                    (73,26,133,8),(113.38,33.28,106.23,6.46),(152,33,107,7.67)]:
+        if x==78.45:
+            # Narrow the approach tree, keeping the roots clear of the stair.
+            with m.at(x,y,z),m.scaled(.67,1.18,.67):
+                tree(0,0,0,h)
+        else:tree(x,y,z,h)
     for i in range(18):
         a=i*2.4
         blob(64+12*cos(a),20+3*sin(i),116+12*sin(a),6.4,9.6,5.8,
@@ -878,6 +941,7 @@ def build(m,plate,tree,blob,way,steps,letters):
     with m.at(-32,0,6):
         _pavilion(m,plate,way,steps,blob,letters)
     m.group('13 - Green terraces')
+    _court_trees(m,tree)
     for x,y,z,h in [(-44.8,7.66,76.6,17.6),(-37.34,21,93,18),(36,17,98,12),
                     (34,17,102,9),(-22.8,16.8,70.8,10),(53,17,92,8),
                     (66,17,83,17),(62,17,87,14),(58,19,114,16),

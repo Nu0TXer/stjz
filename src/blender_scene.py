@@ -42,7 +42,7 @@ def read_views():
         if len(fields) != 8 or not all(map(math.isfinite, fields)):
             raise ValueError(f'Invalid camera for {name}')
         presets.append((name, *fields))
-    if len(presets) < 37:
+    if len(presets) != 44 or [p[1] for p in presets[-5:]] != [40, 41, 42, -6, -7]:
         raise ValueError('Incomplete camera presets. Check the scene declarations.')
     return presets
 
@@ -66,14 +66,15 @@ def load_meshes(path):
     assert sorted(obj.name for obj in meshes) == sorted(expected)
     print('Campus GLB meshes', len(meshes), 'faces', count)
     groups = {}
-    for title in ['Architecture', 'Grounds', 'Distant landscape']:
+    for title in ['Architecture', 'Grounds', 'Distant landscape', 'Interiors']:
         groups[title] = bpy.data.collections.new(title)
         sc.collection.children.link(groups[title])
     bpy.ops.object.select_all(action='DESELECT')
     for obj in meshes:
         code = int(obj.name.split(' ', 1)[0])
-        title = ('Distant landscape' if code in (15,16) else 'Grounds'
-                 if code in (1,2,6,7,9,13,18,32,33,35,36) else 'Architecture')
+        title = ('Interiors' if code >= 40 else
+                 'Distant landscape' if code in (15,16) else 'Grounds'
+                 if code in (1,2,6,7,9,13,18,32,33,35,36,38,39) else 'Architecture')
         old = list(obj.users_collection)
         groups[title].objects.link(obj)
         for collection in old:
@@ -82,6 +83,10 @@ def load_meshes(path):
         obj.select_set(True)
         bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS')
         obj.select_set(False)
+    # The sectional interiors occupy their real location inside solid shells.
+    # Keep them selectable for origin_set above, then hide them in both modes.
+    groups['Interiors'].hide_viewport = True
+    groups['Interiors'].hide_render = True
     return sc
 
 

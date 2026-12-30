@@ -1,8 +1,7 @@
 """Library entrance facing the stream. Local origin is the fan's straight wing.
 
 See docs/公众号实拍复核.md for the viewpoints and limits of the reconstruction.
-The seated stone figure is a silhouette study. No portrait or inscription is
-inferred. Elevations are tied to the existing front steps.
+The seating sculpture and right-hand plaza are in gardens and rao_court.
 """
 from math import pi, sin, cos
 
@@ -121,40 +120,6 @@ def _tower(m,letters):
         m.box(4.02,15.47+j*.71,2.5,24.45,.127,.49,SILL)
 
 
-def _stone(m):
-    """Stack irregular polygon rings for the quarry block, folds and head."""
-    marble=('#E5E1D7','#EEECE5','#F5F2EA','#EAE6DF','#DCD9CD')
-    def loft(rings,rough=0):
-        def p(row,i):
-            x,y,z,w,d=row
-            a=(i+.5)*pi/5
-            k=1+rough*sin(i*7.9+y)
-            return (x+w*cos(a)*k,y,z+d*sin(a)*k)
-        for j,(a,b) in enumerate(zip(rings,rings[1:])):
-            for i in range(10):
-                m.quad(p(a,i),p(a,i+1),p(b,i+1),p(b,i),marble[(i+3*j)%5])
-        for i in range(10):
-            m.tri(rings[-1][:3],p(rings[-1],i),p(rings[-1],i+1),marble[1])
-    m.box(0,.13,0,6.76,.31,4.23,'#98938A')
-    m.box(0,.57,0,6.55,.68,4.06,'#C2BFB5')
-    m.box(0,.95,0,6.67,.14,4.16,'#D9D5C9')
-    loft([(0,1,0,2.85,1.91),(.18,1.57,-.05,2.64,1.63),(.68,2.18,-.19,1.99,1.34),
-          (.81,2.8,-.37,1.31,1.01),(1.05,3.34,-.44,.81,.65)],.17)
-    with m.at(.05,0,0,.22):
-        loft([(.1,2.04,0,1.32,1.12),(.31,2.88,0,.96,1.02),(.39,3.43,0,.71,.82),
-              (.25,4.02,0,.68,.88),(.17,4.28,0,.49,.67),(.1,4.4,0,.34,.48)])
-        loft([(-.06,4.28,0,.33,.42),(-.23,4.48,0,.46,.48),(-.17,4.88,0,.53,.55),
-              (-.14,5.21,0,.49,.48),(-.13,5.4,0,.31,.31),(-.13,5.43,0,.15,.17)])
-        m.beam((-.58,4.92,0),(-.78,4.76,0),.124,marble[2],5,.066)
-        for s in (-1,1):
-            m.beam((.31,2.54,.34*s),(-1.17,2.94,.42*s),.61,marble[1],8,.387)
-            m.beam((-1.17,2.94,.42*s),(-1.58,1.59,.52*s),.411,marble[0],7,.295)
-            m.beam((-1.58,1.54,.52*s),(-2.08,1.49,.53*s),.28,marble[4],7,.189)
-            m.beam((.23,3.98,.68*s),(.11,3.19,.87*s),.291,marble[2],7,.236)
-            m.beam((.11,3.19,.87*s),(-1.07,3.41,.49*s),.25,marble[1],7,.14)
-        m.box(-1.1,3.34,0,.73,.19,1.22,marble[2])
-
-
 def _court(m):
     # Keep the centre clear and the edges flush beneath the straight stair.
     for side in (-1,1):
@@ -164,8 +129,6 @@ def _court(m):
                 z=4.27+3.58*j
                 m.box(x,-.103,z,3.7,.28,3.59,'#EEE7D6')
                 m.box(x,.047,z,3.48,.023,3.38,('#C8A38C','#AB9185')[(i+j)%2])
-    with m.at(22.1,.055,9.15):
-        _stone(m)
     m.box(-9.9,.22,10.74,5.87,.42,1.88,'#917362')
     for j in range(13):
         x=-12.6+j*.45

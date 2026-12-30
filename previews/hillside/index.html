@@ -78,6 +78,13 @@ footer p{max-width:77ch}
  .turn{margin-top:11px}
  .top p,footer{font-size:12px}
 }
+.profile{border-top:1px solid var(--line);margin:28px auto 0;padding:23px 0 0;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,24vw,354px);align-items:center;gap:clamp(22px,3.4vw,54px)}
+.profile svg{display:block;margin:auto;width:100%;max-width:730px;font-size:19px;font-weight:600;fill:var(--ink)}
+.profile a{font-size:15px;display:block;padding:8px 0;font-weight:600}
+.profile p{color:var(--muted);font-size:14px}
+.profile h3{font:700 23px/1.45 SimSun,serif;margin:0 0 8px}
+@media(max-width:990px){.profile{grid-template-columns:1fr;gap:12px}.profile div{grid-row:1}}
+@media(max-width:480px){.profile svg{font-size:23px}}
 </style>
 </head>
 <body>
@@ -102,6 +109,30 @@ footer p{max-width:77ch}
 <nav aria-label="选择对照位置"></nav>
 </aside>
 </main>
+<section class="profile" aria-labelledby="profile-title">
+ <svg viewBox="0 0 568 238" role="img" aria-labelledby="hill-title hill-detail">
+  <title id="hill-title">三教后山路至一二九楼的高差示意</title>
+  <desc id="hill-detail">从左下往右上看，第二处休息平台与七一楼二楼等高。横路向左接楼门，继续向上通一二九楼。</desc>
+  <path fill="#e4e9d8" d="M9 213L85 188L171 153H209L276 109H335L430 42H495L562 24V230H9Z"/>
+  <path stroke="#c4cfb9" fill="none" d="M178 217Q270 144 352 144T550 72M249 223Q321 170 410 169T554 112M364 220Q489 210 553 161"/>
+  <path d="M11 189H106L171 152H209L274 109H328L430 42H556" fill="none" stroke="#24654d" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M23 109H297" fill="none" stroke="#bd5029" stroke-width="5"/>
+  <g fill="#fcfaf2" stroke="#24654d" stroke-width="4">
+   <circle cx="82" cy="189" r="6"/><circle cx="189" cy="152" r="6"/><circle cx="480" cy="42" r="6"/>
+   <circle cx="26" cy="109" r="6" stroke="#bd5029"/><circle cx="297" cy="109" r="8" stroke="#bd5029"/>
+  </g>
+  <text x="9" y="220">三教后山路</text><text x="142" y="184">平台一</text>
+  <text x="11" y="87" fill="#984225">七一楼二楼</text>
+  <text x="246" y="87" fill="#984225">平台二</text>
+  <text x="425" y="27">一二九楼</text>
+ </svg>
+ <div>
+  <h3 id="profile-title">走到平台，往哪儿去？</h3>
+  <p>从三教后山路上行，走到第二处平台，沿图中橙线平走可进七一楼二楼。继续登阶可到一二九楼。图示只比较高低，平台位置由影像推定。</p>
+  <a href="../../dist/index.html#v3/0,1,-6.520833,11.208333,-20.8125,0.52,0.587,10.95,6.84375">沿横路去七一楼二楼 ↗</a>
+  <a href="../../dist/index.html#v3/0,1,1.458333,11.958333,-23.125,0.47,0.76,15,9.375">走到一二九楼前 ↗</a>
+ </div>
+</section>
 <footer>
 <p>高差、转角与遮挡处依据影像推绘。底图参考 Esri World Imagery 和 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 贡献者</a>。旧版取自 <a target="_blank" rel="noreferrer" href="https://github.com/Nu0TXer/stjz/commit/7df0934347575e25f184feab147e46326776aee2">7df0934</a>。</p>
 <a href="../track/index.html">继续看运动场与天桥 →</a>
@@ -116,7 +147,7 @@ const data=[
  ['01','五一楼旁的球场','从观海平台往里看，五一楼旁的两片球场延伸至二教背后。国英楼和七一广场比球场高出一层左右。','校方昼夜航拍',pair,527044094],
  ['02','国英楼旁的两条路','从球场走向宿舍这一端，坡路和台阶都通往七一广场。沿浅色挡墙往回看，器械区仍在下层。具体坡度与级数为推定。','校方昼夜航拍',pair,527044092],
  ['03','七一楼前的宽阶','从广场再登宽阶，才到七一楼门廊。宽阶两边的绿篱、楼侧道路和宿舍前的坡脚随台地一起衔接。','校方白天全景',day,527044089],
- ['04','后山路上的分段台阶','从三教后山路拾级而上，在两处平台歇脚。上到平地还要沿着围网走一段才到一二九楼。段数和间距以模型估算。','校方白天全景',day,527044171],
+ ['04','后山路上的分段台阶','从三教后山路拾级而上，第二处平台可沿横路平走到七一楼二楼。继续登阶，再沿围网走到一二九楼。分段和间距为推定。','校方白天全景',day,527044171],
  ['05','一二九楼旁的平地','往山里看，楼与护坡之间还有一片围网平地。夜景里能看见三面楼翼围成的内院。围网内的具体用途尚待确认。','校方昼夜航拍',pair,527044170]
 ]
 let active=0

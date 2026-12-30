@@ -26,6 +26,10 @@ def apron(v):
 ROUTES = [
     ('low lane', 1, 1.44, flat(4.60, (127.4, 449), (124.9, 441), (117, 430), (127, 417))),
     ('court fork', 14, 1.5, flat(11.98, (82, 436), (88, 448), (87, 449.64))),
+    ('lake turn', 1, 1.45, flat(4.60, (139, 463), (127.4, 449))),
+    ('residence court', 14, .76, flat(11.98, (72.3, 481), (68.76, 482.86),
+                                        (59.1, 486.61), (53.54, 484.85), (51.08, 477.71),
+                                        (45.01, 458.95), (43.72, 454.96))),
     ('old block', 14, 1.5, flat(11.96, apron(-6.3), apron(-5.1))),
     ('hill walk', 14, 1.5, [(82, 436, 11.98), (89, 432, 12.12), (109, 407, 13.54),
                             (120, 381, 14.95), (131, 355, 16.48), (148, 340, 17.13),
@@ -50,7 +54,13 @@ def check(model):
             for offset in np.linspace(-width, width, 9):
                 points = centre[:, :2] + normal * offset
                 groups, hits = surface.hits(points)
-                y = hits[:, groups == paving].max(axis=1)
+                surface_hits = hits[:, groups == paving]
+                if label == 'residence court':
+                    # The last station is beneath the entrance canopy.
+                    # Only ignore overhead faces above the full clearance.
+                    surface_hits = np.where(surface_hits < centre[:, 2, None] + 3.2,
+                                            surface_hits, -np.inf)
+                y = surface_hits.max(axis=1)
                 # The low path must stay entirely outside the high terrace.
                 # Roof overhangs at the other side are well above headroom.
                 if paving == 1:

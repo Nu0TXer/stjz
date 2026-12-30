@@ -158,8 +158,8 @@ def exercise(b,url,mobile):
     assert state(tab)['loc']==0, 'Dragging should release the picked scene'
     tab.keyboard.press('0');settle(tab)
     assert state(tab)['loc']==0 and state(tab)['o']==original
-    assert tab.locator('#menu button').count()==37
-    for k in (6,*range(16,37)):
+    assert tab.locator('#menu button').count()==44
+    for k in (6,*range(16,44)):
         name=tab.evaluate('i=>scenes[i].name',k)
         tab.locator('#all').click()
         assert tab.evaluate("el('menu').scrollWidth<=el('menu').clientWidth")
@@ -282,7 +282,7 @@ with serve() as url,sync_playwright() as p:
     tab.wait_for_function("document.getElementById('flat').naturalWidth>0&&loc===13")
     assert not errors,errors
     tab.screenshot(path=out/'fallback.png')
-    for i in (6,*range(16,37)):
+    for i in (6,*range(16,44)):
         tab.locator('#all').click()
         tab.locator('#menu').get_by_role('button',name=tab.evaluate('i=>scenes[i].name',i),exact=True).click()
         tab.wait_for_function("i=>loc===i&&el('flat').src===images[i]&&el('flat').complete&&el('flat').naturalWidth===960",arg=i)

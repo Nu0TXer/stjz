@@ -193,13 +193,13 @@ for offset in (-.79,0.,1.03):
 # Additional cross-sections at the dormitory stair, the short rear spur
 # and the court entrance. Reject a rail or an isolated step at the turn.
 for offset in (-.84,0.,.84):
-    p=np.linspace((305.65,102.08),(300.25,75.08),541)+[offset,-.2*offset]
+    p=np.linspace((305.475,102.08),(303.402,74.44),541)+[offset,-.075*offset]
     y=levels(p,62,earth)
     assert np.allclose(y[[0,-1]],[44.56,60.16],atol=.06), (offset,y[0],y[-1])
     dy=np.diff(y)
     assert dy.min()>-.05 and dy.max()<.415 and (dy>.17).sum()==39, (
         'West ascent',offset,p[dy.argmax()],dy.max(),p[dy.argmin()],dy.min(),(dy>.17).sum())
-    for z in (93.38,83.78):
+    for z in (93.05,84.67):
         assert np.ptp(y[abs(p[:,1]-z)<.94])<.04, ('landing',offset,z)
     p=np.linspace((346.4,87.54),(310.6,83.96),681)+[-.1*offset,offset]
     y=levels(p,62,earth)
@@ -208,13 +208,38 @@ for offset in (-.84,0.,.84):
     assert dy.min()>-.05 and dy.max()<.45 and (dy>.17).sum()==39, ('East ascent',offset)
     for x in (335,322):
         assert np.ptp(y[abs(p[:,0]-x)<1.6])<.04, ('east landing',offset,x)
-    walk(np.linspace((299.91,73.36),(310.9,76.1),101)+[0,offset],60.09,60.2)
+    walk(np.linspace((303.2655,72.62),(310.9,76.1),101)+[0,offset],60.09,60.2)
     y=levels(np.linspace((321.42,103.56),(321.25,108.68),139)+[offset,0],46,earth)
     assert np.allclose(y[[0,-1]],[44,deck],atol=.075)
     assert np.diff(y).max()<.06 and np.diff(y).min()>-.55
     walk(line(304.11+offset,np.linspace(147.47,152,106)),29.46,29.64)
     walk(line(np.linspace(300.81,304.13,88),148.19+offset*.57),29.46,29.63)
 print('Third block: solid slope, elevated road, five grips, door, sealed edge, hill and court landings')
+
+# A visitor should be able to turn off the *upper* intermediate landing
+# and reach a genuine second-storey threshold without climbing a riser.
+# Fix these points independently of the generated path, including both
+# side lanes near the rear door and the joint beside the interrupted rail.
+for offset in (-.87,0.,.87):
+    for path,level in [
+        ([(274.83,88.21),(279.2,87.4),(290,86.94),(299.6,84.96),(304.16,84.67)],53.445),
+        ([(309.6,79.58),(313.4,78.6),(321,79.18),(329.3,80.37),
+          (339.8,81.12),(344.1,81.25),(346.6,76.8),(348,61)],60.16)]:
+        for a,b in zip(path,path[1:]):
+            dx,dz=np.subtract(b,a)
+            p=np.linspace(a,b,103)+offset*np.array([-dz,dx])/np.hypot(dx,dz)
+            y=levels(p,level+3.28)
+            assert abs(y-level).max()<.045, ('high walk',offset,p[abs(y-level).argmax()],y.min(),y.max())
+    landing=line(np.linspace(274.92,276.57,36),88.04+offset)
+    y=levels(landing,56.8,Surface(model,(4,)))
+    assert np.allclose(y,53.445,atol=.007), 'missing second-storey threshold'
+for x in (275,277,279,280):
+    y=levels(line(x,np.linspace(59,112,312)),61,earth)
+    assert y.min()>41.5, ('open seam beside Qiyi',x,y.min())
+for x in range(233,282,3):
+    y=levels(line(x,np.linspace(145,155,151)),44,earth)
+    assert y.min()>27.1, ('open seam below motto',x,y.min())
+print('Upper landing, second-storey threshold, dormitory walk and terrace infill checked')
 
 # Separate ground-level area towards the dining halls.
 for z in (115,119,123):

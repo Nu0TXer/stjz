@@ -4,6 +4,7 @@ The image establishes the composition. Heights, bay spacing, the back elevations
 and roof detailing are artistic estimates. All elevations are local to a terrace.
 """
 from math import pi
+from relief import QIYI_BASE, QIYI_UPPER
 
 WHITE = '#FFF8E9'
 STONE = '#EAE6D9'
@@ -313,7 +314,22 @@ def _qiyi(m):
     with m.at(0, 0, -29.1, pi):
         for i in range(6):
             for k in range(3):
+                if k==1 and i in (4,5):
+                    continue
                 _window(m, (i-2.5)*4.27, 4.19+k*4.65, 2.39, 2.8, 2, i+k, DARK, glass)
+        # A level threshold on the uphill wall. Bay and door design are
+        # inferred. The walking level is shared with the stair landing.
+        with m.at(8.54,QIYI_UPPER-QIYI_BASE,0):
+            box(0,-.12,1.68,4.76,.24,3.4,STONE)
+            _panel(m,0,1.86,.067,3.58,3.72,DARK)
+            for s in (-1,1):
+                _panel(m,.825*s,1.71,.084,1.54,3.22,'#6A5948')
+                _panel(m,.825*s,2.18,.108,1.33,2.02,'#4D737C')
+                box(s*.18,1.54,.17,.046,.69,.07,TRIM)
+                box(s*1.94,1.97,.31,.47,3.94,.89,WHITE)
+                box(s*1.94,3.78,.95,.32,.28,1.99,STONE)
+            box(0,4.04,1.39,4.85,.31,3.13,WHITE)
+            box(0,4.26,1.38,4.65,.13,2.98,'#93A4A2')
     for k in range(3):
         y = 4.19+4.65*k
         with m.at(0, 0, 11.5):
@@ -447,7 +463,7 @@ def build(m):
             with m.at(0,0,-118.5):
                 _school(m)
     m.group('04 - Qiyi building')
-    with m.at(254.4,46.8,104.8,-1.386), m.scaled(1.47,1,.783):
+    with m.at(254.4,QIYI_BASE,104.8,-1.386), m.scaled(1.47,1,.783):
         _qiyi(m)
     m.group('05 - Zhonghe Hall')
     with m.at(379, 24.05, 182):

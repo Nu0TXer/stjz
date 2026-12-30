@@ -65,8 +65,12 @@ def slope(m,high,low,colors=('#789656','#849F60','#91A969','#869F61')):
 GATE=[(335,268.2,14.05),(335,266.3,14.06),(335.26,264,15.15),
       (338.1,256.55,19.53),(339,254,19.75),
       (344,240,20.77),(349,228,21.68),(353,216,22.5),(352,194,22.52)]
+# The return skirts the outside of Rao Garden. The upper junction and
+# the low gate approach stay put. The intermediate bend is an estimate.
 LIBRARY=[(339,254,19.78),(333.5,252,19.73),(327,250,19.69),(321,248,19.64),
-         (326.5,237,20.44),(325.6,220,21.79),(322,209.5,22.39),
+         (329.2,238.1,20.35),(334.6,232.8,20.86),(337.2,228.3,21.11),
+         (337.72,221,21.55),(336.6,215.45,21.92),(334.62,211.3,22.25),
+         (332.15,209.29,22.405),(322,209.5,22.39),
          (311,201,22.52),(277,198.5,22.5)]
 # Confirmed fall: from the library bench down to the Zhonghe Hall turn.
 # Keep the grade off the level playing surfaces, and run out flat at the T.
@@ -98,6 +102,9 @@ HALL=[(353,216,22.54),(362,216.1,23.44),(371.5,216.3,24.46),
 THIRD_BASE=35.32
 THIRD_LEVEL=THIRD_BASE+5.7*1.17
 THIRD_CREST=43.66  # flat stair junction before the high bend
+# The rear walk is flush with July First's second-floor landing.
+QIYI_BASE=46.8
+QIYI_UPPER=QIYI_BASE+6.645
 DECEMBER=60.0
 UPPER=[(223,136,38.21),(232,138.7,38.31),(263,135.3,40.43),(287,129.75,42.51),
        (291.85,123.97,THIRD_CREST),(296.2,118.78,THIRD_CREST),
@@ -234,12 +241,19 @@ def build(m,plate,way,steps,edge):
     # Tower-side turn and rear road around the teaching blocks.
     lane(m,GATE[:5],6.88,'#585B61',side=3.26)
     lane(m,GATE[4:],6.88,'#ABA99C',side=3.26)
-    lane(m,LIBRARY,4.34,'#DED1B7',side=2.1)
+    # The short upper cross-street between the two junctions is already
+    # built by model.py. Avoid a second piece of asphalt at the same level.
+    lane(m,LIBRARY[:-3],4.34,'#DED1B7',side=2.1)
+    lane(m,LIBRARY[-3:],4.34,'#DED1B7',side=2.1)
     lane(m,[(321,248,19.64),(313,252.2,19.58),(304,256,19.51)],4.42,base=15)
     # Low canopy entrance, sloping flank and the landing outside the hall.
     # Only the old road junctions are mapped. Grades are estimates.
-    slope(m,[(326.5,237,20.34),(325.6,220,21.67),(322,209.5,22.16)],
-            [(343,237,19.73),(350,220,21.85),(351,209.5,22.09)])
+    slope(m,[(329.2,238.1,20.11),(334.6,232.8,20.63),(337.2,228.3,20.89),
+             (337.72,221,21.32),(336.6,215.45,21.68),(334.62,211.3,22.04),
+             (332.15,209.29,22.1)],
+            [(343,237,19.73),(346,232.8,20.44),(349,228.3,21.31),
+             (350,221,21.75),(351,215.45,22.01),(351,211.3,22.05),
+             (351,209.5,22.09)])
     slope(m,[(353,216,22.11),(362,216.1,23.18),(371.5,216.3,24.17)],
             [(355,226,20.5),(363,228,20.33),(376,224,20.74)])
     slope(m,[(353,216,22.1),(362,216.1,23.25),(371.5,216.3,24.19)],
@@ -255,7 +269,7 @@ def build(m,plate,way,steps,edge):
     # Low parapet around the outside of the rising approach.
     for a,b in [((347.68,20.88,241),(352.54,21.79,229)),
                 ((352.54,21.79,229),(356.45,22.65,219.19)),
-                ((356.45,22.65,219.19),(371.5,24.5,219.35))]:
+                ((356.45,22.65,219.19),(362.15,23.37,219.27))]:
         edge(a,b,1.28,'#788680')
     lane(m,SPINE[len(COURT_RAMP)-1:],5.22,'#CBBFA7',side=2.62)
     _court_grade(m,steps,edge,plate)

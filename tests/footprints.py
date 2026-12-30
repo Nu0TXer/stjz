@@ -23,6 +23,19 @@ with sync_playwright() as pw:
     assert entries.count()==page.locator('polygon').count()==32
     for w,h in ((1440,900),(900,760),(390,844),(320,568)):
         page.set_viewport_size(dict(width=w,height=h))
+        audit = page.locator('#audit')
+        links = audit.locator('a[href^="#"]')
+        assert links.count()==5
+        for link in links.all():
+            audit.locator('summary').click()
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            way = int(link.get_attribute('href')[1:])
+            link.click()
+            assert not audit.evaluate('(d)=>d.open')
+            assert page.evaluate('rows[current].way')==way
+            assert page.locator('#outlines').is_visible()
+            if way==527044104:
+                assert '斯忠地质标本馆' in page.locator('#note').inner_text()
         for i,feature in enumerate(records):
             entries.nth(i).click()
             page.evaluate("el('#preview').decode()")

@@ -15,6 +15,7 @@ let rotateDrag=false,freeView=false
 let station=-1,playing=false,flat=false,images,travel=false
 const msg=(s,time=1900)=>{clearTimeout(note);el('toast').textContent=s;el('toast').hidden=false;note=setTimeout(()=>el('toast').hidden=true,time)}
 const paths={
+ pool:'M7 13V5a2 2 0 0 1 4 0m3 8V5a2 2 0 0 1 4 0M7 7h7M7 11h7M2 15q2 3 5 0 2 3 5 0 2 3 5 0 2 3 5 0M2 19q2 3 5 0 2 3 5 0 2 3 5 0 2 3 5 0',
  orbit:'M4 9c-1.3.8-2 1.8-2 3 0 3 4.5 5 10 5s10-2 10-5-4.5-5-10-5H8m3-3L8 7l3 3M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
  morning:'M2 18h20M5 21h14M6 15a6 6 0 0 1 12 0M3 11 1 10m5-4L5 4m16 7 2-1M18 6l1-2M12 4V1',
  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5 20 20M4 20l1.5-1.5M18 6l2-2',
@@ -23,6 +24,7 @@ const paths={
  photo:'M3 7h4l2-3h6l2 3h4q1 0 1 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 1-2M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
  share:'M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 11l7-5M8 13l7 5',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2.2q-2 1-2 3M12 17h.01',
+ bust:'M5 21h14M7 18h10v-3l-4-2v-2a4 4 0 1 0-2 0v2l-4 2Z',
  mark:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  home:'M3 10a9 9 0 1 1 1 6M3 4v6h6',
  plus:'M3 12h18M12 3v18',minus:'M3 12h18',
@@ -73,7 +75,7 @@ toggleOrbit.addEventListener('touchend',e=>{
 },{passive:false})
 button('zoom','放大',()=>{cancel();zoom(.79)},'plus','plus')
 button('zoom','缩小',()=>{cancel();zoom(1.2658)},'minus','minus')
-const symbols=['hill','gate','book','school','school','track','school','map','track','mark','map','school','school','hill','school','sun','school','sun','school','gate','school','hill','school','school','school','hill','school','school','school','gate','hill','sun','mark','gate','hill','hill','school']
+const symbols=['hill','gate','book','school','school','track','school','map','track','mark','map','school','school','hill','school','sun','school','sun','school','gate','school','hill','school','school','school','hill','school','school','school','gate','hill','sun','mark','gate','hill','hill','school','bust','bust','pool','track','book','hill','sun']
 // Extra close-ups are free-camera bookmarks, independent of the 36-stop tour.
 // Keep them shareable without renumbering legacy links or fallback posters.
 const courtViews=[
@@ -85,7 +87,11 @@ const courtViews=[
  ['操场 · 山路弯道',518.6,4.65,159.6,1.16,.355,6.77],
  ['操场 · 篮球场端',509,4,347,-1.92,.49,7.25],
  ['五一楼到七一广场',181,43,115,-0.36,1.02,45.5],
- ['山路到一二九楼',317,54,71,0.21,0.83,29]
+ ['山路到一二九楼',317,54,71,0.21,0.83,29],
+ ['七一楼 · 二楼横路',288.7,53.8,85.1,0.52,0.587,10.95],
+ ['球场上方的校训',259,36.4,144,0.134,0.29,13.86],
+ ['五一楼 · 门前弯路',100,37,111,-0.49,0.46,9.5],
+ ['一二九楼 · 楼前路',327,57.4,74,0.47,0.76,15]
 ].map(([name,x,y,z,a,e,w])=>{
  const link=document.createElement('a')
  link.textContent=name
@@ -110,8 +116,14 @@ for(const k of [0,1,2,4,8,14]){
  const label=({0:'全景',1:'校门',4:'一教'})[k]||scenes[k].name
  choices.push([k,button('locs',label,()=>go(k),symbols[k])])
 }
-for(const k of [0,1,33,13,19,36,29,2,34,9,35,3,26,22,23,24,4,11,12,18,31,20,27,28,5,32,6,7,8,16,25,30,17,14,21,15,10])
+for(const k of [0,1,33,13,19,36,29,2,41,37,34,9,35,3,26,22,23,24,4,11,12,18,31,20,27,28,5,32,6,38,7,8,16,39,40,25,30,43,17,42,14,21,15,10])
  choices.push([k,button('menu',scenes[k].name,()=>go(k),symbols[k])])
+const nearby=[
+ [[16,'馆外'],[39,'一楼 · 游泳馆'],[40,'二楼 · 球场']],
+ [[2,'图书馆'],[41,'学术报告厅']],
+ [[17,'观海平台'],[42,'梦之谷']],
+ [[30,'春涛园'],[43,'日晷']]
+].map(group=>group.map(([k,label])=>[k,button('levels',label,()=>go(k))]))
 const pins=viewer.tags.map(([k])=>{const b=button('pins',scenes[k].name,()=>go(k));b.className='pin';return b})
 function menu(show=false){
  el('menu').hidden=!show;el('all').setAttribute('aria-expanded',String(show))
@@ -133,11 +145,17 @@ function sync(){
   item.link.href='#v3/0,'+mode+','+fields.map(k=>+item.pose[k].toFixed(6)).join(',')
   item.link.setAttribute('aria-current',String(item===closeUp))
  }
+ const group=nearby.find(items=>items.some(([k])=>k===loc))
+ el('levels').hidden=!group||station>=0
+ for(const items of nearby)for(const [k,b] of items){
+  b.hidden=items!==group
+  check(b,loc===k)
+ }
  document.body.classList.toggle('night',mode===3)
  el('compare').hidden=loc!==10||flat
  el('caption').hidden=(!loc&&!closeUp)||loc===10
  el('caption').textContent=frameName()
- const note=({4:'楼高推定',7:'高差推定',11:'楼高推定',12:'侧翼推定',13:'路径推定',14:'楼间距推定',16:'轮廓推定',17:'雕塑为意绘',18:'立面推定',19:'亭址与树位推定',20:'分界推定',22:'门廊朝向推定',23:'背面推定',24:'屋顶推定',25:'梯段与名称推定',26:'楼翼对应推定',27:'层数推定',28:'层数推定',29:'亭名对应推定',30:'园址推定',31:'入口朝向推定',32:'杆高与间距推定',33:'坡度推定',34:'高差推定',35:'石形与树位推定',36:'原学生活动中心 · 入口朝向推定'})[loc]
+ const note=({4:'楼高推定',7:'高差推定',11:'楼高推定',12:'侧翼推定',13:'路径推定',14:'楼间距推定',16:'轮廓推定',17:'雕塑为意绘',18:'立面推定',19:'亭址与树位推定',20:'分界推定',22:'门廊朝向推定',23:'背面推定',24:'屋顶推定',25:'梯段与名称推定',26:'楼翼对应推定',27:'层数推定',28:'层数推定',29:'亭名对应推定',30:'园址推定',31:'入口朝向推定',32:'杆高与间距推定',33:'坡度推定',34:'高差推定',35:'石形与树位推定',36:'原学生活动中心 · 入口朝向推定',37:'饶宗颐坐像 · 塑像为意绘',38:'蔡翘半身像 · 塑像为意绘',39:'体艺馆一楼 · 泳道推绘',40:'左侧舞台 · 右侧两片羽球场',41:'图书馆内 · 座席推绘',42:'石形与植被推绘',43:'日晷形制推定'})[loc]
  el('credit').textContent='校园艺术示意'+(closeUp?' · 位置与细节推定':note?' · '+note:'')
  el('route').hidden=station<0;el('prev').disabled=station<=0
  el('step').textContent=String(station+1).padStart(2,'0')+' / '+route.length
@@ -224,7 +242,7 @@ function go(n,auto=false){
  clearTimeout(flier);cancelAnimationFrame(move);clearTimeout(tid);menu()
  closeUp=null;overlay=false;freeView=false
  if(n===0)rotateDrag=false
- const prev={...o},dest=preset(n),start=performance.now(),dur=(reduced||flat)?0:auto?3100:1030
+ const prev={...o},dest=preset(n),start=performance.now(),dur=(reduced||flat||prev.id>=40||dest.id>=40)?0:auto?3100:1030
  loc=n;travel=true;sync()
  function frame(time){
   let f=dur?limit((time-start)/dur,0,1):1
@@ -252,16 +270,25 @@ function offsetAt(px,py){
  return c.b[0].map((x,i)=>(x*u-c.b[1][i]*v+c.b[2][i]*depth)*weight)
 }
 function shiftFocus(before,after){
+ if(o.id>=40){
+  const center=scenes[loc],radius=center.w*.37
+  for(const [i,key] of ['x','y','z'].entries()){
+   const r=i===0?radius:i===1?.81:radius*.66
+   o[key]=limit(o[key]+before[i]-after[i],center[key]-r,center[key]+r)
+  }
+  return
+ }
  o.x=limit(o.x+before[0]-after[0],-194,122)
  o.y=limit(o.y+before[1]-after[1],.7,21)
  o.z=limit(o.z+before[2]-after[2],-145,115)
 }
 function releasePreset(){
  freeView=true
+ if(o.id>=40)return
  if(closeUp||loc!==0&&loc!==10){closeUp=null;loc=0;sync()}
 }
 function scaleView(f){
- const wide=limit(o.w*f,3.25,250)
+ const wide=limit(o.w*f,1.85,o.id>=40?scenes[loc].w*1.75:250)
  o.h*=wide/o.w;o.w=wide
 }
 function zoom(f,x,y){
@@ -288,6 +315,8 @@ function pick(x,y){
  const id=g.draw(o,land.width,land.height,mode,false,px)
  const k=scenes.findIndex(s=>s.id===id)
  draw()
+ // The rockery belongs to the lookout mesh. Stay close when tapping its inscription.
+ if(loc===42 && id===scenes[17].id)return
  if(k>0)go(k)
 }
 const fingers=new Map()
@@ -373,8 +402,8 @@ function readView(){
  if(!/^#v[23]\//.test(location.hash))return false
  const values=location.hash.slice(4).split(',').map(Number)
  const [i,t,x,y,z,a,e,w,h]=values
- if(values.length!==9||!values.every(Number.isFinite)||!scenes[i]||!themes[t]||Math.abs(x)>200||Math.abs(y)>32||Math.abs(z)>160||Math.abs(a)>200||e<.08||e>1.571||w<3||w>261||h<1||h>360)return false
- loc=i;mode=t;o={x,y,z,a,e,w,h}
+ if(values.length!==9||!values.every(Number.isFinite)||!scenes[i]||!themes[t]||Math.abs(x)>200||Math.abs(y)>32||Math.abs(z)>160||Math.abs(a)>200||e<.08||e>1.571||w<1.84||w>261||h<.9||h>360)return false
+ loc=i;mode=t;o={x,y,z,a,e,w,h,id:scenes[i].id}
  if(i===0)closeUp=courtViews.find(v=>fields.every(k=>Math.abs(v.pose[k]-o[k])<.00011))||null
  return true
 }

@@ -4,6 +4,7 @@ Historical footprint centres © OpenStreetMap contributors (ODbL 1.0).
 See https://www.openstreetmap.org/copyright and docs/建筑清单.md.
 Passing this test does not establish current use, height, or site completeness.
 """
+import json
 from pathlib import Path
 
 import numpy as np
@@ -89,6 +90,50 @@ def check_sites(model):
     print('32 historical footprints: 31 represented + 1 West replacement. Guoying wing passed.')
 
 
+def inside_ring(ring, x, z):
+    """Even-odd test in drawing coordinates. Rings need not repeat vertex 0."""
+    inside = np.zeros(np.broadcast(x, z).shape, dtype=bool)
+    for (a,b),(c,d) in zip(ring, ring[1:]+ring[:1]):
+        if b != d:
+            inside ^= ((b > z) != (d > z)) & (x < a+(z-b)*(c-a)/(d-b))
+    return inside
+
+
+def check_rings(model):
+    """Check the projection inside each old outline, including off-centre wings.
+
+    The outlines predate several rebuilds. Intersection is evidence of
+    representation, not a measurement of architectural accuracy.
+    """
+    path = Path(__file__).resolve().parents[1] / 'docs' / 'footprints.json'
+    rings = {r['way']: r['ring'] for r in json.loads(path.read_text('utf8'))['features']}
+    assert set(rings) == {row[0] for row in SITES}
+    count = 0
+    for way, group, _, _, level in SITES:
+        ring = rings[way]
+        xs, zs = (np.arange(v.min()+.5,v.max(),1.) for v in np.asarray(ring).T)
+        interior = inside_ring(ring, *np.meshgrid(xs,zs))
+        count += int(interior.sum())
+        for idx in ([10,30] if way == 527044092 else [group]):
+            faces = model[idx].reshape(-1,3,3)
+            take = faces[:,:,1].min(1) >= (47 if idx == 30 else level)
+            if way in (527767803,593730820):
+                take &= faces[:,:,1].max(1) < 20
+            occupied = np.zeros_like(interior)
+            for k in range(0,len(zs),5):
+                occupied[k:k+5] = raster(faces[take][:,:,[0,2]],xs,zs[k:k+5])
+            assert (occupied & interior).sum() >= 10, ('no mapped body', way, idx)
+
+    # OSM node 11508491986 in the same seven-anchor frame. Neither the
+    # point nor a roof intersection establishes the floor of the collection.
+    x, z = 66.717, 168.011
+    assert inside_ring(rings[527044104], x, z)
+    assert not inside_ring(rings[1238839944], x, z)
+    lab = model[22].reshape(-1,3,3)
+    assert raster(lab[lab[:,:,1].min(1)>=38][:,:,[0,2]], np.array([x]), np.array([z])).item()
+    print(f'32 rings, {count} interior samples. Geology point intersects laboratory projection.')
+
+
 def check_gate(model):
     # Read the front face of the stone straight from the file. Sample both
     # strokes and open spaces on a 33x33 grid for each glyph, left to right.
@@ -167,6 +212,38 @@ def check_shuodong(model):
     print('Shuodong inscription, tree crown and two lower volleyball courts passed.')
 
 
+def check_valley(model):
+    """Read the three recessed glyphs on the tilted face in the exported GLB."""
+    tri = model[21].reshape(-1,3,3) - [74.297218,37.51,114.552709]
+    x,y,z = tri.transpose(2,0,1)
+    u = x*np.cos(1.71)-z*np.sin(1.71)
+    w = x*np.sin(1.71)+z*np.cos(1.71)
+    v = y*np.cos(.18)-w*np.sin(.18)
+    depth = y*np.sin(.18)+w*np.cos(.18)
+    projected = np.stack([u,v],axis=2)
+    stone = projected[(np.abs(depth)<.00008).all(1)]
+    recess = projected[(np.abs(depth+.016)<.00008).all(1)]
+    front = projected[(depth.max(1)>.001)&(depth.max(1)<1.8)]
+    probes = {
+        '梦': ([(10,24),(17,18),(13,6),(4,19),(4,22),(12,19)],
+               [(16,4),(25,13),(16,2),(1,10),(2,23),(21,23)]),
+        '之': ([(16,11),(23,2),(21,7),(6,13),(6,20),(21,4)],
+               [(14,2),(25,7),(14,0),(1,15),(3,0),(19,5)]),
+        '谷': ([(13,21),(19,19),(15,10),(4,22),(5,5),(15,8)],
+               [(14,15),(25,5),(14,14),(1,12),(2,25),(20,23)])
+    }
+    grid = np.linspace(-.56,.56,27)
+    for i,ch in enumerate('梦之谷'):
+        xs = (i-1)*1.286625+grid
+        ink,space = probes[ch]
+        letters = raster(recess,xs,-grid)
+        rock = raster(stone,xs,-grid)
+        assert all(letters[r,c] and not rock[r,c] for r,c in ink), (ch,'missing cut')
+        assert all(rock[r,c] and not letters[r,c] for r,c in space), (ch,'unexpected cut')
+        assert not (raster(front,xs,-grid)&letters).any(), (ch,'obstructed')
+    print('Valley inscription: horizontal recessed strokes and clear sightlines passed.')
+
+
 def check_photo_details(model):
     # Unrotate the finished mesh. Use the front plane, excluding the drop
     # shadow and plaque. Triples are ordered as observed in each photograph.
@@ -228,7 +305,9 @@ def check_photo_details(model):
 if __name__ == '__main__':
     model = meshes(Path(__file__).resolve().parents[1] / 'stjz.glb')
     check_sites(model)
+    check_rings(model)
     check_gate(model)
     check_garden(model)
     check_shuodong(model)
+    check_valley(model)
     check_photo_details(model)

@@ -1,6 +1,24 @@
 """Layout, visibility, object IDs and scene-link round-trips on the static build."""
+import json
 from playwright.sync_api import sync_playwright
 from common import ROOT,browser,serve,listen
+
+# Read vertex ranges from the actual asset, independently of renderer.js.
+with (ROOT/'stjz.glb').open('rb') as model:
+    header=model.read(20)
+    doc=json.loads(model.read(int.from_bytes(header[12:16],'little')))
+ranges={}
+cursor=0
+for mesh in doc['meshes']:
+    count=doc['accessors'][mesh['primitives'][0]['attributes']['POSITION']]['count']
+    key=int(mesh['name'][:2])
+    if key==21:
+        lookout=[cursor,count]
+    if key>=40:
+        ranges[key]=[cursor,count]
+    cursor+=count
+assert list(ranges)==[40,41,42]
+ranges[0]=[0,ranges[40][0]]
 
 with serve() as url, sync_playwright() as p:
     b=browser(p)
@@ -8,6 +26,12 @@ with serve() as url, sync_playwright() as p:
     errors=listen(tab)
     tab.goto(url)
     tab.wait_for_function('!!g && !flat')
+    # The reduced outdoor mesh cannot reference vertices of any cutaway.
+    assert tab.evaluate('''limit=>{
+      const {gl,stats}=g, indices=new Uint32Array(stats.lod*3)
+      gl.getBufferSubData(gl.ELEMENT_ARRAY_BUFFER,0,indices)
+      return indices.length>0 && indices.every(i=>i<limit) && gl.getError()===gl.NO_ERROR
+    }''',ranges[0][1])
     for w,h in [(320,568),(350,732),(360,740),(375,812),(390,844),(414,896),
                 (600,820),(768,1024),(844,390),(1024,768),(1440,900)]:
         tab.set_viewport_size(dict(width=w,height=h))
@@ -23,7 +47,7 @@ with serve() as url, sync_playwright() as p:
         print('menu',w,h,issues if any(issues) else 'ok',flush=True)
         assert not any(issues), (w,h,issues)
         tab.locator('#all').click()
-    for k in range(37):
+    for k in range(44):
         tab.locator('#all').click()
         tab.locator('#menu').get_by_role('button',name=tab.evaluate('i=>scenes[i].name',k),exact=True).click()
         tab.wait_for_function('i=>loc===i&&!travel',arg=k)
@@ -37,7 +61,27 @@ with serve() as url, sync_playwright() as p:
           history.replaceState(null,'',location.pathname)
           return ok
         }""",key), k
-        if k not in (2,3,4,11,12,13,14,16,17,18,19,20,22,23,24,25,26,27,28,29,30,31,32,35,36):continue
+        if k in (0,39,40,41,42):
+            # A restored room URL must isolate exactly that group. Switching to
+            # an exterior view must immediately restore only the campus mesh.
+            draws=tab.evaluate('''()=>{
+              const {gl}=g, original=gl.drawArrays, calls=[]
+              gl.drawArrays=function(primitive,start,count){
+                if(count>3)calls.push([start,count])
+                return original.call(this,primitive,start,count)
+              }
+              try{draw()}finally{delete gl.drawArrays}
+              return calls
+            }''')
+            expected=ranges[k+1 if 39<=k<=41 else 0]
+            if k==42:
+                # One draw of the terrace mesh into the reflection map,
+                # then draw the normal outside pass. No interior is visible.
+                assert draws==[lookout,ranges[0]],draws
+            else:
+                assert draws and all(row==expected for row in draws),(k,draws,expected)
+            assert tab.evaluate('g.gl.getError()===0'),k
+        if k not in (2,3,4,11,12,13,14,16,17,18,19,20,22,23,24,25,26,27,28,29,30,31,32,35,36,37,38,39,40,41):continue
         ids=tab.evaluate("""()=>{
           const wanted=scenes[loc].id, ids=[]
           const targets=[[.5,.5],[.46,.47],[.56,.54],[.52,.61],[.4,.4],[.6,.6]]
@@ -62,13 +106,17 @@ with serve() as url, sync_playwright() as p:
     for k, name, field in [(25, '百步梯', '梯段与名称推定'), (30, '春涛园', '园址推定'),
                            (31, '书锐天象厅', '入口朝向推定'), (32, '旗杆', '杆高与间距推定'),
                            (33, '校门侧坡', '坡度推定'), (34, '仲和堂前坡道', '高差推定'),
-                           (35, '硕洞', '石形与树位推定'), (36, '克伦科教楼', '原学生活动中心 · 入口朝向推定')]:
+                           (35, '硕洞', '石形与树位推定'), (36, '克伦科教楼', '原学生活动中心 · 入口朝向推定'),
+                           (37, '饶园', '塑像为意绘'), (38, '翘苑', '塑像为意绘'),
+                           (39, '游泳馆', '泳道推绘'), (40, '体艺馆二楼', '左侧舞台'),
+                           (41, '学术报告厅', '座席推绘'), (42, '梦之谷', '石形与植被推绘'),
+                           (43, '日晷', '形制推定')]:
         tab.locator('#all').click()
         tab.locator('#menu').get_by_role('button',name=name,exact=True).click()
         tab.wait_for_function('i=>loc===i&&!travel&&!queued',arg=k)
         assert tab.locator('#caption').inner_text() == name
         assert field in tab.locator('#credit').text_content()
-        if k in (25,30,31,32,35,36):
+        if k in (25,30,31,32,35,36,37,38,39,40,41):
             assert tab.evaluate('''()=>{
                 const [x,y]=viewer.project(viewer.camera(o,land.width,land.height),
                     loc===32?viewer.vec(345.34,39.5,169.8):[o.x,o.y,o.z])

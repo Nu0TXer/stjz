@@ -11,17 +11,20 @@ with sync_playwright() as pw:
         tab.set_viewport_size({'width':w,'height':h})
         assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
         sites=tab.locator('nav button')
-        assert sites.count()==tab.locator('figure button').count()==38
+        assert sites.count()==tab.locator('figure button').count()==40
         for i in range(sites.count()):
             sites.nth(i).click()
             tab.evaluate("el('#view').decode()")
             assert tab.locator('figure button').nth(i).get_attribute('aria-pressed')=='true'
             assert tab.locator('h2').inner_text()==sites.nth(i).get_attribute('title')
             assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        for name,number in [('日月之歌',9),('硕洞',35),('克伦科教楼',36)]:
+        for name,number in [('日月之歌',9),('硕洞',35),('饶园',37),('翘苑',38),('克伦科教楼',36)]:
             tab.locator(f'figure button[title="{name}"]').click(timeout=1700)
             assert tab.locator('#view').get_attribute('src')==f'{number:02}.webp'
             assert tab.locator('#open').get_attribute('href').startswith(f'../dist/index.html#v3/{number},1,')
+            if number in (37,38):
+                assert tab.locator('#ref').is_hidden() and not tab.locator('#ref').get_attribute('href')
+                assert ('饶宗颐' if number==37 else '蔡翘') in tab.locator('aside p').inner_text()
             if name=='硕洞':
                 assert tab.locator('#ref').is_hidden() and not tab.locator('#ref').get_attribute('href')
                 assert '碩洞' in tab.locator('aside p').inner_text()
@@ -42,7 +45,7 @@ with sync_playwright() as pw:
         assert tab.locator('#open').get_attribute('href').startswith('../dist/index.html#v3/')
         assert tab.evaluate('''()=>{
             const [i,t,x,y,z,a,e,w,h]=el('#open').hash.slice(4).split(',').map(Number)
-            return i>=0 && i<37 && t===1 && Math.abs(x)<=98 && Math.abs(z)<=88 &&
+            return i>=0 && i<39 && t===1 && Math.abs(x)<=98 && Math.abs(z)<=88 &&
                    Math.abs(y)<=32 && Math.abs(a)<200 && e>=.11 && e<=1.571 &&
                    w>=3.25 && w<=231 && h>=2 && h<=200
         }''')
@@ -51,4 +54,4 @@ with sync_playwright() as pw:
     tab.wait_for_function('!!g && !flat && loc===14')
     assert not errors,errors
     engine.close()
-    print('38 hotspot targets and offline West view link passed.')
+    print('40 hotspot targets and offline West view link passed.')

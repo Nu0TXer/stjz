@@ -16,6 +16,7 @@ from landmarks import meshes
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 import relief
+import high_walk
 import upstream
 import waterfront
 
@@ -104,10 +105,22 @@ ROUTES.update(
                   (333,86.2,48.85),(324,85.3,54.48,13),(320,84.9,54.48),
                   (311,84,60.12,13),(309.25,83.82,60.16),(309.6,79.58,60.16),
                   (310.9,76.1,60.16)]),
-    DORM_WEST=(1,[(305.69,105.42,44.55),(305.37,100.68,44.52),(304.17,94.68,49.72,13),
-                  (303.65,92.08,49.72),(302.25,85.08,54.92,13),
-                  (301.73,82.48,54.92),(300.33,75.48,60.12,13),
-                  (299.91,73.36,60.16),(310.9,76.1,60.16)]),
+    DORM_WEST=(1,[(305.69,105.42,44.55),(305.37,100.68,44.52),(304.881,94.16,48.96,11),
+                  (304.7145,91.94,48.96),(304.2945,86.34,53.405,11),
+                  (304.044,83,53.405),(303.432,74.84,60.12,17),
+                  (303.2655,72.62,60.16),(310.9,76.1,60.16)]),
+    QIYI_REAR=(1,[(x,z,53.445) for x,z in high_walk.BRANCH]),
+    DORM_FRONT=(1,[(x,z,60.16) for x,z in high_walk.FRONT]),
+    DORM_YARD=(1,[(343.17,58.17,60.14),(348,58.68,60.15),(348,61,60.16)]),
+    DORM_LOOP=(1,[(x,z,60.16) for x,z in [(310.9,76.1),(315.25,69),(317.6,51),
+                 (321,34.6),(343,32.7),(351,38),(348,61)]]),
+    MAY_ENTRY=(1,[(103.64,116.42,33.29),(103.64,119.04,33.39),(105.7,121,33.39),
+                  (110,120,33.29),(113.8,120,33.29),(114.54,120,33.13),(116.9,105.3,33.13),
+                  (128.6,105.3,33.13),(128.6,102.97,33.16),(128.6,102.52,33.31),(128.6,101.51,33.33)]),
+    DORM_TURN=(1,[(179.7,98,38.22),(178.86,94.26,38.18),(177.12,93.49,38.16),
+                  (170.6,92.02,42.32,10),(167.52,90.88,42.32),(157.7,85.8,44.31,10)]),
+    GUOYING_WALK=(1,[(158.06,101.51,38.16),(157.93,102.8,38.13),(157.24,103.85,37.94),
+                     (156.63,104.56,37.94),(162.26,145.4,37.94)]),
     COURT_ASCENT=(1,[(128.6,97.35,33.33),(128.6,101.51,33.33),(144.25,101.51,33.30),
                      (156.9,101.51,38.12,12),(166.6,101.51,38.16),(171,97.4,38.18)]),
     UPPER_LINK=(1, [(223,136,38.25),(227,135.8,38.27),(227.4,143.6,38.26)]),
@@ -140,7 +153,7 @@ ROUTES.update(
 
 class Surface:
     """Barycentric heights over non-vertical triangles in the drawing plane."""
-    def __init__(self, model, groups=(1, 2, 6, 7, 9, 12, 14, 15, 18, 19, 21, 23, 32, 33, 34, 35, 36, 37)):
+    def __init__(self, model, groups=(1, 2, 6, 7, 9, 12, 14, 15, 18, 19, 21, 23, 32, 33, 34, 35, 36, 37, 38, 39)):
         # Earlier exports have fewer groups. An absent surface must appear as
         # missing in the report instead of raising a KeyError.
         parts = [model.get(g, np.empty((0, 3))).reshape(-1, 3, 3) for g in groups]
@@ -318,6 +331,18 @@ def check_pools(model):
     level(lookout,wet,34.36)
     _,water=lookout.hits(np.asarray(wet))
     assert not ((water>34.38)&(water<36)).any(), 'Blocked lookout water'
+    # The tree is taller than the rockery. Probe only below its canopy.
+    # The main summit stands apart from the lower bank and central stone.
+    crest=[pond(x,z) for x in (-3.82,-3.72,-3.62) for z in (-.74,-.64,-.54)]
+    _,hill=lookout.hits(np.array(crest))
+    assert np.all(((hill>40.1)&(hill<40.5)).any(axis=1)), 'Missing tree-side rockery'
+    # Sample the leaves higher up across a wider patch, not at each tip.
+    canopy=[pond(-3.72+x,-.64+z) for x in np.linspace(-.55,.55,11)
+            for z in np.linspace(-.55,.55,11)]
+    _,leaves=lookout.hits(np.array(canopy))
+    assert ((leaves>40.6)&(leaves<41.9)).any(axis=1).sum()>=65, 'Bare rockery summit'
+    _,stone=lookout.hits(np.array([pond(0,0)]))
+    assert 34.84<stone.max()<35.12, 'Missing small emergent stone'
     rim=[pond(2.89,0),pond(-3.12,0),pond(0,2.38),pond(0,-2.13)]
     _,bank=lookout.hits(np.asarray(rim))
     assert ((bank>34.66)&(bank<35.7)).any(axis=1).all(), 'Missing stone bank'
@@ -391,6 +416,12 @@ def check(model, vegetation=False):
             top = hits.max(axis=1, initial=-np.inf) - points[:, 2]
             # Up to .4 for a curb at a junction or a single shared stair edge.
             buried = top > .4
+            if name=='HALL':
+                # The palms belong to the memorial group, even where the
+                # fronds arch high over the road. Check all lower faces too.
+                height = hits-target
+                canopy = (groups==39) & (height>7)
+                buried = ((height>.4) & ~canopy).any(axis=1)
             if name=='LOWER_LANE':
                 # The outside footpath passes through the central opening of
                 # the scenic-area gate. Its lintel is overhead. Require a

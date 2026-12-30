@@ -6,6 +6,8 @@ The exact courtyard, bank curvature and level changes are inferred. See docs.
 from math import sin, cos, pi, exp, hypot, atan2
 from random import Random, random, getstate, setstate, seed
 
+import west_detail
+
 
 CHALK = '#f4ecdc'
 LINTEL = '#e7dcc6'
@@ -162,19 +164,31 @@ def _west_fence(m):
         length=hypot(X-x,Z-z)
         n=max(1,round(length/5.4))
         with m.at(x,11.72,z,atan2(z-Z,X-x)):
+            m.box(length/2,-3.633,0,length,7.31,.392,'#ADA88E')
             m.box(length/2,.13,0,length,.35,.57,'#D5CBB7')
+            # White tiled plinth over the stone wall in DSC_3455.
+            m.box(length/2,.44,0,length,.45,.58,'#E3DECF')
+            for k in range(1,5):
+                m.box(length/2,-k*1.46,.092,length,.085,.24,'#918A79')
+                for j in range(n):
+                    m.box((j+.25+.46*(k%2))*length/n,.73-k*1.46,.092,
+                          .077,1.41,.24,'#958D79')
             # Close both ends of the stair opening, with no duplicate piers.
             for i in range(n+int(X in (70.2,123.4))):
                 x0=i*length/n
                 m.box(x0,1.48,0,.58,3.06,.62,'#BEBAA7')
                 m.box(x0,3.03,0,.79,.21,.82,'#E1D8C7')
+                m.box(x0,2.859,0,.704,.121,.75,'#A4957E')
+                # Horizontal stone courses and the pale cap on the street face.
+                for h in (.91,1.35,1.79,2.23,2.67):
+                    _facade(m,x0,h,.318,.586,.026,'#857A68')
             for h in (.64,2.45):
                 m.box(length/2,h,0,length,.105,.15,'#475452')
             for i in range(n*6):
                 m.box((i+.5)*length/(n*6),1.52,0,.075,2.32,.086,'#475452')
 
 
-def _west(m, tree, block, plate, way, steps):
+def _west(m, tree, plate, way, steps):
     """Two shores of the long pond west of the main entrance, in the map frame."""
     m.group('01 - Terrain')
     box=m.box
@@ -223,7 +237,9 @@ def _west(m, tree, block, plate, way, steps):
         box(0,.11,0,53,.23,46,'#CEC4B1')
         with m.scaled(.81,.91,.82):
             _residence(m)
-    block(104,461.2,11.72,35,11.5,4,.45,'#C46948','#EFE2C6',False)
+            west_detail.court(m)
+    west_detail.court_walk(way)
+    west_detail.older_blocks(m)
     # Attached small school footprint 593730820, sharing an edge with
     # the older hall. Contemporary height and use are unconfirmed.
     with m.at(87.5,11.72,456.35,.43):
@@ -233,11 +249,6 @@ def _west(m, tree, block, plate, way, steps):
             for h in (2.23,5.69):
                 box(4.81*side,h,0,.14,1.88,7.51,'#54777B')
                 box(0,h,4.57*side,7.86,1.88,.14,'#54777B')
-    block(152,433,4.34,52,12,4,.43,'#B65B44','#F1E1CF',False)
-    block(161,423,4.34,20,7.7,4,.43,'#BE6544','#F1E1CF',False)
-    for x,y,z,w,d in [(104,11.72,461.2,35,11.5),(152,4.34,433,52,12),(161,4.34,423,20,7.7)]:
-        with m.at(x,y,z,.43):
-            box(0,21.71,0,w-.72,.15,d,'#B96A4E')
     # A raised pedestrian court (527044127) sits between the old and
     # new blocks. Descend outside its retaining line to the lake road.
     way([(72.3,481),(72,468),(70,455),(75,448),(82,436)],4.24,11.86)
@@ -315,13 +326,13 @@ def _west(m, tree, block, plate, way, steps):
            (15,404),(-31,367),(-65,294)],17.34,10,'#6B9357','#697E5C')
     for x,z,y,h in [(39,494,11.72,10),(17,475,11.72,10),(81,474,11.72,9),
                     (12,455,11.72,18),(73,439,11.72,10),(22,434,11.72,10),
-                    (80,465,11.72,7),(104,447,11.72,12),(151,449,4.34,11),
+                    (80,465,11.72,7),(93.65,445.13,11.72,10),(149.8,452.25,4.34,9),
                     (185,436,4.34,15),(138,420,4.34,9),(188,399,4.34,9),
                     (220,429,4.34,11),(239,397,4.34,12),(225,369,4.34,13),
                     (262,375,4.34,10),(268,334,4.34,13),(99,396,11.54,17),
                     (155,387,4.34,15),(171,360,4.34,16),(215,366,4.34,18),
                     (230,359,4.34,11),(127,393,11.54,14),(144,363,11.54,14),
-                    (196,417,4.34,12),(171,438,4.34,8),(94,438,11.72,7)]:
+                    (196,417,4.34,12),(174.2,441.56,4.34,8),(90.12,438,11.72,7)]:
         tree(x,y,z,h)
     # A belt of trees separates the two courtyards in the 2025 pan.
     # Isolate the extra canopy geometry from other seeded scenery.
@@ -522,26 +533,102 @@ def _gallery(m,plate):
               19.93,.05,'#C6B7A1',CHALK)
     finally:
         setstate(state)
-    for level in range(5):
-        for i in range(14):
-            def point(j, r, dy):
-                a = (j-7)*.151
-                return (r*sin(a), .32+level*4.86+dy, 11.62-r*cos(a))
-            a,b,c,d = point(i,16,0),point(i+1,16,0),point(i+1,20,0),point(i,20,0)
-            m.quad(a,b,c,d,'#c5bcae')
-            m.quad(a,b,point(i+1,16,1.56),point(i,16,1.56),CHALK)
-            m.quad(d,c,point(i+1,20,1.56),point(i,20,1.56),LINTEL)
-            m.quad(point(i,16,1.56),point(i+1,16,1.56),point(i+1,20,1.56),point(i,20,1.56),CHALK)
-            if level<4 and i%2==0:
-                x,y,z=point(i,17,.1)
-                box(x,y+2.36,z,.83,4.84,.92,LINTEL)
     def drum(x,z,low,high,radius,color):
-        m.beam((x,low,z),(x,high,z),radius,color,15)
-    drum(0,-2,.25,22.5,5.65,CHALK)
-    drum(0,-2,22.5,23,6.65,TILE)
-    box(0,10.4,3.48,3.24,19,.78,'#61959b')
-    for i in (-1,0,1):
-        box(1.51*i,10.5,3.93,.18,19.2,.27,CHALK)
+        m.beam((x,low,z),(x,high,z),radius,color,24)
+    # Inner court in the photograph captioned 「金中绍唐楼」. The terrace
+    # above the low front bay meets the bottom of the glazed stair drum.
+    with m.at(0,0,6.21):
+        box(3.34,2.36,-2.68,21.73,4.71,13.81,CHALK)
+        box(3.34,4.91,.07,22.03,.43,8.74,LINTEL)
+        box(3.34,5.15,.07,21.71,.06,8.55,'#93A1A0')
+        box(3.34,4.96,-6.13,20.67,.38,4.17,LINTEL)
+        box(3.34,2.73,4.26,20.03,3.76,.14,'#47737B')
+        for i in range(-4,5):
+            box(3.34+2.47*i,2.78,4.34,.14,3.87,.07,'#99B2AB')
+            box(3.34+2.47*i,5.237,.06,.073,.031,8.6,CHALK)
+        box(3.34,3.83,4.34,20,.081,.07,'#AAC6BF')
+        box(3.34,.54,4.81,5.56,.42,1.28,'#BCB39F')
+        box(3.34,.38,5.46,6.28,.23,1.11,'#CDC6B2')
+
+        # Distinguish the three open galleries and the square openings at
+        # roof level. Only the thin floor plates span the full walking width.
+        for level in range(1,5):
+            y=.32+4.86*level
+            for i in range(14):
+                def point(j,r,h):
+                    a=(j-7)*.103
+                    return 3.34+r*sin(a),y+h,11.62-r*cos(a)
+                for h in (-.38,0):
+                    m.quad(point(i,16,h),point(i+1,16,h),
+                           point(i+1,20,h),point(i,20,h),LINTEL)
+                for r in (16,20):
+                    m.quad(point(i,r,-.38),point(i+1,r,-.38),
+                           point(i+1,r,0),point(i,r,0),CHALK)
+                for lo,hi,r,col in ((0,1.07,16,CHALK),(.97,1.13,15.95,'#D1C4A9'),
+                                    (0,1.07,16.35,LINTEL)):
+                    m.quad(point(i,r,lo),point(i+1,r,lo),
+                           point(i+1,r,hi),point(i,r,hi),col)
+                m.quad(point(i,15.95,1.13),point(i+1,15.95,1.13),
+                       point(i+1,16.35,1.13),point(i,16.35,1.13),CHALK)
+                if level==4:
+                    m.quad(point(i,16,2.45),point(i+1,16,2.45),
+                           point(i+1,17.44,2.45),point(i,17.44,2.45),CHALK)
+                    m.quad(point(i,16,2.24),point(i+1,16,2.24),
+                           point(i+1,17.44,2.24),point(i,17.44,2.24),LINTEL)
+                    # Leave the parapet windows open to the sky.
+                    m.quad(point(i,16,2.24),point(i+1,16,2.24),
+                           point(i+1,16,2.45),point(i,16,2.45),CHALK)
+                if i%2==0:
+                    x,_,z=point(i,16.63,0)
+                    h=2.36 if level==4 else 4.86
+                    box(x,y+h/2,z,.72,h,.84,CHALK)
+        # The return is in shadow in the reference. A recessed continuous
+        # backing closes the joint to the diagonal roof behind the arcade.
+        box(3.34,12.35,-8.08,20.67,14.89,.139,LINTEL)
+        box(3.34,19.67,-10.42,20.67,.255,5.24,'#C6B7A1')
+        for y in (7.47,12.33,17.19):
+            for x in (-4.1,-.87,3.27,7.17,10.21):
+                box(x,y,-7.91,2.315,2.756,.191,GLASS)
+        # Recessed green-blue glass blocks behind the central white uprights.
+        with m.at(3.34,-.257,0),m.scaled(.856,1.05,.86):
+            drum(0,-2.2,5.17,22.5,4.86,CHALK)
+            drum(0,-2.2,22.42,22.94,5.14,LINTEL)
+            drum(0,-2.2,22.88,23.26,5.65,CHALK)
+            drum(0,-2.2,23.24,23.49,5.81,TILE)
+            drum(0,-2.2,19.49,19.78,5.01,LINTEL)
+            for i in range(14):
+                with m.at(0,0,-2.2,i*pi/7):
+                    box(0,22.18,4.82,.44,.87,.45,LINTEL)
+            m.beam((0,21.14,2.56),(0,21.14,2.71),.78,'#CFC6B2',16)
+            for i in range(5):
+                for j in range(15):
+                    x,z=(i-2)*.738,2.795-.055*(i-2)**2
+                    _facade(m,x,5.42+.916*j,z,.745,.928,
+                            ('#599CA9','#468A99','#75B6C1','#498394')[(i*3+j+j//3)%4])
+            for i in range(6):
+                box((i-2.5)*.738,12.3,2.78-.045*(i-2.5)**2,.076,13.95,.185,'#C1D6CC')
+            for i in range(16):
+                box(0,5.42+i*.916,2.827,3.75,.054,.052,'#C1D6CC')
+            for s in (-1,1):
+                box(s*1.957,12.3,2.54,.21,14.23,.66,CHALK)
+        for s in (-1,1):
+            box(3.34+s*2.26,5.69,4.15,.14,1.08,.14,'#7B8983')
+            box(3.34+s*10.06,5.69,4.15,.14,1.08,.14,'#7B8983')
+        box(3.34,6.19,4.15,20.32,.117,.127,'#738883')
+    # The forecourt is screened by low planting in the photograph.
+    # Keep the strip between the central steps and the apron open.
+    for side in (-1,1):
+        x=3.34+side*6.52
+        box(x,.572,16.41,4.24,.59,6.57,'#B4A38C')
+        box(x,.864,16.41,4.41,.13,6.71,'#D7C7AF')
+        box(x,.914,16.41,4.07,.13,6.41,'#79934B')
+        for i in range(4):
+            for j in (-1,1):
+                z=14.08+i*1.54
+                u=x+j*.91
+                h=1.689+.377*cos(i*2.1+j+side)
+                m.beam((u,.91,z),(u,h,z),.86,'#4D7947',7,.98)
+                m.beam((u,h,z),(u,h+.47,z),.98,'#77A154',7,.525)
     # Round glazed bays project from the straight residential wings.
     for x,width,rear,front in [(-14.08,14.43,-8.68,27.01),(19.92,12.53,-5.24,23.82)]:
         length=front-rear-3.67
@@ -560,10 +647,53 @@ def _gallery(m,plate):
                     for j in range(6):
                         box(u,y+2.75,(j-2.5)*length/6,.23,2.64,length*.124,GLASS)
                     box(u,y+.95,0,.61,.36,length-.29,LINTEL)
+            # A shallow red strip runs around the flat roof and turns the
+            # corners above the rounded bays. Thin bands shade each storey.
             box(0,19.57,0,width+.42,.53,length+.65,LINTEL)
-            box(0,19.98,0,width+.59,.43,length+.81,TILE)
-            box(0,20.2,0,width-.74,.32,length-.7,'#C6B7A1')
-            drum(0,end-.95,19.43,20.65,4.94,CHALK)
+            box(0,19.91,0,width-.88,.45,length-.48,'#C6B7A1')
+            for s in (-1,1):
+                u=s*(width*.5+.31)
+                v=s*(end+.43)
+                m.quad((u,19.81,-end-.43),(u,19.81,end+.43),
+                       (u-s*1.58,20.87,end-1.15),(u-s*1.58,20.87,-end+1.15),TILE)
+                m.quad((-width*.5-.31,19.81,v),(width*.5+.31,19.81,v),
+                       (width*.5-1.27,20.87,v-s*1.58),(-width*.5+1.27,20.87,v-s*1.58),TILE)
+                box(u-s*1.58,20.49,0,.123,.84,length-2.24,CHALK)
+                box(0,20.49,v-s*1.58,width-2.52,.84,.123,CHALK)
+            drum(0,end-.95,19.43,19.82,5.019,LINTEL)
+            for i in range(12):
+                def radial(t,r,y):
+                    a=(t-6)*pi/12
+                    return sin(a)*r,y,end-.95+cos(a)*r
+                m.quad(radial(i,5.055,19.82),radial(i+1,5.055,19.82),
+                       radial(i+1,3.45,20.872),radial(i,3.45,20.872),TILE)
+                for k in range(4):
+                    y=4.86*k
+                    for h,col in ((1.45,CHALK),(4.12,LINTEL)):
+                        m.quad(radial(i,4.83,y+h),radial(i+1,4.83,y+h),
+                               radial(i+1,4.83,y+h+.14),radial(i,4.83,y+h+.14),col)
+            drum(0,end-.95,19.76,20.86,3.46,'#CFC8B6')
+            # Small vents align along the otherwise open roof terraces.
+            for f in (-.31,.31):
+                z=length*f
+                u=width*.297
+                m.beam((u,20,z),(u,22.61,z),.098,CHALK,6)
+                m.beam((u,22.61,z),(u+.42,22.61,z),.098,CHALK,6)
+                m.beam((u+.42,22.61,z),(u+.42,22.31,z),.098,CHALK,6)
+            if x<0:
+                # Staggered balconies are visible only on this outer wall.
+                for i in range(5):
+                    z=end-3.95-i*5.69
+                    u=-width*.5
+                    for k in range(4):
+                        y=k*4.86+.24
+                        box(u-.93,y,z,2.1,.26,3.54,LINTEL)
+                        box(u-1.91,y+.58,z,.21,1.06,3.54,CHALK)
+                        for s in (-1,1):
+                            box(u-.93,y+.58,z+s*1.677,2.1,1.06,.18,CHALK)
+                        box(u-1.913,y+1.15,z,.245,.097,3.55,'#AE9C8A')
+                        box(u-.35,y+2.74,z-1.995,.98,.82,1.22,'#DADED9')
+                        box(u-.854,y+2.74,z-1.995,.062,.625,.82,'#8C9A96')
 
 
 def _landscape(m, blob):
@@ -833,6 +963,6 @@ def _channel(m,shore,hill):
 
 
 def build(m, tree, block, blob, plate, way, steps, letters, palm):
-    _west(m, tree, block, plate, way, steps)
+    _west(m, tree, plate, way, steps)
     _landscape(m, blob)
     _quarters(m, block, way, plate, steps, letters, palm)

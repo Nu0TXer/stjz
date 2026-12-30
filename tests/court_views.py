@@ -1,4 +1,4 @@
-"""Capture the nine court and hillside bookmarks, then exercise them offline at phone width."""
+"""Capture the thirteen court and hillside bookmarks, then exercise them offline at phone width."""
 import base64
 import re
 from playwright.sync_api import sync_playwright
@@ -16,7 +16,7 @@ with sync_playwright() as p:
     t.goto(uri)
     t.wait_for_function('!!g && !flat')
     links=t.locator('#courtViews a')
-    assert links.count()==9
+    assert links.count()==13
     notes=(ROOT/'docs'/'公告栏与单双杠.md').read_text('utf8')
     for width,height in [(1440,900),(390,844),(320,568),(844,390)]:
         t.set_viewport_size(dict(width=width,height=height))
@@ -86,5 +86,18 @@ with sync_playwright() as p:
                 t.evaluate('window.scrollTo(0,0)')
                 t.screenshot(path=checks/f'walk-{w}-{name}.jpg',full_page=True)
     assert not errors,errors
-    print('All 9 bookmarks, 4 viewport sizes, offline links, pan and illustrated walk passed')
+    # Both profile links should land on their matching close-up in the
+    # local file, even when the comparison panel is in its narrow layout.
+    for width,height in ((320,568),(1200,830)):
+        t.set_viewport_size(dict(width=width,height=height))
+        for i,name in enumerate(('七一楼 · 二楼横路','一二九楼 · 楼前路')):
+            t.goto((images.parent/'hillside'/'index.html').as_uri()+'#04')
+            assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            if i==0:
+                t.locator('.profile').screenshot(path=checks/f'profile-{width}.png')
+            t.locator('.profile a').nth(i).click()
+            t.wait_for_url(uri+'#v3/**',timeout=6500)
+            t.wait_for_function('name=>typeof closeUp!=="undefined" && closeUp?.name===name',arg=name,timeout=8000)
+    assert not errors,errors
+    print('All 13 bookmarks, 4 viewport sizes, offline links, pan and illustrated walk passed')
     b.close()

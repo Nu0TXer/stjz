@@ -781,7 +781,14 @@ def _upper_stair(m,steps,blob,plate,way):
            (103,138),(105.3,146.72),(95.5,146.91),(85.1,147.58),
            (84.1,139.11),(78.33,136.52)],28.16,17.84,'#C68370','#9D9078')
     way([(85.5,143.3),(93.2,139.4),(93.4,132.92)],3.7,28.22,'#C67361')
-    steps(93.4,132.92,28.28,97.84,123.73,33.21,3.76)
+    # Square off the oblique upper end before the uphill road. The
+    # final tread used to disappear into the back edge of the garden.
+    steps(93.4,132.92,28.28,97.12,125.28,33.33,3.76,risers=9)
+    plate([(95.39,123.6),(98.84,123.6),(98.84,126.16),(95.39,124.48)],
+          33.36,28.08,'#D5CBB5','#9C8970',shade_edges=0)
+    for x,z in ((95.67,124.58),(98.57,125.98)):
+        m.beam((x,34.83,z),(x,34.83,123.71),.14,'#F1EDE0',4)
+        m.beam((x,33.37,123.71),(x,34.83,123.71),.16,'#F1EDE0',4)
     # A low granite curb, rail and masonry fascia face the circular lecture room.
     for a,c in [((87.75,147.36),(95.5,146.91)),((95.5,146.91),(105.26,146.72))]:
         x,z=a;X,Z=c
@@ -826,7 +833,7 @@ def _court_trees(m,tree):
         # Tall narrow crown at the end of the path from the May portico.
         with m.at(113.56,33.27,115.97):
             m.beam((0,-.23,0),(0,9.1,0),.235,'#635441',6,r2=.069)
-            for y,r,c in ((3.1,1.49,'#396243'),(4.9,1.25,'#43734A'),
+            for y,r,c in ((3.74,1.49,'#396243'),(4.9,1.25,'#43734A'),
                           (6.68,1.03,'#3C7048'),(8.23,.76,'#538457')):
                 m.beam((0,y,0),(0,y+2.91,0),r,c,9,r2=.071)
     finally:
@@ -865,7 +872,7 @@ def build(m,plate,tree,blob,way,steps,letters):
     way([(37.41,168.08),(55.5,164.3),(64.3,164)],3.68,18.18)
     # Way 579250233 returns around the west end of the separate court.
     way([(-31.1,133.5),(-25.7,160.7),(-17.8,194),(31.3,184.5),(52,185.4),
-         (61,195.2),(68,195.4),(101,204.5),(125.5,202.4),(148,208.4)],3.6,18.16)
+         (59.96,196.15),(68,195.4),(101,204.5),(125.5,202.4),(148,208.4)],3.6,18.16)
     way([(118,203),(117.3,194.9)],3.68,18.17)
     _slope(m,[(-27,17.9,201),(7,17.9,193),(31,17.9,190),(53,17.9,192),
               (65,17.91,198),(101,17.91,209),(122,17.91,207.2),(152,17.91,212)],
@@ -874,7 +881,7 @@ def build(m,plate,tree,blob,way,steps,letters):
     m.group('33 - Baibu stairs and laboratory footbridge')
     _upper_stair(m,steps,blob,plate,way)
     for x,y,z,h in [(52,18,159,9),(53,18,134,8),(113.4,33,128.8,9),
-                    (99.6,28.12,128,8),(128,18,163,8),(120.7,18,182,9)]:
+                    (100.68,28.12,128.8,6.25),(128,18,163,8),(120.7,18,182,9)]:
         tree(x,y,z,h)
     plate([(181,204),(205,199),(223,217),(219,233),(197,235),(184,224)],
           22.01,3.8,'#8DAB63','#99947A')
@@ -885,6 +892,11 @@ def build(m,plate,tree,blob,way,steps,letters):
     # The lookout and May building are almost level. The red walk at the
     # head of the long stair is a separate, lower ledge below the granite.
     _may_bend(m,plate)
+    # Keep a narrow apron on the May side of the hoop foot. Turn toward
+    # the end line only once past the frame, short of the painted court.
+    plate([(113.99,120.25),(114.04,110.65),(115.98,108.09),
+           (116.47,108.03),(116.47,109.59),(115.31,111.13),(115.31,120.25)],
+          33.21,32.98,'#C4B8A5','#A9917C',shade_edges=0)
     plate([(57.8,96),(66,82),(84.6,82),(87.2,93),(87,107),(81.4,117.4),
            (78.6,121.6),(63.4,117.8)],34.08,10,'#82A462','#948F78')
     steps(88.87,121.34,33.22,81.2,113.1,34.20,4.07,False)

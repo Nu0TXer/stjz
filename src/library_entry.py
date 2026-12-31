@@ -1,6 +1,6 @@
 """Library entrance facing the stream. Local origin is the fan's straight wing.
 
-See docs/公众号实拍复核.md for the viewpoints and limits of the reconstruction.
+See docs/图书馆前庭.md for the viewpoints and limits of the reconstruction.
 The seating sculpture and right-hand plaza are in gardens and rao_court.
 """
 from math import pi, sin, cos
@@ -20,29 +20,32 @@ def _entrance(m):
         for i in range(n):
             m.quad(p(i,r,h),p(i+1,r,h),p(i+1,R,H),p(i,R,H),color)
     def inner(i,r,h):
-        # The low glazing and rails stand on the top landing. Projecting the
-        # upper balcony radius down onto the steps would block all three aisles.
+        # The lower glazing sits inside the line of the round balcony.
+        # Leave a shallow covered threshold between glazing and columns.
         a=(i/n-.5)*pi
-        return (6+sin(a)*r,h,2.13+cos(a)*(r-8.62))
+        return (6+sin(a)*r,h,2.13+cos(a)*(r-1.90)*.57)
     # Front door, vertical mullions and columns in front of the curtains.
     for i in range(n):
         glass=('#476D73','#54787C','#496970','#66858A')[i%4]
-        m.quad(inner(i,9.62,.08),inner(i+1,9.62,.08),inner(i+1,9.62,6.82),
+        m.quad(inner(i,9.62,.047),inner(i+1,9.62,.047),inner(i+1,9.62,6.82),
                inner(i,9.62,6.82),glass)
-        m.beam(inner(i,9.66,.1),inner(i,9.66,6.82),.058,FRAME,4)
+        m.beam(inner(i,9.66,.047),inner(i,9.66,6.82),.058,FRAME,4)
         if i not in (9,10):
-            for h in (1.65,2.24,2.83):
+            for h in (.64,1.23,1.79):
                 m.beam(inner(i,9.95,h),inner(i+1,9.95,h),.044,FRAME,4)
-            m.beam(inner(i,9.95,.41),inner(i,9.95,2.87),.059,FRAME,4)
+            m.beam(inner(i,9.95,.057),inner(i,9.95,1.84),.059,FRAME,4)
     for i in (2,5,8,12,15,18):
-        m.beam(inner(i,10.56,.1),inner(i,10.56,6.52),.43,TILE,12)
+        m.beam(inner(i,10.56,.037),inner(i,10.56,6.52),.43,TILE,12)
         m.beam(inner(i,10.56,6.15),inner(i,10.56,6.57),.47,SILL,12)
-    m.box(6,3.45,3.12,3.16,4.62,.21,'#294751')
+    # The central door used to float at the height of an invented stair.
+    # Keep the sill only one narrow joint above the shared brick paving.
+    m.box(6,.064,6.72,3.39,.067,.42,SILL)
+    m.box(6,2.37,6.537,3.16,4.62,.21,'#294751')
     for x in (4.44,6,7.56):
-        m.box(x,3.45,3.25,.117,4.62,.15,FRAME)
-    m.box(6,5.72,3.25,3.33,.18,.16,TILE)
+        m.box(x,2.37,6.70,.117,4.62,.15,FRAME)
+    m.box(6,4.67,6.70,3.33,.18,.16,TILE)
     for x in (5.77,6.23):
-        m.box(x,3.04,3.38,.079,.96,.13,'#D8BE83')
+        m.box(x,2.04,6.81,.079,.96,.13,'#D8BE83')
     # Round balcony edge and a green, sloping glazed drum behind the rails.
     for i in range(n):
         for h,col in ((6.47,'#C5C0B3'),(8.02,SILL),(14.76,'#5D847A')):
@@ -67,8 +70,6 @@ def _entrance(m):
             if k:
                 m.beam(glass(i,k,.044),glass(i+1,k,.044),.044,'#367368',4)
         m.beam(glass(i,0,.04),glass(i,4,.04),.058,'#296E62',5)
-    for i in range(5):
-        m.box(6,.23*i+.13,6.9-i*.98,25-i,.25,8.8-i,'#E7DDCA')
 
 
 def _tower(m,letters):
@@ -120,25 +121,138 @@ def _tower(m,letters):
         m.box(4.02,15.47+j*.71,2.5,24.45,.127,.49,SILL)
 
 
-def _court(m):
-    # Keep the centre clear and the edges flush beneath the straight stair.
-    for side in (-1,1):
+def _noticeboard(m):
+    """The freestanding timber case in the shade, left of the reading room."""
+    wood,cap = '#744839','#603B37'
+    for x in (-3.37,3.37):
+        m.box(x,1.98,0,.32,3.96,.42,wood)
+        m.box(x,.23,0,.41,.43,.52,cap)
+    m.box(0,2.25,0,6.68,2.52,.23,cap)
+    m.box(0,3.59,0,7.59,.32,.62,wood)
+    m.box(0,3.76,0,7.7,.063,.68,cap)
+    m.box(0,1.08,0,6.78,.16,.39,wood)
+    m.box(0,2.28,.131,6.30,2.14,.06,'#C0D2C9')
+    # Indicate the light panels and picture strips. The small print cannot
+    # be read reliably in the oblique photograph.
+    for j,col in enumerate(('#849A87','#8F9A76','#789AA1','#848D79')):
+        x=(j-1.5)*1.52
+        m.box(x,2.23,.17,1.46,1.89,.025,'#DDD5B8')
+        m.box(x,2.97,.2,.81,.15,.034,'#995F4A')
         for i in range(2):
-            x=6+side*(14.36+i*3.69)
-            for j in range(3):
-                z=4.27+3.58*j
-                m.box(x,-.103,z,3.7,.28,3.59,'#EEE7D6')
-                m.box(x,.047,z,3.48,.023,3.38,('#C8A38C','#AB9185')[(i+j)%2])
-    m.box(-9.9,.22,10.74,5.87,.42,1.88,'#917362')
-    for j in range(13):
-        x=-12.6+j*.45
-        m.beam((x,.41,10.74),(x,.85,10.74),.65,'#577439',6,.471)
-        for s in (-1,1):
-            m.beam((x,.72,10.74+s*.48),(x,.98+.16*sin(j+2*s),10.74+s*.48),
-                   .121,('#C74329','#F46936','#A32C26')[j%3],5,.174)
+            m.box(x,2.64-i*.12,.201,1.16,.055,.031,'#ACAB8A')
+        m.box(x,1.94,.197,1.29,.51,.031,col)
+        m.box(x-.2,1.51,.197,.90,.088,.03,'#A28F7E')
+
+
+def _lamp(m):
+    """Twin down-facing lanterns on a forked cast-metal post."""
+    metal='#3B4944'
+    m.beam((0,0,0),(0,4.81,0),.089,metal,8,.065)
+    for y,r,h in ((0,.19,.46),(.46,.127,.36),(4.21,.153,.15),(4.53,.116,.098)):
+        m.beam((0,y,0),(0,y+h,0),r,metal,8)
+    for sign in (-1,1):
+        def p(i):
+            return (.58*sign*(1-cos(pi*i/10)),4.05+.55*sin(pi*i/10),0)
+        for i in range(10):
+            m.beam(p(i),p(i+1),.044,metal,4)
+        u=1.16*sign
+        m.beam((u,4.13,0),(u,3.88,0),.078,metal,6,.26)
+        m.beam((u,3.88,0),(u,3.37,0),.225,'#FFEDBF',6,.139)
+        m.beam((u,3.37,0),(u,3.31,0),.165,metal,6)
+        for side in (-1,1):
+            m.beam((u+.217*side,3.88,0),(u+.144*side,3.36,0),.024,metal,4)
+
+
+def _deck(m):
+    # The steps belong to the wooden platform, not to the library door.
+    # A passage behind the noticeboard leads past the west wing.
+    m.box(-13.8,.351,9.29,14.6,.65,4.52,'#694D41')
+    for k in range(11):
+        m.box(-13.8,.643,7.26+k*.409,14.67,.104,.389,
+              ('#986F57','#956B55','#996D57')[k%3])
+    for j in range(2):
+        h=.271+.209*j
+        m.box(-17.91,h/2,12.0+(1-j)*.48,6.22,h,1.04,'#8F918A')
+        m.box(-17.91,h-.025,12.488+(1-j)*.48,6.24,.074,.12,'#C1BEB1')
+    with m.at(-14.83,.695,8.27):
+        _noticeboard(m)
+
+    # Recessed red flower strip between the timber edge and the pale paving.
+    m.box(-10.68,.183,12.13,8.07,.32,1.15,'#806650')
+    m.box(-10.68,.349,12.13,8.11,.074,1.18,'#AC9780')
+    for j in range(19):
+        x=-14.44+j*.416
+        m.beam((x,.37,12.1),(x,.72+.065*sin(2*j),12.1),.365,
+               ('#556D37','#65833D','#486C34')[j%3],6,.32)
+        for side in (-1,1):
+            h=.79+.104*sin(j+side)
+            m.beam((x,.59,12.1+side*.269),(x,h,12.1+side*.269),
+                   .095,('#C74329','#DF6336','#A32C26')[j%3],5,.139)
+
+
+def approach(m):
+    """Continue the red brick grid of Rao Garden across the library door.
+
+    Local y=0 is the library datum. Bed and tiles share the garden's .037
+    and .058 levels. The two low access spurs join the front at different
+    heights, so let the outer edge rise independently on each side.
+    """
+    stone='#EEE7D6'
+    brick=('#BB917C','#AE8D7E','#BD917B','#AC8877')
+    def u(i):
+        return 25.90+(i-13)*3.69
+    m.box((u(0)+u(13))/2,-.065,7.73,u(13)-u(0),.204,11.22,stone)
+    for i in range(13):
+        for j in range(3):
+            x,z=u(i)+1.845,4.27+j*3.58
+            m.box(x,.0475,z,3.48,.021,3.38,brick[(i+2*j+3)%4])
+            if i<4 and j>0:
+                continue
+            # Thin contrasting courses with staggered perpends.
+            for k in range(1,6):
+                t=z-1.69+3.38*k/6
+                m.quad((x-1.73,.066,t),(x+1.73,.066,t),
+                       (x+1.73,.066,t+.021),(x-1.73,.066,t+.021),'#A67E6B')
+            for k in range(6):
+                t=z-1.69+3.38*k/6
+                for cut in (-.88,.28,1.44) if k%2 else (-1.46,-.30,.86):
+                    a=x+cut
+                    m.quad((a,.066,t+.021),(a+.02,.066,t+.021),
+                           (a+.02,.066,t+.56),(a,.066,t+.56),'#A67E6B')
+    # Match the crowns and both edges of the two flared paths. For the
+    # outer points use local x, height relative to 19.12, then local z.
+    # The two spurs meet at different elevations and neither is parallel
+    # to the straight front edge of the reading room.
+    rim=[(-11.,.096,14.05),(-7.28918,.145,14.19836),(-5.16188,.17,14.77853),
+         (-3.03458,.145,15.35871),(.21,.21,16.69),(3.10592,.255,18.26955),
+         (6.00334,.28,18.39185),(8.90076,.255,18.51414),(11.14,.219,17.84),
+         (14.83,.171,16.35),(18.52,.109,14.18)]
+    def point(i,t,h=0):
+        x,y,z=rim[i]
+        return (x,.037+(y-.037)*t+h,13.34+(z-13.34)*t)
+    for i in range(len(rim)-1):
+        a,b,c,d=point(i,0),point(i+1,0),point(i+1,1),point(i,1)
+        m.quad(a,b,c,d,stone)
+        def fill(i,t,dx):
+            return tuple(x+(y-x)*dx for x,y in zip(point(i,t,.016),point(i+1,t,.016)))
+        rows=2 if b[0]>3.0 and b[0]<15.0 else 1
+        for j in range(rows):
+            lo,hi=j/rows+.036,(j+1)/rows-.036
+            m.quad(fill(i,lo,.028),fill(i,lo,.972),fill(i,hi,.972),
+                   fill(i,hi,.028),brick[(i+2*j)%4])
+        def side(l,r):
+            m.quad(l,r,(r[0],-.12,r[2]),(l[0],-.12,l[2]),'#B9AC93')
+        side(c,d)
+        if i==0:
+            side(d,a)
+        if i==len(rim)-2:
+            side(b,c)
 
 
 def build(m,letters):
     _tower(m,letters)
     _entrance(m)
-    _court(m)
+    with m.at(-.55,0,0):
+        _deck(m)
+    with m.at(-5.08,.053,6.70):
+        _lamp(m)

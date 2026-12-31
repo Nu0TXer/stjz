@@ -65,7 +65,7 @@ def _upper(m):
                         m.box(0,-1.654,.098,3.46,.135,.277,WHITE)
             m.box(0,9.47,.23,.219,18.95,.277,TRIM)
         # Short return of the screened upper room facing the field.
-        with m.at(-14.08,20.42,-3.91):
+        with m.at(-12.10,20.42,-.42):
             for side in (-1,1):
                 with m.at(0,0,side*2.942,pi if side<0 else 0):
                     _window(m,0,0,5.84,1.47,5,side)

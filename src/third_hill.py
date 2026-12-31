@@ -31,10 +31,11 @@ def terrain(m, plate):
              (368,39,36),(356.5,69,40.1),(350.4,84.5,42.6)])
     # Hold the slope below the landings. Both shoulders meet the same
     # cut line under the high road. The east end tapers into the old lane.
+    # Let the final bank dive under the pavilion stair and its level toe.
     _shoulder(m,1,-1,[(232,132,37.8),(264,127,40.2),(280,121,46.6),
                       (280,111,46.6),(278,99,46.6),(279,86,46.5),(299,90,48),
                       (313,89,52.3),(324,90,48.7),(332,90.4,45.7),(345,91,40.9),(352,83,41.8),
-                      (359,69,39.9),(370,53,38.3),(393,39,38)])
+                      (359,69,39.9),(370,53,38.3),(398.58,40.9,32.64)])
     # Cut a swath slightly wider than each flight, with a constant-depth
     # bench under each landing. The banks return to the road at the foot.
     slope(m,[(279,86,46.5),(299,90,48),(309,89,48.3),(313,89,52.3),
@@ -135,7 +136,7 @@ def _upper_ground(m):
 
 # July First's second floor fixes the level of the upper intermediate
 # landing. The lengths are estimates from the frontal view.
-WEST=[(305.37,100.68,44.56),(304.881,94.16,49),
+WEST=[(305.31,99.88,44.56),(304.881,94.16,49),
       (304.7145,91.94,49),(304.2945,86.34,QIYI_UPPER),
       (304.044,83.0,QIYI_UPPER),(303.432,74.84,DECEMBER+.16)]
 EAST=[(346,87.5,43.26),(337,86.6,48.89),
@@ -195,7 +196,7 @@ def walks(m, steps, edge):
     # The sloping road edge would cut through a level landing.
     _north_junction(m,steps)
     lane(m,[(352.1,88.15,43.26),(351,86.2,43.26)],3.59,base=36,curb=False)
-    lane(m,[(305.69,105.42,44.55),(305.494,102.33,44.56),(305.3535,100.46,44.56)],3.92,base=36,curb=False)
+    lane(m,[(305.69,105.42,44.55),(305.494,102.33,44.56),(305.295,99.68,44.56)],3.92,base=36,curb=False)
     _ascent(m,steps,edge,WEST,3.8)
     _ascent(m,steps,edge,EAST,3.6)
     lane(m,[(351,86.2,43.26),(347.6,87.66,43.26),EAST[0]],3.65,base=37,curb=False)
@@ -222,7 +223,7 @@ def walks(m, steps, edge):
     lane(m,[(321.48,101.89,43.91),(321.42,103.56,44.0)],3.27,base=37,curb=False)
     steps(321.25,108.1,THIRD_LEVEL-.04,321.42,103.56,43.96,3.22)
     m.box(321.25,38.4,109.01,3.31,2*(THIRD_LEVEL-38.4),1.91,'#BEB39C')
-    edge((309.55,44.47,104.91),(315.9,44.47,104.45),1.28,'#536957')
+    edge((310.04,44.47,104.77),(315.9,44.47,104.45),1.28,'#536957')
     edge((315.9,44.47,104.45),(319.66,44.09,103.73),1.28,'#536957')
     # Each post sits on the new road edge, clear of the gable moulding.
     r=UPPER_WIDTH*.5

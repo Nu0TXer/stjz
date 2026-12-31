@@ -194,6 +194,50 @@ def _west_fence(m):
                 m.box((i+.5)*length/(n*6),1.52,0,.075,2.32,.086,'#475452')
 
 
+def _west_footbridge(m, plate):
+    """West lake footbridge. OSM 637557557 leads from the public road to
+    637557556. The June 2025 view shows a light-coloured crossing, a bend
+    and low roofs on the far bank. Width, profile and rails are inferred.
+    """
+    # Continue the land exactly along the existing water edge. The upper
+    # end meets the outer-bank plate in waterfront.py at (286,391).
+    plate([(286,391),(234,435),(194,490),(185,498),(181,519),(170,541),
+           (144,553),(151,561),(181,557),(198,545),(229,521),(242,485),
+           (236,468),(264,444),(292,415)],
+          4.37,-2.35,'#89A565','#848470',shade_edges=0)
+    # Keep the first section on the grass verge, off the road markings.
+    # The model's actual shoreline leaves the two ends over dry ground.
+    a,b=(199.44,453.39),(214.60,467.39)
+    from relief import lane
+    lane(m,[(188.24,446.59,4.588),(*a,4.591)],3.54,'#D4C6AC',
+         base=4.02,side=.12,curb=False)
+    lane(m,[(*b,4.591),(220.7,473,4.59),(220.1,482.2,4.58),
+            (216.7,489.2,4.57),(213.7,496.4,4.56),(207.1,501.2,4.55)],
+         [3.58,3.61,3.48,3.28,2.94,2.72],'#D4C6AC',base=4.02,side=.12,curb=False)
+    length=hypot(b[0]-a[0],b[1]-a[1])
+    with m.at(a[0],4.612,a[1],atan2(a[1]-b[1],b[0]-a[0])):
+        # A clear span, capped abutments and a narrow stone walking surface.
+        m.box(length/2,-.36,0,length,.47,3.96,'#9B9386')
+        m.box(length/2,-.075,0,length+.88,.15,4.08,'#E0D6C0')
+        for x in (1.86,length-1.55):
+            m.box(x,-1.97,0,3.12,3.17,3.81,'#918C7E')
+            m.box(x,-.69,0,3.18,.38,4.03,'#ADAA99')
+        for j in range(1,8):
+            m.box(j*length/8,.003,0,.046,.021,3.65,'#B6AD9E')
+        for side in (-1,1):
+            z=side*1.91
+            # An opening at the bank lets the waterside footpath join.
+            for start,end in ((.09,1.29),(3.83,length-.09)):
+                m.box((start+end)/2,.07,z,end-start+.21,.16,.32,'#BEB29D')
+                n=max(1,round((end-start)/2.44))
+                for k in range(n+1):
+                    x=start+(end-start)*k/n
+                    m.box(x,.87,z,.237,1.52,.245,'#E6DECA')
+                    m.box(x,1.64,z,.31,.115,.32,'#F2E8D4')
+                for y in (.57,1.02,1.46):
+                    m.box((start+end)/2,y,z,end-start,.094,.12,'#687B77')
+
+
 def _west(m, tree, plate, way, steps):
     """Two shores of the long pond west of the main entrance, in the map frame."""
     m.group('01 - Terrain')
@@ -221,12 +265,18 @@ def _west(m, tree, plate, way, steps):
     way([(x-1,z-1) for x,z in bank],1.57,4.48,'#D2C8B3')
     # Leave the service bridge approach open at the top of the west bank.
     fenced = bank[:-2] + [(340.7,315.3)]
-    for (x,z),(X,Z) in zip(fenced,fenced[1:]):
-        for y in (4.81,5.65):
-            m.beam((x-.61,y,z-.64),(X-.61,y,Z-.64),.102,
-                   '#475758' if x<180 else '#D3C9B6',4)
-        for t in (0,.2,.4,.6,.8):
-            box(x+t*(X-x)-.61,5.06,z+t*(Z-z)-.64,.3,1.56,.3,CHALK)
+    # Break the railing at the west footbridge, keeping the bank intact.
+    runs=[fenced[:8]+[(200.09,457.79)],[(204.19,454.22)]+fenced[9:]]
+    for run in runs:
+        for (x,z),(X,Z) in zip(run,run[1:]):
+            for y in (4.81,5.65):
+                m.beam((x-.61,y,z-.64),(X-.61,y,Z-.64),.102,
+                       '#475758' if x<180 else '#D3C9B6',4)
+            for t in (0,.2,.4,.6,.8):
+                box(x+t*(X-x)-.61,5.06,z+t*(Z-z)-.64,.3,1.56,.3,CHALK)
+        x,z=run[-1]
+        box(x-.61,5.06,z-.64,.3,1.56,.3,CHALK)
+    _west_footbridge(m,plate)
     for i in range(30):
         x=91+18*sin(i*2.78)+i*2.24
         z=550-.43*x+17*cos(2.6*i)
@@ -284,8 +334,8 @@ def _west(m, tree, plate, way, steps):
                 (155,334,17.31)],4.25,11.36,6.3,True,rail_start=2.45)
     m.group('17 - Surrounding buildings')
     # Low, broken red roofs on the water side. Their function is unknown.
-    def roof(x,z,width,depth,n,ang):
-        with m.at(x,4.34,z,ang):
+    def roof(x,z,width,depth,n,ang,*,tile=None,y=4.34):
+        with m.at(x,y,z,ang):
             top=4.13*n
             box(0,top/2,0,width,top,depth,'#dcc5aa')
             for k in range(n):
@@ -302,15 +352,20 @@ def _west(m, tree, plate, way, steps):
             box(0,top,0,a*2,.45,b*2,CHALK)
             for s in (-1,1):
                 m.quad((-a,top+.25,b*s),(a,top+.25,b*s),
-                       (x2,top+2.48,0),(x1,top+2.48,0),'#c55a42')
-                m.tri((a*s,top+.25,-b),(a*s,top+.25,b),(x2*s,top+2.48,0),'#ad4937')
-            box(0,top+2.47,0,2*x2,.3,.36,'#d06b50')
+                       (x2,top+2.48,0),(x1,top+2.48,0),tile or '#c55a42')
+                m.tri((a*s,top+.25,-b),(a*s,top+.25,b),(x2*s,top+2.48,0),tile or '#ad4937')
+            box(0,top+2.47,0,2*x2,.3,.36,tile or '#d06b50')
     roof(130,427,15,10,2,.68)
     roof(155,405,16,10,2,.44)
     roof(178,393,15,10,2,.62)
     roof(180,408,15,11,3,.72)
     roof(208,392,10,16,2,.56)
     roof(175,352,14,11,2,.71)
+    # A cluster of low roofs across the water, outside school grounds.
+    roof(206.4,491.6,10.76,8.58,2,.86,tile='#A19381',y=4.37)
+    roof(194.9,510.3,13.76,10.78,2,.47,tile='#C28362',y=4.37)
+    roof(185.3,531.2,15.32,9.45,1,.41,tile='#9D654D',y=4.37)
+    roof(222.2,505.1,13.81,10.37,1,.76,tile='#8E8070',y=4.37)
     # The path passes between the older red block and the retaining wall.
     m.group('01 - Terrain')
     way([(139,463),(127.4,449),(124.9,441),(117,430),(127,417),(141,405),
@@ -372,6 +427,17 @@ def _west(m, tree, plate, way, steps):
     # Isolate the extra canopy geometry from other seeded scenery.
     state=getstate()
     try:
+        seed(612)
+        # Trees line both banks, with one opening at each end of the walk.
+        for x,z,h in [(220,463,10),(226.7,471,13),(214.5,475.2,9),
+                      (211,482.7,9.5),(229,482,14),(228.2,510.1,13),
+                      (204.7,522.6,15),(186.2,519.1,10.7),(175,540,9),
+                      (181.3,546.4,12.5),(235,454.1,12.4),(237,441.3,14),
+                      (191.1,500.8,9.7),(196.7,496.1,8.4),(192.8,521,11.4),
+                      (219.0,464.1,7.2),(223.2,458.6,8.7),(234.4,479.1,14),
+                      (223.4,493.7,12.4),(231.8,496.8,14),(210.4,511.3,11.3),
+                      (233.8,446.7,11.6),(241.2,440.1,15.3),(249.2,434.6,14.3)]:
+            tree(x,4.37,z,h)
         seed(1761)
         for x,z,y,h in [
             (96,412,11.54,16),(86,419,11.54,18),(103,388,11.54,15),
@@ -387,7 +453,7 @@ def _west(m, tree, plate, way, steps):
             (279,350,4.34,14),(270,330,4.34,11),(286,339,4.34,13),
             (296,326,4.34,9),(278,322,4.34,9),(266,332,4.34,11),
             (252,342,4.34,10),(234,371,4.34,9),(240,394,4.34,8),
-            (213,441,4.34,10),(194,451,4.34,12),(177,460,4.34,10),
+            (213,441,4.34,10),(191.1,455.9,4.34,12),(177,460,4.34,10),
             (165,467,4.34,9),(145,471,4.34,8),(156,466,4.34,9),
             (46,514,4.34,13),(33,526,4.34,9),(27,523,4.34,14),
             (19,528,4.34,13),(17,540,4.34,15),(11,535,4.34,14),
@@ -657,6 +723,10 @@ def _landscape(m, blob):
         z=rnd(382,560)
         if x+.96*z<707 or (x<320 and z<412) or (x>385 and z<395):
             continue
+        # Preserve the spacing of the random draws, but leave the little
+        # court at the footbridge clear of the large hillside crowns.
+        if 168<x<250 and 466<z<560:
+            x=max(x,747-.96*z)
         r=rnd(7,19)
         y=hill(x,z)
         blob(x,y+r*.31,z,r,r*rnd(.64,.94),r*.91,pick(woods+deep),6,.21,.7)

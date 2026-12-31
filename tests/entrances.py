@@ -21,9 +21,7 @@ GROUPS = (1, 4, 5, 8, 9, 10, 11, 12, 14, 18, 19, 23, 31)
 
 
 def library(u, v):
-    """Library footprint in the drawing plane, including the deeper portico."""
-    u += 6.
-    v -= 17.25
+    """Project local library paving coordinates onto the drawing plane."""
     return (295.5 + (u+v)/2**.5, 236.5 + (v-u)/2**.5)
 
 
@@ -48,8 +46,10 @@ def profiles():
             return (295.5-13/2**.5+sin(angle)*r,236.5+13/2**.5-cos(angle)*r)
         yield ('Library '+side, radial(47.4), radial(37.6), (-1.,0.,1.),
                27., 22.26, 25.6, .68, 6)
-    yield ('Library porch', library(0., 28.82), library(0., 20.75), (-7., 0., 7.),
-           23., 19.10, 20.29, .36, 4)
+    # Down the low apron and across the unstepped forecourt. The short
+    # flights at the timber platforms do not lie on this route.
+    yield ('Library porch', library(6., 15.61), library(6., 7.54), (-7., 0., 7.),
+           23., 19.26, 19.18, .07, 0)
 
     # Outer probes remain inside the wide stair, well beyond its centre.
     yield ('Library fork', (277.10,199.61), (270.25,196.95), (-.8,0.,.8),
@@ -68,7 +68,7 @@ def profiles():
     yield ('Dining stair',(401.,129.4),(392.3,137.9),(-1.,0.,1.),24.,19.65,22.46,.51,7)
     yield ('Rear walk stair',(357.35,97.42),(351.,86.2),(-1.,0.,1.),44.4,38.14,43.26,.73,8)
     yield ('Pavilion', (366.70, 58.25), (378.29, 48.76), (-1., 0., 1.),
-           46., 39.05, 44.47, .66, 8)
+           46., 39.05, 41.98, .34, 12)
 
 
 def levels(surface, points, ceiling):
@@ -117,20 +117,20 @@ def check(model):
         print(f'{name:20s} {len(offsets)} lines  max rise {peak:.3f}  drop {loss:.3f}  '
               f'min visible rises {steps}')
 
-    # Exclude group 08 so the library's first tread cannot support itself.
-    # Probe just inside and beyond the full outer edge, including both corners.
+    # Exclude group 08. Probe both sides of the seam between the terrace
+    # and the flared apron leading down from the two gate-side paths.
     ground = Surface(model, (1, 9, 12))
-    points = np.array([library(u, v) for u in np.linspace(-12.4, 12.4, 101)
-                       for v in (28.46, 28.72)])
+    points = np.array([library(u, v) for u in np.linspace(-6.4, 18.4, 101)
+                       for v in (13.15, 13.48)])
     y = levels(ground, points, 20.0)
     total += len(y)
-    bad = np.flatnonzero((y < 18.96) | (y > 19.35))
+    bad = np.flatnonzero((y < 19.15) | (y > 19.21))
     if len(bad):
         i = bad[np.argmin(y[bad])]
         x, z = points[i]
         problems.append(f'Library porch support ({x:.2f},{z:.2f}) is {y[i]:.3f} '
                         f'({len(bad)} samples outside terrace)')
-    print(f'Library ground under stair edge {y.min():.3f} to {y.max():.3f}')
+    print(f'Library brickwork and apron {y.min():.3f} to {y.max():.3f}')
     print(f'{total} samples, {len(problems)} issues')
     if problems:
         raise AssertionError('\n' + '\n'.join(problems))

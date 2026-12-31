@@ -25,11 +25,11 @@ project.extend(public)
 offline=subprocess.check_output(['node','src/readme_images.cjs','--offline'],cwd=root)
 # A single comparison file can travel separately from the repository.
 # Inside the archive the same gallery reads WebP files next to index.html.
-gallery=root/'previews'/'paths'
+gallery=root/'previews'/'links'
 compare=(gallery/'index.html').read_text('utf8')
 photos={f.name:'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode()
         for f in sorted(gallery.glob('*.webp'))}
-assert len(photos)==14
+assert len(photos)==18
 slot='id="embedded">{}</script>'
 assert compare.count(slot)==1
 compare=compare.replace(slot,'id="embedded">'+json.dumps(photos)+'</script>')

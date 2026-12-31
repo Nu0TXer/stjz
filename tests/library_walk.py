@@ -1,4 +1,4 @@
-"""Check the Kelun junction and the path around the library's west corner.
+"""Check the Kelun junction, west corner and library entrance paths.
 
 Run python tests/library_walk.py [path/to/stjz.glb]. Heights and control
 points describe the model in local drawing units, not survey coordinates.
@@ -68,8 +68,43 @@ def check_kelun_junction(model):
     assert not failures, failures
 
 
+def check_reading_court(model):
+    # Local drawing frame, independent of the geometry generator. Looking
+    # at the door from the road, negative x is towards the noticeboard.
+    surface = Surface(model, (1, 8, 13, 38))
+    lines = [
+        ('main approach', (6., 6.85), (6., 19.87), 2.15, 0),
+        ('side approach', (-4.8, 8.), (-5.95, 17.28), 1.35, 0),
+        ('behind board', (-20.5, 5.71), (-6.8, 5.71), 1.31, 0),
+        ('Rao forecourt', (-2.3, 8.93), (30.45, 8.93), 1.06, 0),
+        ('across brickwork', (1., 11.5), (30.45, 11.5), 1.26, 0),
+        ('noticeboard steps', (-18.03, 13.23), (-18.03, 10.81), 1.1, 3),
+        ('garden steps', (37.85, 9.2), (39.57, 9.2), 1.3, 3),
+    ]
+    total = 0
+    for label, a, b, half, steps in lines:
+        direction = np.subtract(b, a)
+        normal = np.array([-direction[1], direction[0]]) / np.linalg.norm(direction)
+        for off in np.linspace(-half, half, 7):
+            u, v = (np.linspace(a, b, 321) + normal*off).T
+            points = np.column_stack([295.5+(u+v)/np.sqrt(2), 236.5+(v-u)/np.sqrt(2)])
+            _, hits = surface.hits(points)
+            y = np.where(hits < 22.12, hits, -np.inf).max(axis=1)
+            assert np.isfinite(y).all() and y.min() > 19.14, (label, off, y.min())
+            dy = np.diff(y)
+            assert np.count_nonzero(dy > .125) == steps, (label, off, dy.max())
+            if steps:
+                assert 19.76 < y[-1] < 19.85 and dy.max() < .27 and dy.min() > -.08
+            else:
+                assert np.max(np.abs(dy)) < .073, (label, off, dy.max(), dy.min())
+                assert y.max() < (19.44 if 'approach' in label else 19.20), (label, y.max())
+            total += len(y)
+    print(f'Library court: {total} samples on two approaches, three crossings and two decks')
+
+
 def check(model):
     check_kelun_junction(model)
+    check_reading_court(model)
     surface = Surface(model, (1, 8, 13))
     total, peak = 0, 0
     for offset in np.linspace(-2.2, 2.2, 9):

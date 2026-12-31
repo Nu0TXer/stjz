@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>海关顶41号 · 从前庭到湖岸</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153f35;--muted:#4a645b;--accent:#a54424;--line:#cad1c4;--paper:#f6f4eb}
+body{margin:auto;padding:0 clamp(16px,4.8vw,78px) 22px;max-width:1640px;background:var(--paper);color:var(--ink);font:15px/1.75 "Microsoft YaHei","PingFang SC",sans-serif}
+h1,h2,p,figure{margin:0}
+h1,h2,.name{font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-weight:700;line-height:1.33}
+header,footer,.tools,.turn,.top,.choices,.key{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:clamp(16px,2.6vw,33px) 0 14px;border-bottom:1px solid var(--line)}
+.name{font-size:21px;letter-spacing:.1em}
+.name::before{content:"";display:inline-block;background:#c65732;width:.65em;height:.65em;margin-right:.52em;border-radius:50%}
+header a{text-decoration:none;font-size:14px}
+a{color:var(--ink);text-underline-offset:4px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+button:hover,a:hover{color:var(--accent)}
+:focus-visible,figure:focus-within{outline:3px solid #cc582d;outline-offset:4px}
+.top{margin:clamp(18px,2.5vw,34px) 0 20px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:clamp(25px,3.05vw,44px);letter-spacing:.045em}
+.top p,.tools,.key,footer{font-size:13px;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,24vw,354px);gap:clamp(22px,3.4vw,54px)}
+figure{position:relative;width:100%;aspect-ratio:1.6;background:#d3ddcf;overflow:hidden;border-radius:11px;isolation:isolate}
+figure img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#left{clip-path:inset(0 50% 0 0)}
+#bar{position:absolute;inset:0 auto 0 50%;background:white;width:2px;transform:translateX(-1px);box-shadow:0 0 4px #1e3b3c40}
+#bar svg{position:absolute;width:42px;top:50%;left:1px;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 6px #062d2850)}
+figure b{position:absolute;top:15px;left:15px;border-radius:4px;background:#143a30e6;padding:4px 12px;color:white;font-size:13px;letter-spacing:.08em;font-weight:500}
+figure b+b{left:auto;right:15px}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize;touch-action:pan-y}
+.tools{margin-top:12px;flex-wrap:wrap}
+.choices{gap:0;border:1px solid #95a89a;border-radius:6px;padding:3px}
+.choices button{padding:4px 12px;border-radius:4px}
+.choices button[aria-pressed=true]{background:var(--ink);color:white}
+aside{display:flex;flex-direction:column;min-width:0}
+.turn{font-size:13px;letter-spacing:.16em;color:var(--accent);font-weight:700}
+.turn div{display:flex;gap:8px}
+.turn button{width:38px;height:38px;border-radius:50%;border:1px solid #a8b5aa;line-height:1;font-size:22px;color:var(--ink)}
+.turn button:hover{background:#e2e8dd}
+h2{font-size:clamp(23px,2.3vw,33px);margin:8px 0 13px}
+#note{line-height:1.9;color:#294940;min-height:6.8em}
+.key{margin:16px 0 21px;justify-content:flex-start;flex-wrap:wrap;column-gap:18px}
+.key a{color:var(--accent)}
+#explore{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:white;text-decoration:none;border-radius:7px;padding:10px 18px;font-weight:600}
+#explore:hover{background:#356554}
+#explore span{font-size:20px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);padding-top:22px;margin-top:22px}
+nav button{border-radius:5px;min-height:46px;font-size:14px;background:#e8ecdf}
+nav button[aria-pressed=true]{color:#fff;background:#974223}
+footer{border-top:1px solid var(--line);margin-top:clamp(18px,3vw,34px);padding:16px 0;flex-wrap:wrap;column-gap:32px}
+footer p{max-width:77ch}
+@media(max-width:990px){
+ body{max-width:860px}
+ main{grid-template-columns:minmax(0,1fr);gap:10px}
+ .top{margin:18px 0 14px;gap:5px}
+ #note{min-height:0}
+ .turn{margin-top:6px}
+ h2{margin:3px 0 6px}
+ nav{order:-1;margin-top:6px;padding-top:14px}
+ .key{margin:10px 0 13px}
+ .turn button{width:40px;height:40px}
+}
+@media(max-width:600px){
+ .name{font-size:18px}
+ .tools{margin-top:8px;justify-content:center}
+ .tools p{display:none}
+ .choices{width:100%}
+ .choices button{padding:5px;flex:1;min-height:34px}
+ figure b{font-size:11px;top:7px;left:7px;padding:3px 7px}
+ figure b+b{right:7px}
+ #bar svg{width:34px}
+ nav{padding-top:3px;border:0;gap:5px;margin:0}
+ nav button{font-size:13px;min-height:38px}
+ .turn{margin-top:11px}
+ .top p,footer{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><a class="name" href="../../dist/index.html">海关顶41号</a><a href="../locations.html">校园索引 ↗</a></header>
+<div class="top"><h1>从前庭到湖岸</h1><p>拖动分界线，对照同一机位的两版模型。共九处。</p></div>
+<main>
+<section aria-label="同机位画面对照">
+<figure>
+ <img id="right" alt="本次修订"><img id="left" alt="修订前">
+ <b>修订前</b><b>修订后</b>
+ <div id="bar"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#fffdf6"/><path d="m16 15-6 6 6 6m10-12 6 6-6 6" stroke="#15473a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+ <input type="range" min="0" max="100" value="50" aria-label="修订前画面比例">
+</figure>
+<div class="tools"><p>方向键微调，Home 看新版，End 看旧版。</p>
+<div class="choices" role="group" aria-label="切换画面"><button data-split="100">修订前</button><button data-split="50">左右对照</button><button data-split="0">修订后</button></div></div>
+</section>
+<aside>
+<div class="turn"><span id="count"></span><div><button id="prev" aria-label="上一处">←</button><button id="next" aria-label="下一处">→</button></div></div>
+<section aria-live="polite" aria-atomic="true"><h2></h2><p id="note"></p></section>
+<div class="key"><a id="source" target="_blank" rel="noreferrer"></a><a id="map" target="_blank" rel="noreferrer">位置参考 ↗</a></div>
+<a id="explore">在三维校园中查看<span aria-hidden="true">↗</span></a>
+<nav aria-label="选择对照位置"></nav>
+</aside>
+</main>
+<footer>
+<p>高差、转角与遮挡处结合影像与现场反馈推绘。底图参考 Esri World Imagery 和 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 贡献者</a>。旧版取自 <a target="_blank" rel="noreferrer" href="https://github.com/Nu0TXer/stjz/commit/79f7440a9e0e33564dcbff6c98b0d3a69402f616">79f7440</a>。</p>
+<a href="../hillside/index.html">继续看五一楼至一二九楼 →</a>
+</footer>
+<script type="application/json" id="views">{"1": [304, 22, 238, 0.7, 1.05, 12.8, 8],
+ "2": [206, 5.2, 461, -0.951, 0.61, 18.4, 11.5],
+ "3": [227.95, 28, 156, -0.44, 1.06, 5.2, 3.25],
+ "4": [96, 31.6, 128.8, 0.73, 0.96, 5, 3.125],
+ "5": [129, 19.71, 194, -0.09, 1.05, 8.8, 5.5],
+ "6": [399, 39, 39, 0.385, 0.815, 12.96, 8.1],
+ "7": [432, 21, 117, 1.8, 0.93, 22.4, 14],
+ "8": [467, 8.7, 130, 1.117, 1.14, 14.4, 9],
+ "9": [429, 22, 112, 1.81, 0.54, 49.6, 31]}</script>
+<script type="application/json" id="embedded">{}</script>
+<script>
+const el=s=>document.querySelector(s)
+const photos=JSON.parse(el('#embedded').textContent)
+const views=JSON.parse(el('#views').textContent)
+const data=[
+ ['01','图书馆前庭','看雨篷与饶园之间的地面。校方读书活动照片里的砖缝一直通向门廊，台阶在两侧木台边。现在从前庭到坐像前可以平走。','校方读书活动','https://mp.weixin.qq.com/s/rX6T7Quo6KScVhVMIPQ_CQ', 524896183],
+ ['02','西区湖桥','湖面最窄处有一条细长的浅色带，与旧地图标记的人行桥重合。桥头从环湖路分出，过桥后沿对岸折行。桥栏样式和桥下净空按比例推绘。','湖面俯视图','https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/19/227176/432064', 637557556],
+ ['03','七一广场梯口','两段斜向台阶在这里转折。看左边栏杆下方，平台已经铺满两段台阶之间的缺口，横向小路也在这里接入。','礐石航拍 00:47','https://www.bilibili.com/video/BV1p4xt6UEmx/?t=47', 527044128],
+ ['04','春涛园短梯','从石桌往五一楼方向走，梯顶最后一级原先埋进了台地。现在先经过一小块平地，再转向上方园路。','俯视底图','https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/19/227175/432068', 527044094],
+ ['05','实验楼回弯','在路边拐入支路时，旧模型里的路缘和树干挡在前面。现在路缘止于转角，支路两侧顺着主路的坡度接入。','俯视底图','https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/19/227175/432067', 527044104],
+ ['06','亭旁山径','从食堂背后的弯道拾级而上，中间有一块歇脚的平台，走到亭旁就接上高处小路。台阶走向参考旧地图，分段和坡高为推定。','亭旁俯视图','https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/19/227178/432069', 527044173],
+ ['07','食堂岔路','沿两栋食堂之间的道路下行，在转角处接上山路。高处屋顶的小间向屋面内侧退，靠近岔路的凹坑已随坡填平。','礐石航拍 00:51','https://www.bilibili.com/video/BV1p4xt6UEmx/?t=51', 527044169],
+ ['08','池边路口','食堂下坡在路缘处展开，接到运动场外的车道。两侧的人行道在岔口留出空隙，通往池边的浅色小路也在路边收住。','路口俯视图','https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/19/227179/432068', 527044151],
+ ['09','食堂与林坡','两栋白楼沿山势错落。顺右侧林坡往下看，红色和浅灰色屋面露在树冠之间。两处都在校界外，具体用途待核。','礐石航拍 00:55','https://www.bilibili.com/video/BV1p4xt6UEmx/?t=55', 527201453]
+]
+let active=0
+const range=el('input')
+const choices=Array.from(document.querySelectorAll('[data-split]'))
+function slide(v){
+ range.value=v
+ const x=Number(range.value)
+ el('#bar').style.left=x+'%'
+ el('#left').style.clipPath='inset(0 '+(100-x)+'% 0 0)'
+ const labels=document.querySelectorAll('figure b')
+ labels[0].hidden=x<24
+ labels[1].hidden=x>76
+ range.setAttribute('aria-valuetext','修订前 '+x+'%，修订后 '+(100-x)+'%')
+ choices.forEach(b=>b.setAttribute('aria-pressed',String(x===Number(b.dataset.split))))
+}
+range.oninput=()=>slide(range.value)
+choices.forEach(b=>b.onclick=()=>slide(b.dataset.split))
+const buttons=data.map(([id,title],i)=>{
+ const b=document.createElement('button')
+ b.textContent=title
+ b.onclick=()=>choose(i)
+ el('nav').append(b)
+ return b
+})
+function choose(i){
+ active=(i+data.length)%data.length
+ const [id,title,note,label,url,way]=data[active]
+ if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)
+ buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===active)))
+ el('#count').textContent=id+' / 09'
+ el('h2').textContent=title
+ el('#note').textContent=note
+ el('#source').textContent=label+' ↗'
+ el('#source').href=url
+ el('#map').href='https://www.openstreetmap.org/way/'+way
+ for(const [image,side,when] of [['#right','after','修订后'],['#left','before','修订前']]){
+  const file=side+'-'+id+'.webp'
+  el(image).src=photos[file] || file
+  el(image).alt=title+'，'+when
+ }
+ const [x,y,z,a,e,w,h]=views[Number(id)]
+ const params=[(x-320)/4.8,y/4.8,(z-185)/4.8,a,Math.max(.08,e),w,h].map(n=>+n.toFixed(6))
+ el('#explore').href='../../dist/index.html#v3/0,1,'+params.join(',')
+ el('#explore').setAttribute('aria-label','在三维校园中查看'+title)
+ slide(50)
+}
+el('#prev').onclick=()=>choose(active-1)
+el('#next').onclick=()=>choose(active+1)
+function fromHash(){choose(Math.max(0,data.findIndex(d=>d[0]===location.hash.slice(1))))}
+addEventListener('hashchange',fromHash)
+fromHash()
+</script>
+</body>
+</html>

@@ -128,13 +128,18 @@ def bridge(m):
                 prev=ring
 
 
-def road(m,dam):
-    """Continuous crowned street, with a break in the railing at the turnout."""
+def street_sections(dam):
     heights=[4.52,4.52,4.55,4.56,4.59,4.59,4.59,4.59,4.59,4.60,4.61,4.62,4.72,4.87,4.78,4.62]
     path=[(*p,h) for p,h in zip(CREEK,heights,strict=True)]
     # Carry the mitre into the next mesh, exactly matching the dam's end.
-    frames=cross_sections(path+[dam[1]])
-    for k in range(len(path)-1):
+    return cross_sections(path+[dam[1]])
+
+
+def road(m,dam):
+    """Continuous crowned street, with a break in the railing at the turnout."""
+    from east_bend import STREET_GAP
+    frames=street_sections(dam)
+    for k in range(len(CREEK)-1):
         def at(i,d,dh):
             x,y,z,nx,nz=frames[i]
             return (x+nx*d,y+dh,z+nz*d)
@@ -152,13 +157,20 @@ def road(m,dam):
             strip(-7.58,1.06,-7.58,-.77,'#758164')
             strip(-6.80,.89,-6.80,1.08,'#D4CDBA')
             strip(-6.79,.52,-6.79,.57,'#817E75')
-            n=ceil(hypot(path[k][0]-path[k+1][0],path[k][1]-path[k+1][1])/3.27)
+            n=ceil(hypot(CREEK[k][0]-CREEK[k+1][0],CREEK[k][1]-CREEK[k+1][1])/3.27)
             for j in range(n):
                 f=j/n
                 m.beam(point(f,-6.78,-.06),point(f,-6.78,.88),.025,'#817F79',4)
-        strip(-7,-3.64,-7,.03,'#8C8976')
-        strip(-7,.03,-5.45,.03,'#D1CABA')
-        strip(-5.45,.03,-5.45,-.03,'#E5DEC9')
+        # The dining lane opens at the bend. End the sidewalk and stripe
+        # at its two verges rather than drawing them through the mouth.
+        start,stop=0,1
+        if k in (13,14):
+            a,b=at(k,-5.45,0),at(k+1,-5.45,0)
+            gap=STREET_GAP/hypot(a[0]-b[0],a[2]-b[2])
+            start,stop=(0,1-gap) if k==13 else (gap,1)
+        strip(-7,-3.64,-7,.03,'#8C8976',start,stop)
+        strip(-7,.03,-5.45,.03,'#D1CABA',start,stop)
+        strip(-5.45,.03,-5.45,-.03,'#E5DEC9',start,stop)
         strip(-5.45,-.03,0,0,'#8A9291')
         strip(0,0,5.35,-.03,'#8A9291')
         # A pale stone cap, masonry wall and red pedestrian strip.
@@ -166,8 +178,8 @@ def road(m,dam):
         strip(5.35,.015,6.67,.015,'#BC7961')
         strip(6.67,.015,6.67,-.31,'#DACFBD')
         strip(6.67,-.31,6.67,-3.63,'#A9A390')
-        for d in (-4.75,0):
-            strip(d-.078,.025,d+.078,.025,'#D0B373')
+        strip(-4.828,.025,-4.672,.025,'#D0B373',start,stop)
+        strip(-.078,.025,.078,.025,'#D0B373')
         # The break is dimensioned at the outside edge, away from the crest.
         index=k-len(CREEK)
         lo,hi={-6:(0,.836),-5:(.205,1)}.get(index,(0,1))

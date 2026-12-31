@@ -107,8 +107,7 @@ HALL=[(353,216,22.54),(362,216.1,23.44),(371.5,216.3,24.46),
       (396.4,181,23.57),(397.2,155,22.44),(402,146,21.01),
       (408,138.5,19.54),(423,122.5,18.54),(437.7,107,18.35),
       (444,109.8,18.29),(451.5,115.6,14.53),(458.3,122.5,9.84),
-      (462.8,127.8,6.36),(465.6,131.25,4.88),(469.6,135.5,4.78),
-      (473.2,138.9,4.78)]
+      (462.8,127.8,6.36),(465.6,131.25,4.88),(471,133.5,4.75)]
 # Relative levels from the front and rear views. One drawing storey
 # separates the door onto the mat from the sail court. The road passes
 # ABOVE that mat. Heights are drawing coordinates, not spot elevations.
@@ -125,8 +124,8 @@ UPPER=[(223,136,38.21),(232,138.7,38.31),(263,135.3,40.43),(287,129.75,42.51),
        (304.32,106.89,44.51),(308.85,102.18,44.6),(315.7,101.66,44.6),
        # Round the rear wing before the projecting sill begins at x=332.59.
        (323,100.3,43.84),(332.1,98.67,42.293),(355,98.60,38.40),
-       (362.2,94.4,37.6),(365,78,35.6),(389,58.6,31.08),
-       (405,47,30.21),(425,59,28.04),(440,73,25.14),(446,85,22.64),
+       (362.2,94.4,37.6),(365,78,35.6),(389,58.6,34.65),
+       (405,47,34.11),(425,59,30.55),(440,73,26.46),(446,85,22.64),
        (446,95,20.64),(441.6,102,18.44),(437.7,107,18.35)]
 ACTIVITY=[(170,199,22.46),(169.14,202.15,22.44),(167,210,21.14),(152,222.3,19.62),(134,237,17.99)]
 # The shoreline road follows way 519262166. The Tian-ti approach branches inland.
@@ -237,8 +236,6 @@ def build(m,plate,way,steps,edge):
     # independent flights. Cover the old hollow behind the short wing.
     from third_hill import terrain
     terrain(m,plate)
-    slope(m,[(404,47,29.69),(424,59,27.63),(440,73,24.7),(446,95,20.34)],
-            [(412,30,6),(446,45,5),(462,63,5),(465,94,4)])
     # The first hall is on the lower shelf. The adjacent building is
     # higher, but the service lane has to emerge back at the lower road.
     slope(m,[(449,114,14.47),(454,117,12.36),(460,125,7.61),(466,131,4.37)],
@@ -295,26 +292,39 @@ def build(m,plate,way,steps,edge):
                 ((352.54,21.79,229),(356.45,22.65,219.19)),
                 ((356.45,22.65,219.19),(362.15,23.37,219.27))]:
         edge(a,b,1.28,'#788680')
-    lane(m,SPINE[len(COURT_RAMP)-1:],5.22,'#CBBFA7',side=2.62)
+    # The laboratory return and the top of the garden stair meet the
+    # lower edge of this road. End the curb at the two openings.
+    spine=SPINE[len(COURT_RAMP)-1:]
+    lane(m,spine,5.22,'#CBBFA7',side=2.62,
+         curb_start={(6,3):1.60,(8,3):4.16,(14,3):2.51},
+         curb_end={(5,3):1.97,(7,3):2.43,(13,3):1.19})
     _court_grade(m,steps,edge,plate)
     lane(m,QIYI,4.83,'#CDBE9F',base=16)
-    lane(m,HALL,5.48,'#ABA99C',side=2.21,
-         curb_start={(6,5):5.15,(8,3):2.26,(10,3):2.11},
-         curb_end={(7,3):2.26,(9,3):2.12})
+    lane(m,HALL[:-1],5.48,'#ABA99C',side=2.21,
+         curb_start={(6,5):5.15,(8,3):2.26,(10,3):2.11,(12,3):4.82},
+         curb_end={(7,3):2.26,(9,3):2.12,(11,3):3.2})
     # Stop the side rails and ease the grade before entering the bend.
     for side in (-1,1):
         last=None
-        for x,y,z,nx,nz in cross_sections(HALL)[-7:-2]:
+        for x,y,z,nx,nz in cross_sections(HALL[:-1])[12:17]:
             a=(x+side*2.62*nx,y,z+side*2.62*nz)
             if last:
                 edge(last,a,1.24,'#63736A')
             last=a
-    lane(m,UPPER,UPPER_WIDTH,'#BFB7A5',base=14.83,side=3.42,
-         curb_start={(12,3):4.07})  # open the uphill curb at the December Ninth steps
-    lane(m,ACTIVITY,3.52,'#DACEB2',side=1.94)
-    lane(m,[(137,190,20.24),(135,193.2,20.1),(126,192.4,19.05),(117.3,194.9,18.24)],
-         3.7,base=14)
-    lane(m,[(148,208.4,18.18),(154,209.3,19.13),(167,210,21.18)],3.7,base=4.1)
+    from east_bend import junctions
+    from trackside import street_sections
+    import upstream
+    junctions(m,street_sections(upstream.ROAD))
+    lane(m,ACTIVITY[1:],3.52,'#DACEB2',side=1.94,
+         curb_start={(2,5):3.65},curb_end={(1,5):1.82})
+    # The upper end also meets the spine at a bend.
+    _join_mitre(m,ACTIVITY[:0:-1],3.52,5,3.78,spine,-2.61,(1.97,1.60))
+    # Both low paths used to end on top of a sloping strip. Trim them
+    # before the turn and share both sides of the main road's mitre.
+    _side_turn(m,[(117.3,194.9,18.24),(126,192.4,19.05),(130.3,191.91,19.56)],
+               3.7,7,14,spine,-2.61,(2.43,4.16))
+    _side_turn(m,[(148,208.4,18.18),(154,209.3,19.13),(160.3,209.22,20.34)],
+               3.7,2,4.1,ACTIVITY,1.76,(1.82,3.65))
     lane(m,[(352,194,22.57),(352.55,175,22.41)],
          7.6,'#E2D5BA',base=19)
     _hall_turn(m,[(381.52,147.45,22.40),(385,147.5,22.38),(388,149,22.4),
@@ -341,14 +351,26 @@ def build(m,plate,way,steps,edge):
     lane(m,[(223,136,38.25),(227,135.8,38.27),(227.4,143.6,38.26)],4.9,base=21.4)
     steps(228,154.24,27.56,227.4,143.6,38.21,6.6,risers=21)
     steps(227,162.4,22.49,228,157.78,27.53,5.5)
+    # Lower apron spans the angled first riser and the two side paths.
+    plate([(224.26,161.71),(229.75,162.9),(229.65,163.63),(224.26,163.36)],
+          22.491,22.13,'#DDCFB3','#AE9F8C',shade_edges=0)
+    # The cross-walk starts at x=227. Fill the entire turn between
+    # the oblique 5.5-wide lower stair and the wider flight above it.
+    # Recess the shared edge slightly below the last tread at h=27.57.
+    plate([(224.63,154.37),(231.32,153.99),(231.05,157.87),
+           (230.66,158.42),(225.24,157.24),(224.63,156.89)],
+          27.56,22.13,'#DED0B3','#AE9F8C',shade_edges=0)
+    edge((225.56,27.56,157.25),(225.04,28.06,154.42),1.5)
+    edge((230.42,27.56,158.31),(230.62,27.58,157.72),1.5)
     lane(m,[(227,162.4,22.46),(225.6,187,22.48),(225.7,206,22.48),(226,222,22.6)],
          3.07,base=17.9)
     lane(m,[(227,156,27.6),(242,155.5,27.56),(282,154,27.58),
-            (291.8,144,28.71),(297.06,144.83,29.51),(300.4,145.35,29.59)],3.71,base=21.9)
+            (291.8,144,28.71),(297.06,144.83,29.51),(300.4,145.35,29.59)],
+         3.71,base=21.9,curb_start={(1,3):4.26,(1,5):3.61})
     m.box(299.1,22.16,163.6,4.66,.47,2.03,'#DBCBB2')
     # The two lower pitches stop short of the high cross walk. Its court
     # face is a planted masonry retaining wall in the festival photographs.
-    lane(m,[(226.93,163.9,22.46),(231.5,163.75,22.44),(244,161.9,22.42),(282,160.6,22.43),
+    lane(m,[(226.93,163.9,22.46),(229.56,164.07,22.45),(231.5,163.75,22.44),(244,161.9,22.42),(282,160.6,22.43),
             (292,161,22.42),(295,163.84,22.42),(299.1,164.16,22.40)],3.26,'#D3BFA6',base=21.8,side=.55)
     with m.at(256.35,22.05,157.12,.036):
         m.box(0,2.7,0,52.05,5.4,1.78,'#A19784')
@@ -369,17 +391,29 @@ def build(m,plate,way,steps,edge):
 
 
 def _hall_turn(m,branch,width,index,base):
-    """Fan a level branch onto both halves of a sloping road bend."""
+    _side_turn(m,branch,width,index,base,HALL,-2.74,(width/2,width/2))
+
+
+def _side_turn(m,branch,width,index,base,main,side,opening):
+    """Fit a branch to a sloping bend. The signed distance selects the
+    near edge. The lengths before and after the mitre match the curb gaps.
+    """
     lane(m,branch,width,base=base,side=.92)
+    _join_mitre(m,branch,width,index,base,main,side,opening)
+
+
+def _join_mitre(m,branch,width,index,base,main,side,opening):
     x,y,z,nx,nz=cross_sections(branch)[-1]
     half=width/2
     start=[(x+nx*d,y-(.025 if d else 0),z+nz*d) for d in (half,0,-half)]
-    a,b,c=[(x-2.74*nx,y-.025,z-2.74*nz)
-           for x,y,z,nx,nz in cross_sections(HALL)[index-1:index+2]]
-    def corner(v):
-        scale=half/hypot(v[0]-b[0],v[2]-b[2])
+    a,b,c=[(x+side*nx,y-.025,z+side*nz)
+           for x,y,z,nx,nz in cross_sections(main)[index-1:index+2]]
+    def corner(v,length):
+        scale=length/hypot(v[0]-b[0],v[2]-b[2])
         return tuple(p+(q-p)*scale for p,q in zip(b,v))
-    end=(corner(a),b,corner(c))
+    end=(corner(a,opening[0]),b,corner(c,opening[1]))
+    if side>0:
+        end=end[::-1]
     for i in (0,1):
         m.quad(start[i],start[i+1],end[i+1],end[i],'#D1C4AB')
     for i in (0,2):

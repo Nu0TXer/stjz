@@ -848,6 +848,12 @@ def _dining(m):
             box(x,21.79,3.09,.52,3.57,.57,WHITE)
         box(0,21.58,-2.23,44.52,3.02,7.92,'#D8BDAA')
         box(0,23.27,-1.34,44.65,.44,9.49,TRIM)
+        for x in (-22.18,22.18):
+            box(x,23.65,-1.34,.24,.52,9.46,TRIM)
+        for z in (-5.97,3.29):
+            box(0,23.65,z,44.52,.52,.23,TRIM)
+        for k in range(-3,4):
+            box(k*6.29,23.517,-1.34,.127,.071,9.14,'#BDB8A9')
         box(0,23.38,3.23,44.66,.67,.71,ROSE)
     # A second, independent hall runs across the slope on the opposite
     # diagonal. The rounded bays at the road end are a visual inference.
@@ -881,9 +887,13 @@ def _dining(m):
             for j in (-1,0,1):
                 box(j*4.05,9.47,.18,.35,18.92,.51,TRIM)
         box(-6,19.11,0,34.85,.57,18.91,SHADE)
-        box(-6,19.43,0,34.12,.12,17.79,SLATE)
-        box(-14.08,20.36,-3.91,6.73,1.98,5.84,STONE)
-        box(-14.08,21.47,-3.91,7.18,.32,6.15,TRIM)
+        box(-6,19.43,0,34.12,.12,17.79,'#ABAAA3')
+        box(-12.10,20.36,-.42,6.73,1.98,5.84,STONE)
+        box(-12.10,21.47,-.42,7.18,.32,6.15,TRIM)
+        for z in (-3.39,2.55):
+            box(-12.10,21.75,z,7.14,.28,.18,TRIM)
+        for x in (-15.6,-8.6):
+            box(x,21.75,-.42,.18,.28,5.88,TRIM)
         for j in (-1,1):
             box(-6,19.75,j*8.83,34.65,.64,.33,TRIM)
             box(-6+j*16.93,19.75,0,.34,.64,17.92,TRIM)

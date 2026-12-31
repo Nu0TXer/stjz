@@ -10,10 +10,11 @@ assert len(cameras)>=46
 # Compare each embedded image to the local renders, with no network request.
 portable=(delivery/'compare.html').read_text('utf8')
 photos=json.loads(portable.split('id="embedded">',1)[1].split('</script>',1)[0])
-for i in range(1,8):
+assert len(photos)==18
+for i in range(1,10):
  for side in ('before','after'):
   file=f'{side}-{i:02}.webp'
-  assert b64decode(photos[file].split(',',1)[1],validate=True)==(ROOT/'previews'/'paths'/file).read_bytes()
+  assert b64decode(photos[file].split(',',1)[1],validate=True)==(ROOT/'previews'/'links'/file).read_bytes()
 targets=(delivery/'SHA256SUMS.txt').read_text().splitlines()
 assert len(targets)==2
 for line in targets:
@@ -29,6 +30,8 @@ for line in targets:
                     'src/shaotang.py','previews/west/index.html','src/square_hill.py','src/high_walk.py','src/motto_bank.py','previews/hillside/index.html','previews/exercise/third-hill.webp','tests/exercise.py','tests/court_views.py','docs/公告栏与单双杠.md',
                     'tests/court_wall.py','tests/east_roofs.py','docs/校门与东区.md','previews/court-mural.webp',
                     'tests/upper_clearance.py','tests/hall_walk.py','tests/lower_walk.py','docs/坡路与门廊.md',
+                    'previews/links/index.html','previews/links/after-09.webp','previews/links/before-01.webp',
+                    'src/east_bend.py','tests/court_links.py','tests/dining_walk.py','docs/食堂与后山.md',
                     'previews/paths/index.html','previews/paths/after-07.webp','previews/paths/before-01.webp',
                     'src/gym_court.py','src/main_gate.py','docs/一教与体艺馆.md','previews/gym/index.html',
                     'tests/gym_walk.py','tests/gate_walk.py','tests/west_walk.py','src/forecourt.py','tests/forecourt.py','tests/library_walk.py',
@@ -70,8 +73,9 @@ for line in targets:
       assert z.read(filename)==(ROOT/filename).read_bytes(),filename
    for idx in range(1,10):
     for side in ('before','after'):
-     filename=f'previews/track/{side}-{idx:02}.webp'
-     assert z.read(filename)==(ROOT/filename).read_bytes(),filename
+     for gallery in ('track','links'):
+      filename=f'previews/{gallery}/{side}-{idx:02}.webp'
+      assert z.read(filename)==(ROOT/filename).read_bytes(),filename
    assert len(json.loads(z.read('docs/tour.json'))['route'])==36
    assert not any('evidence/' in f or f.endswith(('.htm','.mp4','.jpeg')) for f in z.namelist())
    print('project',len(z.namelist()),'members, SHA-256 ok')

@@ -28,9 +28,13 @@ def _patch(m, x, z, right, front, height, color):
 
 
 def _court(m, blob):
-    # Continue the two original columns in library_entry._court. The
-    # unbroken pale bands meet the plinth at the level of the red pavers.
-    _patch(m,25.90,2.48,40.66,13.34,.037,'#EEE7D6')
+    # Continue the reading-room grid. The short row behind the edge runs
+    # under the curved wall, which would otherwise leave a sliver of grass
+    # between the tower and the brick paving of the garden.
+    _patch(m,25.90,-.73,40.66,13.34,.037,'#EEE7D6')
+    for i in range(3):
+        u=26.005+i*3.69
+        _patch(m,u,-.62,u+3.48,2.37,.058,('#AD8776','#C6A18D','#BB937F')[i])
     for i in range(4):
         for j in range(3):
             u,v = 26.005+i*3.69, 2.58+j*3.58
@@ -51,8 +55,18 @@ def _court(m, blob):
         blob(u,.91,14.68,.6,.62,.72,('#568032','#436633','#637C39')[j%3],6)
         blob(u,.93+.15*(j%2),15.22,.19,.2,.19,
              ('#B64638','#DE5B41','#CA3937')[j%3],5)
+    # A second wooden edge rises to the right of the seated figure.
+    # Keep it beyond the plinth, tapering against the bank at the far end.
+    for j in range(2):
+        h=.258+.20*j
+        m.box(38.42+.467*j,h/2,10.25,.47,h,5.54,'#929690')
+        m.box(38.216+.467*j,h-.025,10.25,.096,.068,5.55,'#C9C7B8')
+    m.box(39.84,.343,10.25,1.44,.62,5.54,'#744D3C')
+    for i in range(5):
+        m.box(39.265+i*.286,.628,10.25,.27,.092,5.54,
+              ('#935F48','#9D6C53','#996950')[i%3])
     for i in range(7):
-        blob(39.91,.75,11.31-i*.67,.65,.96,.57,
+        blob(40.36,.899,12.54-i*.76,.37,.88,.43,
              ('#657F43','#52773B','#416937')[i%3],6)
 
 

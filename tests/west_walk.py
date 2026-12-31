@@ -23,7 +23,12 @@ def apron(v):
 
 # (label, paving group, lateral limit, stations). Preserve the main alignment
 # of the hill walk while leaving the opening at the old block unobstructed.
+BRIDGE = [(199.44, 453.39, 4.612), (214.60, 467.39, 4.612)]
 ROUTES = [
+    ('lake footbridge', 1, 1.39, [(184, 444, 4.62), (188.24, 446.59, 4.58), *BRIDGE]),
+    ('far bank bend', 1, 1.21, [BRIDGE[-1], (220.7, 473, 4.59), (220.1, 482.2, 4.58),
+                                (216.7, 489.2, 4.57), (213.7, 496.4, 4.56),
+                                (207.1, 501.2, 4.55)]),
     ('low lane', 1, 1.44, flat(4.60, (127.4, 449), (124.9, 441), (117, 430), (127, 417))),
     ('court fork', 14, 1.5, flat(11.98, (82, 436), (88, 448), (87, 449.64))),
     ('lake turn', 1, 1.45, flat(4.60, (139, 463), (127.4, 449))),
@@ -98,7 +103,26 @@ def check_roofs(model):
     assert 17 < recess < 18 and min(west,east)>38, (west,recess,east)
     print('West roof offsets, open court, paired wings and gallery orientation passed.')
 
+
+def check_bridge_span(model):
+    # Every probe through the central span should reach open water, with no
+    # embankment, footing or solid fill between the lake and the deck.
+    a, b = np.array(BRIDGE)[:, :2]
+    dx, dz = b - a
+    normal = np.array([-dz, dx]) / np.hypot(dx, dz)
+    centre = a + (b - a) * np.linspace(.24, .77, 61)[:, None]
+    points = np.vstack([centre + s * normal for s in np.linspace(-1.4, 1.4, 9)])
+    _, hits = Surface(model, (1,)).hits(points)
+    lake = (np.abs(hits - 1.65) < .002).any(axis=1)
+    # Ripples on the surface are drawn at 1.68.
+    soffit = np.where(hits > 1.70, hits, np.inf).min(axis=1)
+    clear = lake & (soffit > 3.95) & (soffit < 4.16)
+    assert clear.all(), ('blocked bridge span', points[~clear][:3], soffit[~clear][:3])
+    print(f'West footbridge: {len(points)} open-water probes, min clearance {soffit.min()-1.65:.3f}')
+
+
 def check(model):
+    check_bridge_span(model)
     check_roofs(model)
     check_shoulder(model)
     surface = Surface(model, (1, 13, 14, 17, 18, 19, 27))

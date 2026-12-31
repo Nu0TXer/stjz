@@ -26,7 +26,7 @@ def tiled(m,w,d,y,rise,tile='#C56042'):
     m.box(0,y+rise,0,2*t+.36,.21,.28,'#DC7854')
 
 
-def old_wing(m,width,depth,bays,*,entrance=None,return_wing=False):
+def old_wing(m,width,depth,bays,*,entrance=None,return_wing=False,split_roof=False):
     # Keep the same two colour draws per storey as the former generic
     # blocks. Subsequent trees elsewhere on the hill must remain fixed.
     h=5.15
@@ -64,7 +64,15 @@ def old_wing(m,width,depth,bays,*,entrance=None,return_wing=False):
         x=width*((entrance+.5)/bays-.5)
         m.box(x,4.19,depth/2+.94,5.29,.27,2.31,CREAM)
         m.box(x,4.34,depth/2+.97,5.36,.13,2.34,'#B8664A')
-    tiled(m,width+.35,depth+.51,H,1.48)
+    if split_roof:
+        # Two red ridges with a pale flat section at the narrow waist.
+        m.box(-2.04,H+.07,0,9.22,.48,depth+.61,CREAM)
+        m.box(-2.04,H+.36,0,8.88,.15,depth-.25,'#AAA692')
+        for x,w in [(-15.7,16.89),(13.6,21.2)]:
+            with m.at(x,0,0):
+                tiled(m,w,depth+.51,H,1.48)
+    else:
+        tiled(m,width+.35,depth+.51,H,1.48)
 
 
 def older_blocks(m):
@@ -88,7 +96,7 @@ def older_blocks(m):
     # Set back the end near the turn from the public footpath.
     with m.at(152,4.34,433,.43):
         with m.at(.15,0,7.86):
-            old_wing(m,48.02,11.71,12,entrance=4)
+            old_wing(m,48.02,11.71,12,entrance=4,split_roof=True)
         with m.at(14,0,-2.04):
             old_wing(m,19.63,8.27,5,return_wing=True)
         m.box(.15,.089,14.95,48.13,.253,2.43,'#D3C7AD')
@@ -117,3 +125,56 @@ def court(m):
         m.box(11.03,5.15*i+.29,0,.59,.3,14.74,CREAM)
         for z in (-5.13,-2.52,0,2.52,5.13):
             m.box(10.92,5.15*i+2.56,z,.23,3.54,.18,CREAM)
+
+
+def lakeside_return(m):
+    """Darker elbow at the lake end of the north arm. K is a hypothesis.
+    The roof edge is readable, the floor count and facade rhythm are not.
+    """
+    box=m.box
+    h=4.79
+    H=4*h
+    stone='#D2C6B2'
+    rim='#F1E6CF'
+    box(-28.31,.11,-12.82,9.68,.24,19.76,'#C7BFAA')
+    box(-19.5,.213,-2.54,3.12,.124,5.6,'#D9CBB3')
+    box(-17.82,H/2,-13.04,16.68,H,13.53,stone)
+    box(-28.51,H/2,-12.91,7.18,H,17.57,'#DACDB6')
+    # The long elevation faces the gap between the two parallel wings.
+    for i in range(4):
+        y=i*h
+        for j in range(4):
+            x=-23.47+3.98*j
+            box(x,y+2.26,-6.22,3.45,3.74,.17,'#3A5658')
+            box(x+.496,y+2.14,-6.097,.11,3.56,.12,'#93A29B')
+            box(x,y+2.63,-19.86,2.81,2.42,.18,GLASS)
+            box(x,y+2.62,-19.98,.096,2.42,.11,CREAM)
+            if i or j!=1:
+                box(x,y+.84,-4.61,3.91,1.08,.26,'#D0B08F')
+                box(x,y+1.43,-4.61,4.02,.13,.37,CREAM)
+            for z in (-4.26,-20):
+                box(x,y+.23,z,4.02,.25,.19,'#AD7255')
+        box(-17.33,y+.13,-5.46,16.47,.28,2.4,CREAM)
+        box(-17.33,y+4.31,-20.13,16.47,.22,.88,rim)
+        for x in (-25.46,-21.48,-17.5,-13.52,-9.54):
+            box(x,y+h/2,-4.76,.32,h,.66,rim)
+        for z in (-18.45,-14.6,-10.75,-6.9):
+            box(-32.12,y+2.58,z,.18,2.64,2.65,GLASS)
+            box(-32.26,y+2.58,z,.13,2.67,.12,CREAM)
+        box(-32.12,y+.39,-12.91,.49,.28,17.82,CREAM)
+        box(-28.55,y+2.53,-4.05,4.8,2.85,.19,GLASS)
+        for dx in (-1.17,0,1.17):
+            box(-28.55+dx,y+2.53,-3.938,.14,2.86,.14,CREAM)
+        box(-28.55,y+4.06,-3.83,5.23,.2,.89,rim)
+    # Low parapet around a flat grey roof, with a short offset toward
+    # the water. Leave a visible height break against the new pale roof.
+    for x,z,w,d,y in [(-17.21,-12.35,16.22,16.44,H),(-28.49,-12.79,7.69,18.21,H+.57)]:
+        box(x,y+.24,z,w+.26,.55,d+.36,rim)
+        box(x,y+.54,z,w,.115,d,'#93948A')
+        for s in (-1,1):
+            box(x,y+.835,z+s*d*.5,w+.25,.72,.26,stone)
+            box(x,y+1.216,z+s*d*.5,w+.33,.106,.33,CREAM)
+            box(x+s*w*.5,y+.835,z,.26,.72,d+.25,stone)
+            box(x+s*w*.5,y+1.216,z,.32,.106,d+.3,CREAM)
+    box(-19.49,4.34,-4.23,4.17,.205,2.56,rim)
+    box(-19.49,4.48,-4.23,4.33,.11,2.63,'#B8785B')

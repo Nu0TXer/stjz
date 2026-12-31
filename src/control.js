@@ -75,7 +75,7 @@ toggleOrbit.addEventListener('touchend',e=>{
 },{passive:false})
 button('zoom','放大',()=>{cancel();zoom(.79)},'plus','plus')
 button('zoom','缩小',()=>{cancel();zoom(1.2658)},'minus','minus')
-const symbols=['hill','gate','book','school','school','track','school','map','track','mark','map','school','school','hill','school','sun','school','sun','school','gate','school','hill','school','school','school','hill','school','school','school','gate','hill','sun','mark','gate','hill','hill','school','bust','bust','pool','track','book','hill','sun']
+const symbols=['hill','gate','book','school','school','track','school','map','track','mark','map','school','school','hill','school','sun','school','sun','school','gate','school','hill','school','school','school','hill','school','school','school','gate','hill','sun','mark','gate','hill','hill','school','bust','bust','pool','track','book','hill','sun','school','school']
 // Extra close-ups are free-camera bookmarks, independent of the 36-stop tour.
 // Keep them shareable without renumbering legacy links or fallback posters.
 const courtViews=[
@@ -116,13 +116,14 @@ for(const k of [0,1,2,4,8,14]){
  const label=({0:'全景',1:'校门',4:'一教'})[k]||scenes[k].name
  choices.push([k,button('locs',label,()=>go(k),symbols[k])])
 }
-for(const k of [0,1,33,13,19,36,29,2,41,37,34,9,35,3,26,22,23,24,4,11,12,18,31,20,27,28,5,32,6,38,7,8,16,39,40,25,30,43,17,42,14,21,15,10])
+for(const k of [0,1,33,13,19,36,29,2,41,37,34,9,35,3,26,22,23,24,4,11,12,18,31,20,27,28,5,32,6,38,7,8,16,39,40,25,30,43,17,42,14,45,44,21,15,10])
  choices.push([k,button('menu',scenes[k].name,()=>go(k),symbols[k])])
 const nearby=[
  [[16,'馆外'],[39,'一楼 · 游泳馆'],[40,'二楼 · 球场']],
  [[2,'图书馆'],[41,'学术报告厅']],
  [[17,'观海平台'],[42,'梦之谷']],
- [[30,'春涛园'],[43,'日晷']]
+ [[30,'春涛园'],[43,'日晷']],
+ [[14,'西校区'],[45,'临湖楼'],[44,'绍唐楼']]
 ].map(group=>group.map(([k,label])=>[k,button('levels',label,()=>go(k))]))
 const pins=viewer.tags.map(([k])=>{const b=button('pins',scenes[k].name,()=>go(k));b.className='pin';return b})
 function menu(show=false){
@@ -155,7 +156,7 @@ function sync(){
  el('compare').hidden=loc!==10||flat
  el('caption').hidden=(!loc&&!closeUp)||loc===10
  el('caption').textContent=frameName()
- const note=({4:'楼高推定',7:'高差推定',11:'楼高推定',12:'侧翼推定',13:'路径推定',14:'楼间距推定',16:'轮廓推定',17:'雕塑为意绘',18:'立面推定',19:'亭址与树位推定',20:'分界推定',22:'门廊朝向推定',23:'背面推定',24:'屋顶推定',25:'梯段与名称推定',26:'楼翼对应推定',27:'层数推定',28:'层数推定',29:'亭名对应推定',30:'园址推定',31:'入口朝向推定',32:'杆高与间距推定',33:'坡度推定',34:'高差推定',35:'石形与树位推定',36:'原学生活动中心 · 入口朝向推定',37:'饶宗颐坐像 · 塑像为意绘',38:'蔡翘半身像 · 塑像为意绘',39:'体艺馆一楼 · 泳道推绘',40:'左侧舞台 · 右侧两片羽球场',41:'图书馆内 · 座席推绘',42:'石形与植被推绘',43:'日晷形制推定'})[loc]
+ const note=({4:'楼高推定',7:'高差推定',11:'楼高推定',12:'侧翼推定',13:'路径推定',14:'楼间距推定',16:'轮廓推定',17:'雕塑为意绘',18:'立面推定',19:'亭址与树位推定',20:'分界推定',22:'门廊朝向推定',23:'背面推定',24:'屋顶推定',25:'梯段与名称推定',26:'楼翼对应推定',27:'层数推定',28:'层数推定',29:'亭名对应推定',30:'园址推定',31:'入口朝向推定',32:'杆高与间距推定',33:'坡度推定',34:'高差推定',35:'石形与树位推定',36:'原学生活动中心 · 入口朝向推定',37:'饶宗颐坐像 · 塑像为意绘',38:'蔡翘半身像 · 塑像为意绘',39:'体艺馆一楼 · 泳道推绘',40:'左侧舞台 · 右侧两片羽球场',41:'图书馆内 · 座席推绘',42:'石形与植被推绘',43:'日晷形制推定',44:'教师公寓 · 位置推定',45:'K 栋候选 · 楼号待核'})[loc]
  el('credit').textContent='校园艺术示意'+(closeUp?' · 位置与细节推定':note?' · '+note:'')
  el('route').hidden=station<0;el('prev').disabled=station<=0
  el('step').textContent=String(station+1).padStart(2,'0')+' / '+route.length
@@ -315,8 +316,8 @@ function pick(x,y){
  const id=g.draw(o,land.width,land.height,mode,false,px)
  const k=scenes.findIndex(s=>s.id===id)
  draw()
- // The rockery belongs to the lookout mesh. Stay close when tapping its inscription.
- if(loc===42 && id===scenes[17].id)return
+ // The rockery and lakeside block each share their parent mesh. Keep their close-ups on tap.
+ if((loc===42 && id===scenes[17].id)||(loc===45 && id===scenes[14].id))return
  if(k>0)go(k)
 }
 const fingers=new Map()

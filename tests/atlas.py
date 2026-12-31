@@ -1,4 +1,5 @@
 """Exercise the static location index and its links, including file:// mode."""
+import json
 from playwright.sync_api import sync_playwright
 from common import ROOT, browser, listen
 
@@ -39,16 +40,18 @@ with sync_playwright() as pw:
             tab.evaluate('window.scrollTo(0,0)')
             tab.screenshot(path=ROOT/'work'/f'atlas-{w}.png')
     tab.set_viewport_size({'width':1440,'height':900})
+    presets=json.loads((ROOT/'previews'/'cameras.json').read_text('utf8'))
+    assert presets[44]['name']=='绍唐楼'
     for i,b in enumerate(tab.locator('figure button').all()):
         b.click(timeout=1700)
         assert tab.locator('nav button').nth(i).get_attribute('aria-pressed')=='true'
         assert tab.locator('#open').get_attribute('href').startswith('../dist/index.html#v3/')
-        assert tab.evaluate('''()=>{
+        assert tab.evaluate('''count=>{
             const [i,t,x,y,z,a,e,w,h]=el('#open').hash.slice(4).split(',').map(Number)
-            return i>=0 && i<39 && t===1 && Math.abs(x)<=98 && Math.abs(z)<=88 &&
+            return Number.isInteger(i) && i>=0 && i<count && t===1 && Math.abs(x)<=98 && Math.abs(z)<=88 &&
                    Math.abs(y)<=32 && Math.abs(a)<200 && e>=.11 && e<=1.571 &&
                    w>=3.25 && w<=231 && h>=2 && h<=200
-        }''')
+        }''',len(presets))
     tab.locator('#open').click()
     tab.wait_for_url('**/dist/index.html#v3/14,*',timeout=9000)
     tab.wait_for_function('!!g && !flat && loc===14')

@@ -1,5 +1,6 @@
 """Validate binary ranges, colour material, offline package and service worker."""
 from pathlib import Path
+from html import escape
 import json, struct, base64, re, gzip, math, hashlib
 r=Path(__file__).resolve().parents[1]
 b=(r/'stjz.glb').read_bytes()
@@ -9,16 +10,21 @@ assert hashlib.sha256(s.encode()).hexdigest()[:14] in sw
 payload=gzip.decompress(base64.b64decode(s.split('<script id="data" type="text/plain">')[1].split('</script>')[0]))
 assert payload[:len(b)]==b
 images=json.loads(s.split('<script id="fallback" type="application/json">')[1].split('</script>')[0])
-assert len(images)==44
+count=(r/'src'/'renderer.js').read_text(encoding='utf8').count("scene('")
+assert len(images)==count>=46
 for i,im in enumerate(images):
     raw=base64.b64decode(im.split(',')[1])
     assert raw[8:12]==b'WEBP' and raw==(r/'previews'/'fallback'/f'{i:02}.webp').read_bytes()
 assert not re.search(r'/\*(CSS|CONTROL|PAYLOAD|RENDERER|FALLBACK)\*/',s)
 assert not re.search('<(?:img|script)[^>]* src=',s)
+for file in ('LICENSE','LICENSES/CC-BY-NC-SA-4.0.txt'):
+    assert escape((r/file).read_text(encoding='utf8')) in s
+assert 'mailto:3851388433@qq.com' in s and 'GPL-3.0-only' in sw
 assert b[:4]==b'glTF' and len(b)==struct.unpack_from('<I',b,8)[0]
 length=struct.unpack_from('<I',b,12)[0]
 doc=json.loads(b[20:20+length])
 assert doc['asset']['version']=='2.0'
+assert 'CC BY-NC-SA 4.0' in doc['asset']['copyright'] and 'OpenStreetMap' in doc['asset']['copyright']
 assert len(doc['nodes'])==len(doc['meshes'])==42
 assert doc['materials'][0]['doubleSided']
 assert len(b)==28+length+doc['buffers'][0]['byteLength']

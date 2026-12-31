@@ -15,7 +15,8 @@ const fields=['x','y','z','a','e','w','h']
 const run=(w,h)=>{
  const home=w<h?{...scenes[0],x:-7,z:11,a:1.29,e:.92,w:117}:scenes[0]
  let prior=home,least=Infinity,nearest='',samples=0
- for(const k of route){
+ // Keep the 36-stop tour intact, then traverse all six direct west-campus links.
+ for(const k of [...route,14,45,44,14,44,45,14]){
   const end=k===0?home:scenes[k]
   for(let i=0;i<=100;i++){
    const o=flight(prior,end,fields,i/100)

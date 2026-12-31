@@ -104,7 +104,8 @@ class Model:
    nodes.append(dict(name=name,mesh=len(meshes)))
    meshes.append(dict(name=name,primitives=[dict(attributes=dict(POSITION=add(v,5126,'VEC3'),COLOR_0=add(co,5121,'VEC4',True)),material=0)]))
    print(name,len(v)//3)
-  g=dict(asset=dict(version='2.0',generator='STJZ / Queshi, relative layout study 09'),scene=0,scenes=[dict(nodes=list(range(len(nodes))))],nodes=nodes,meshes=meshes,accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(data))],materials=[dict(name='Porcelain and jade',doubleSided=True,pbrMetallicRoughness=dict(roughnessFactor=.87,metallicFactor=0))])
+  g=dict(asset=dict(version='2.0',generator='STJZ / Queshi, relative layout study 09',
+      copyright='Original model (c) Nu0TXer, CC BY-NC-SA 4.0 https://creativecommons.org/licenses/by-nc-sa/4.0/ | Map data (c) OpenStreetMap contributors, ODbL https://www.openstreetmap.org/copyright | https://github.com/Nu0TXer/stjz/blob/main/CREDITS.md'),scene=0,scenes=[dict(nodes=list(range(len(nodes))))],nodes=nodes,meshes=meshes,accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(data))],materials=[dict(name='Porcelain and jade',doubleSided=True,pbrMetallicRoughness=dict(roughnessFactor=.87,metallicFactor=0))])
   meta=json.dumps(g,separators=(',',':')).encode()
   meta+=b' '*(-len(meta)%4)
   payload=struct.pack('<4sII',b'glTF',2,28+len(meta)+len(data))+struct.pack('<I4s',len(meta),b'JSON')+meta+struct.pack('<I4s',len(data),b'BIN\0')+data
@@ -171,7 +172,7 @@ class Outline(BasePen):
    self._lineTo(tuple(a[k]*u**3+3*b[k]*u*u*t+3*c[k]*u*t*t+d[k]*t**3 for k in (0,1)))
  def _closePath(self):pass
 fontpath=Path(sys.argv[1]) if len(sys.argv)>1 else Path('C:/Windows/Fonts/NotoSerifSC-VF.ttf')
-def letters(text,x,y,z,h,col,step=1.11,*,emit=q):
+def letters(text,x,y,z,h,col,step=1.11,*,emit=q,band=9):
  ft=TTFont(fontpath,fontNumber=2 if fontpath.suffix.lower()=='.ttc' else -1)
  gs=ft.getGlyphSet(location={'wght':700} if 'fvar' in ft else None)
  cmap=ft.getBestCmap()
@@ -188,10 +189,10 @@ def letters(text,x,y,z,h,col,step=1.11,*,emit=q):
    cuts.sort();return cuts
   px=x+(k-(len(text)-1)*.5)*h*step
   def pt(X,Y):return px+(X-500)*h/1000,y+(Y-378)*h/1000,z
-  for dy in range(-96,902,9):
-   a=pairs(dy+.1);c=pairs(dy+8.9)
-   if len(a)!=len(c):a=c=pairs(dy+4.5)
-   for j in range(0,len(a)-1,2):emit(pt(a[j],dy),pt(a[j+1],dy),pt(c[j+1],dy+9),pt(c[j],dy+9),col)
+  for dy in range(-96,902,band):
+   a=pairs(dy+.1);c=pairs(dy+band-.1)
+   if len(a)!=len(c):a=c=pairs(dy+band*.5)
+   for j in range(0,len(a)-1,2):emit(pt(a[j],dy),pt(a[j+1],dy),pt(c[j+1],dy+band),pt(c[j],dy+band),col)
  ft.close()
 def tree(x,y,z,h):
  # Keep canopies clear of both curves of the track in plan view.
@@ -580,18 +581,7 @@ for z,y,Z,Y in ((285,4.54,271,13.91),):
    blob(x,h+1.49,v,.89,.94,.89,'#E1C99D',9,.012)
 b(335,9.02,268,22,9.78,6.1,'#c6bcaa')
 b(335,13.94,268,22,.16,6.12,pave)
-# Small structure immediately beside the upper landing, way 527767803.
-# Windows and the tiled eaves are inferred. No use or room label assigned.
-with m.at(344,13.91,262.93,.02):
- b(0,-3.82,0,7.3,7.68,4.98,'#B9AC96')
- b(0,2.18,0,6.81,4.36,4.54,ivory)
- for sign in (-1,1):
-  b(0,2.4,sign*2.296,5.62,2.26,.11,'#3F6665')
-  b(sign*3.421,2.4,0,.13,2.26,3.48,'#3F6665')
-  for j in (-1,0,1):b(j*1.44,2.4,sign*2.38,.1,2.32,.1,rail)
-  b(0,1.16,sign*2.38,5.84,.22,.4,white)
-  b(sign*3.13,2.23,2.31,.3,4.46,.32,'#865C43')
- roof(0,4.34,0,8.59,6.28,1.51,'#955E44')
+# The side room, canopy and wall follow the upper landing.
 for x in (324.61,345.39):
  if x>335:edge((x,13.95,270.9),(x,13.95,265.1),1.15,'#B8B0A5')
  for z in (272.5,276,279.5,283):
@@ -602,8 +592,10 @@ relief.lane(m,[(334,285.2,4.61),(333,291,4.64),(326,296,4.61)],14.6,'#919285',ba
 # Stone retaining wall and paved drive curving behind the inscription.
 # The side drive curves outside the entire planted island (527767804).
 drive=[(312,302,4.65),(305.13,285.6,7.34),(306.99,275.8,10.1),
-       (314.9,271.3,11.99),(320.6,268.8,13.22),(325.4,267.9,14.01)]
-relief.lane(m,drive,7.16,'#898C85',base=3.86,side=1.12)
+       (314.9,271.3,11.99),(320.6,268.8,13.22),(323.25,268.29,13.96),
+       (325.4,267.9,14.01)]
+# Ease into the narrower gap between the wall return and the stair post.
+relief.lane(m,drive,(7.16,7.16,7.16,7.16,6.79,4.01,4.14),'#898C85',base=3.86,side=1.12)
 relief.slope(m,[(324.3,271.2,13.84),(321.9,272.6,12.78),(316.2,275.1,11.45),
                 (312.4,278.7,9.47),(311.24,283.3,7.44)],
                [(324.3,285.2,5.93),(321.6,289.4,5.8),(318.3,289.1,5.56),
@@ -612,19 +604,13 @@ state=random.getstate()
 plate([(309.63,283.1),(311.41,276.4),(320.5,273.56),(324.47,271.4),
        (324.41,286.63),(322.4,290.22),(316.2,291.26),(311.12,290.26)],
       5.9,3.91,'#89A458','#918573')
-# A tiled side bay opposite the guard room, clear of the drive.
-with m.at(327.2,14.02,262.4):
- b(0,-3.1,0,5.93,6.19,4.71,'#B1A38D')
- for i in (-1,1):
-  for j in (-1,1):b(2.09*i,1.82,1.69*j,.35,3.73,.35,'#73563F')
- b(0,.66,0,4.72,1.31,3.77,'#DBC4A4')
- b(0,3.69,0,5.81,.32,4.72,'#624735')
- roof(0,3.82,0,6.4,5.16,1.41,'#775747')
+# Keep the landing open behind the stone. Neither side of the gate
+# projects into the drive.
 random.setstate(state)
 import main_gate
-main_gate.entrance(m)
+main_gate.entrance(m,letters)
 m.group('13 - Green terraces')
-main_gate.grade(m,relief.GATE,palm)
+main_gate.grade(m,relief.GATE,palm,blob)
 m.group('12 - Main gate')
 def stone(x,y,z):
  p=[(-10.6,0),(-10.3,2.7),(-8.64,5.47),(-6.1,6.89),(-1.6,8.12),(3.2,8.52),(6.94,7.99),(9.04,6.35),(10.4,4.12),(10.75,1.36),(10,0)]
@@ -675,13 +661,9 @@ m.group('12 - Main gate')
 for x in [323.1,347]:
  for i in range(7):
   b(x,4.33+.615*(i+1),284-i*2,1.42,1.23*(i+1),2.05,'#A19786')
-for x,z in ((286,274),(296,273),(319,276),(349.5,270),(354,267.4)):
+for x,z in ((286,274),(296,273),(319,276),(352.37,270),(355.2,267.4)):
  blob(x,9,z,4 if x==319 else 7,3.25 if x==319 else 7,3.1,'#588442',8,.23)
-for x,wd in [(288.5,25.6),(350.95,9.68)]:
- b(x,7.3,277,wd,4.4,1.3,'#e2dcca')
- for i in range(int(wd/2)+1):
-  b(x-wd*.5+i*2,9.65,277,.58,4,1.1,'#a6613e')
- roof(x,11.6,277,wd+2.4,3.2,.98,'#e0a147')
+main_gate.boundary(m)
 m.group('13 - Green terraces')
 for x,z in [(301,279),(286,282),(297,277),(349,276.6),(287,269),(352,269),(288,286)]:
  palm(x,4.28,z,R(19,28))
@@ -705,7 +687,10 @@ for x in range(216,303,13):
  if x not in (268,281):tree(x if x!=294 else 304,22.07,208 if x>=250 else 200,R(9,14))
 for z in (158,175,184,200):
  tree(363,22,z,R(6,9))
-for x,z in [(353,266),(355,252),(377,236),(405,198),(414,191),(470,156)]:
+# Narrow crown above the wall, clear of the low street and the gate.
+with m.at(353.25,4,265.62),m.scaled(.68,.9,.68):
+ tree(0,0,0,R(13,22))
+for x,z in [(355,252),(377,236),(405,198),(414,191),(470,156)]:
  tree(x,2.94 if x==470 else 4,z,R(13,22))
 for i in range(4):palm(263+6*i,4,313-i*2,R(12,17))
 for x,z in [(224,139),(239,139),(266,135),(274,133),(284,135),(402,169),(402,175)]:
@@ -758,11 +743,13 @@ relief.lane(m,[(219,204,22.19),(240,212,22.54),(241.7,213.7,22.565),(245,217,22.
                (246.1,219.75,22.21),(246.4,222.85,22.11),(247.9,225.35,21.67),
                (255.1,232.55,19.34),(256.5,233.95,19.17),(257.6,235.05,19.11)],4.8,base=18.1)
 
-way([(310.9,76.1),(315.25,69),(317.6,51),(321,34.6),(343,32.7),(351,38),(348,61)],3.56,relief.DECEMBER+.08)
+# The exact bend is inferred. Leave room for the rear window sills and
+# set the hedge outside the full width of the walk on the approach.
+way([(310.9,76.1),(315.25,69),(317.6,51),(320.1,32.78),(343,32.7),(351,38),(348,61)],3.56,relief.DECEMBER+.08)
 m.group('13 - Green terraces')
 for x,z,h in [(318.5,71.4,9),(316.4,42,11),(352.3,50,10),(351,64.1,9),(315.3,75.07,9)]:
  tree(x,relief.DECEMBER,z,h)
-for cx,cz,a in [(314.42,55,-.098),(352.17,54,-.12)]:
+for cx,cz,a in [(313.07,55,-.098),(352.17,54,-.12)]:
  with m.at(cx,relief.DECEMBER+.16,cz,a):
   b(0,.14,0,1.97,.37,17.2,'#B9BBA5')
   b(0,.73,0,1.76,1.18,17,'#608746')
@@ -816,7 +803,7 @@ for x in (296,):
 # Keep the hedges on the bank outside the bend, beyond the low court.
 for x,z,X,Z in [(249,231.9,266,247.9),(341.6,226,343.4,212),(336,238,342.5,226),
                 (326,204,346,204),(295,168,295,188),(363,224,371,221),
-                (381,150,384,152),(392.48,181,392.48,160)]:
+                (381,151,384,153),(392.48,181,392.48,160)]:
  planting(x,z,X,Z,19.16 if x==249 else 20.24 if x==336 else 21.41 if x==341.6 else 22.17,round(hypot(X-x,Z-z)*.35)+1,1.37)
 for x,z,X,Z in [(267,297,277,293),(289,278,302,277),(359,262,364,257),(393.8,228.34,397.94,224.95)]:
  planting(x,z,X,Z,4.71 if z==228.34 else 4.15,round(hypot(X-x,Z-z)*.44)+1,1.8,1)
@@ -951,7 +938,9 @@ state=random.getstate()
 for x,z,w,h in [(63,135,4,6),(54,160,2.7,4.2)]:
  blob(x,21,z,w,h,w*1.14,C(['#B1A698','#AD9C84','#978E7E']),8,.17)
 for x,y,z,h in [(50,18,134,14),(46,18,128,13),(56,18,168,9),(82.74,33,122.08,6),
-                (302.13,39.49,132.57,8.2),(301.67,42.08,120.75,10.8),(389,22,146,11),(394,22,136,10),
+                (302.13,39.49,132.57,8.2),(301.67,42.08,120.75,10.8),
+                # Estimated grass pockets on opposite sides of the dining stair.
+                (393.52,22,144.87,11),(393.6,22,129.38,10),
                 (302.67,35.49,137.41,8.85),(361.5,22,158,11),(362,22,186,9),
                 (283,29,139,10),(220,22,161,8),(131,18,198,8)]:
  tree(x,y,z,h)

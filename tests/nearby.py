@@ -16,11 +16,13 @@ with sync_playwright() as pw:
         for w,h in [(1440,900),(390,844),(320,568),(844,390),(900,600)]:
             page.set_viewport_size(dict(width=w,height=h))
             page.wait_for_timeout(120)
-            for parent,detail in [(16,39),(16,40),(2,41),(17,42),(30,43)]:
+            for parent,detail in [(16,39),(16,40),(2,41),(17,42),(30,43),(14,45),(14,44)]:
                 page.evaluate("i=>go(i)",parent)
                 group = page.locator('#levels')
                 assert group.is_visible()
-                index = 2 if detail==40 else 1
+                index = 2 if detail in (40,44) else 1
+                if parent==14:
+                    assert group.locator('button:visible').all_text_contents()==['西校区','临湖楼','绍唐楼']
                 group.locator('button:visible').nth(index).click(timeout=3500)
                 assert page.evaluate("""k=>{
                     const rect=el('levels').getBoundingClientRect()
@@ -34,6 +36,16 @@ with sync_playwright() as pw:
                 if disabled:
                     page.evaluate("el('flat').decode()")
                     assert page.evaluate("el('flat').src===images[loc]")
+                elif detail in (44,45):
+                    assert page.evaluate("""k=>{
+                        const key=shareCode()
+                        history.replaceState(null,'',key)
+                        go(0)
+                        const restored=readView()
+                        sync();draw()
+                        return restored && loc===k && o.id===scenes[k].id &&
+                          shareCode()===key && !g.gl.getError()
+                    }""",detail)
                 elif detail==42:
                     if w==1440:
                         # The rock inscription shares the parent terrace mesh.
@@ -65,6 +77,12 @@ with sync_playwright() as pw:
                     page.evaluate("key=>{location.hash=key}",code)
                     page.wait_for_function("key=>shareCode()===key",arg=code)
                     assert page.evaluate("o.id===scenes[loc].id && !g.gl.getError()")
+                if parent==14:
+                    group.locator('button:visible').nth(3-index).click(timeout=3500)
+                    assert page.evaluate('loc')==(44 if detail==45 else 45)
+                    if disabled:
+                        page.evaluate("el('flat').decode()")
+                        assert page.evaluate("el('flat').src===images[loc]")
                 group.locator('button:visible').first.click(timeout=3500)
                 assert page.evaluate("k=>loc===k&&o.id===scenes[k].id",parent)
             print(w,h,'posters' if disabled else 'WebGL','passed',flush=True)

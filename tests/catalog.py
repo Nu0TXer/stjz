@@ -14,17 +14,17 @@ with sync_playwright() as p:
     tab=b.new_page(offline=True,viewport={'width':390,'height':844})
     errors=listen(tab)
     start_links=[]
-    series=[('compare',32),('access',10),('coast',10),('track',9),('gym',5),('hillside',5)]
+    series=[('compare',32),('access',10),('coast',10),('track',9),('gym',5),('hillside',5),('west',5)]
     for folder,count in series:
         tab.goto((preview/folder/'index.html').as_uri())
         choices=tab.locator('nav button')
         assert choices.count()==count
         for idx,button in enumerate(choices.all(),1):
             button.click()
-            if folder in ('access','coast','track','gym','hillside'):
+            if folder in ('access','coast','track','gym','hillside','west'):
                 assert tab.url.endswith(f'#{idx:02}'), (folder,idx,tab.url)
                 assert tab.locator('h2').inner_text()==button.inner_text()
-                if folder in ('coast','track','gym','hillside'):
+                if folder in ('coast','track','gym','hillside','west'):
                     start_links.append(tab.locator('#explore').evaluate('a=>a.href'))
                 for side,selector in [('before','#left'),('after','#right')]:
                     assert tab.locator(selector).get_attribute('src')==f'{side}-{idx:02}.webp'
@@ -36,7 +36,7 @@ with sync_playwright() as p:
         assert slider.input_value()=='100'
         slider.press('Home')
         assert slider.input_value()=='0'
-        if folder in ('track','gym','hillside'):
+        if folder in ('track','gym','hillside','west'):
             for w,h in ((320,568),(390,844),(1440,900)):
                 tab.set_viewport_size({'width':w,'height':h})
                 assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -80,7 +80,7 @@ with sync_playwright() as p:
             if w==390:
                 start_links.append(card.locator('a').evaluate('a=>a.href'))
     # The comparison images also act as bookmarks into the free camera.
-    assert len(set(start_links))==10+9+5+5+grade_count
+    assert len(set(start_links))==10+9+5+5+5+grade_count
     for link in start_links:
         tab.goto(link)
         tab.wait_for_function('!!g && !flat && loc===0')
@@ -90,6 +90,24 @@ with sync_playwright() as p:
         assert tab.evaluate('v=>Math.hypot(o.x-v[0],o.z-v[2])>.001 && !travel',expect)
     assert not errors,errors
     print(f'{len(start_links)} offline free camera bookmarks opened and panned.')
+    # Close-ups in the field notes must decode and open offline at the
+    # documented position, including the custom camera for the mural.
+    notes=(ROOT/'docs'/'校门与东区.md').read_text('utf8')
+    views=notes.split('](../dist/index.html#v3/')[1:]
+    assert len(views)==2
+    for view in views:
+        code=view.split(')',1)[0]
+        preset,lighting,*pose=map(float,code.split(','))
+        tab.goto((ROOT/'dist/index.html').as_uri()+'#v3/'+code)
+        tab.wait_for_function('v=>!!g&&!flat&&loc===v[0]&&!travel&&fields.every((k,i)=>Math.abs(o[k]-v[i+1])<.00001)',
+                              arg=[preset,*pose],timeout=4500)
+    assert tab.evaluate("""async url=>{
+        const im = new Image()
+        im.src = url
+        await im.decode()
+        return im.naturalWidth===1120 && im.naturalHeight===700
+    }""",(preview/'court-mural.webp').as_uri())
+    assert not errors,errors
     cells=''.join(f'<img src="stop{i:02}.jpg">' for i in range(len(tour['route'])))
     sheet=out/'tour.html'
     sheet.write_text('<style>body{display:grid;grid-template-columns:repeat(6,480px);'

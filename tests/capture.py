@@ -16,6 +16,8 @@ with serve() as url, sync_playwright() as p:
     assert tab.evaluate('!!g && !flat')
     tab.screenshot(path=out/'desktop.png')
     views=tab.evaluate('scenes')
+    declared=(ROOT/'src/renderer.js').read_text(encoding='utf8').count("scene('")
+    assert len(views)==declared>=46, 'Rebuild the viewer before capturing new cameras'
     (out/'cameras.json').write_text(json.dumps(views,ensure_ascii=False,indent=2),'utf8')
     for k in range(len(views)+4):
         i=k if k<len(views) else 0

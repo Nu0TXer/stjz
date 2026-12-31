@@ -3,6 +3,8 @@ import json,hashlib,zipfile,tempfile,re
 from playwright.sync_api import sync_playwright
 from common import ROOT,browser,listen
 delivery=ROOT/'delivery'
+cameras=json.loads((ROOT/'previews/cameras.json').read_text(encoding='utf8'))
+assert len(cameras)>=46
 (ROOT/'work').mkdir(exist_ok=True)
 targets=(delivery/'SHA256SUMS.txt').read_text().splitlines()
 assert len(targets)==2
@@ -13,9 +15,11 @@ for line in targets:
   assert z.testzip() is None
   assert not any(f.startswith(('work/','private/','.git/','delivery/')) for f in z.namelist())
   if name=='stjz-project.zip':
-   for required in ('src/exercise.py','src/third_hill.py','previews/exercise/index.html','src/third_terrace.py','previews/exercise/third-court.webp',
+   for required in ('LICENSE','LICENSES/CC-BY-NC-SA-4.0.txt','CREDITS.md','docs/校园图集.md','docs/开发与维护.md',
+                    'src/exercise.py','src/third_hill.py','previews/exercise/index.html','src/third_terrace.py','previews/exercise/third-court.webp',
                     'previews/exercise/third-lane.webp','previews/exercise/third-door.webp',
-                    'src/square_hill.py','src/high_walk.py','src/motto_bank.py','previews/hillside/index.html','previews/exercise/third-hill.webp','tests/exercise.py','tests/court_views.py','docs/公告栏与单双杠.md',
+                    'src/shaotang.py','previews/west/index.html','src/square_hill.py','src/high_walk.py','src/motto_bank.py','previews/hillside/index.html','previews/exercise/third-hill.webp','tests/exercise.py','tests/court_views.py','docs/公告栏与单双杠.md',
+                    'tests/court_wall.py','tests/east_roofs.py','docs/校门与东区.md','previews/court-mural.webp',
                     'src/gym_court.py','src/main_gate.py','docs/一教与体艺馆.md','previews/gym/index.html',
                     'tests/gym_walk.py','tests/gate_walk.py','tests/west_walk.py','src/forecourt.py','tests/forecourt.py','tests/library_walk.py',
                     'docs/球场到守素亭.md','docs/观海平台近景.md',
@@ -33,10 +37,16 @@ for line in targets:
     assert name in z.namelist()
    offline=z.read('README.offline.md').decode('utf8')
    paths=re.findall(r'!\[[^\]]+\]\(([^)]+)\)',offline)
-   assert len(paths)==len(set(paths))==50
+   expected=re.findall(r'!\[[^\]]+\]\(([^)]+)\)', (ROOT/'README.md').read_text(encoding='utf8'))
+   assert len(paths)==len(set(paths))==len(expected)>=9
+   assert paths==[url.split('/stjz/')[1].split('?')[0] for url in expected]
+   assert '](dist/index.html#v3/' in offline and '](docs/校园图集.md)' in offline
+   for name in ('LICENSE','LICENSES/CC-BY-NC-SA-4.0.txt','CREDITS.md'):
+    assert z.read(name)==(ROOT/name).read_bytes()
    for path in paths:
     assert path.startswith('previews/') and z.read(path)==(ROOT/path).read_bytes(),path
-   for idx in range(44):
+   assert json.loads(z.read('previews/cameras.json'))==cameras
+   for idx in range(len(cameras)):
     for folder in ('previews','previews/fallback'):
      path=f'{folder}/{idx:02}.webp'
      assert z.read(path)==(ROOT/path).read_bytes(),path
@@ -45,7 +55,7 @@ for line in targets:
     assert z.read(file)==(ROOT/file).read_bytes()
    for idx in range(1,6):
     for side in ('before','after'):
-     for gallery in ('gym','terraces','hillside'):
+     for gallery in ('gym','terraces','hillside','west'):
       filename=f'previews/{gallery}/{side}-{idx:02}.webp'
       assert z.read(filename)==(ROOT/filename).read_bytes(),filename
    for idx in range(1,10):
@@ -68,16 +78,33 @@ for line in targets:
      t.locator('#courtViews a').nth(3).click()
      assert t.locator('#caption').inner_text()=='三教 · 二楼平台'
      assert t.title()=='海关顶41号 · 汕头市金山中学'
-     for scene,label in [(4, '第一教学楼'), (16, '体艺馆'), (6, '仲和堂'), (7, '景观天桥'), (8, '运动场'), (25, '百步梯'), (30, '春涛园'), (17, '观海平台'),
-                         (31, '书锐天象厅'), (32, '旗杆'), (33, '校门侧坡'), (34, '仲和堂前坡道'),
-                         (35, '硕洞'), (36, '克伦科教楼'), (37, '饶园'), (38, '翘苑'),
-                         (39, '游泳馆'), (40, '体艺馆二楼'), (41, '学术报告厅'), (42, '梦之谷'), (43, '日晷')]:
+     checks=[(4, '第一教学楼'), (16, '体艺馆'), (6, '仲和堂'), (7, '景观天桥'), (8, '运动场'),
+             (25, '百步梯'), (30, '春涛园'), (17, '观海平台'),
+             (31, '书锐天象厅'), (32, '旗杆'), (33, '校门侧坡'), (34, '仲和堂前坡道'),
+             (35, '硕洞'), (36, '克伦科教楼'), (37, '饶园'), (38, '翘苑'),
+             (39, '游泳馆'), (40, '体艺馆二楼'), (41, '学术报告厅'), (42, '梦之谷'), (43, '日晷'),
+             (44, '绍唐楼'), (45, '西区临湖楼')]
+     for scene,label in checks:
       t.locator('#all').click()
       t.locator('#menu').get_by_role('button',name=label,exact=True).click()
       t.wait_for_function('i=>loc===i && !travel && !queued',arg=scene)
       assert t.locator('#caption').inner_text()==label
      stats=json.loads((ROOT/'docs'/'stats.json').read_text('utf8'))
-     assert t.evaluate('scenes.length===44 && g.stats.triangles')==stats['runs'][0]['initial']['triangles']
+     assert t.evaluate('scenes')==cameras
+     assert t.evaluate('g.stats.triangles')==stats['runs'][0]['initial']['triangles']
      assert not errors,errors
-     print('pages archive SHA-256, offline WebGL and 21 campus views passed')
      b.close()
+     # Only the fallback path instantiates the poster array.
+     b=browser(p,disable=True)
+     t=b.new_page(offline=True,reduced_motion='reduce')
+     errors=listen(t)
+     t.goto((Path(temp)/'index.html').as_uri())
+     t.wait_for_function('flat && !!images')
+     assert t.evaluate('images.length')==len(cameras)
+     for scene,label in checks[-2:]:
+      t.locator('#all').click()
+      t.locator('#menu').get_by_role('button',name=label,exact=True).click()
+      t.wait_for_function("i=>loc===i && el('flat').src===images[i] && el('flat').complete && el('flat').naturalWidth===960",arg=scene)
+     assert not errors,errors
+     b.close()
+     print('pages archive SHA-256, offline WebGL, west posters and',len(checks),'campus views passed')

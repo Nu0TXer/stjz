@@ -47,7 +47,7 @@ with serve() as url, sync_playwright() as p:
         print('menu',w,h,issues if any(issues) else 'ok',flush=True)
         assert not any(issues), (w,h,issues)
         tab.locator('#all').click()
-    for k in range(44):
+    for k in range(tab.evaluate('scenes.length')):
         tab.locator('#all').click()
         tab.locator('#menu').get_by_role('button',name=tab.evaluate('i=>scenes[i].name',k),exact=True).click()
         tab.wait_for_function('i=>loc===i&&!travel',arg=k)
@@ -61,7 +61,7 @@ with serve() as url, sync_playwright() as p:
           history.replaceState(null,'',location.pathname)
           return ok
         }""",key), k
-        if k in (0,39,40,41,42):
+        if k in (0,39,40,41,42,44,45):
             # A restored room URL must isolate exactly that group. Switching to
             # an exterior view must immediately restore only the campus mesh.
             draws=tab.evaluate('''()=>{
@@ -81,9 +81,9 @@ with serve() as url, sync_playwright() as p:
             else:
                 assert draws and all(row==expected for row in draws),(k,draws,expected)
             assert tab.evaluate('g.gl.getError()===0'),k
-        if k not in (2,3,4,11,12,13,14,16,17,18,19,20,22,23,24,25,26,27,28,29,30,31,32,35,36,37,38,39,40,41):continue
+        if k not in (2,3,4,11,12,13,14,16,17,18,19,20,22,23,24,25,26,27,28,29,30,31,32,35,36,37,38,39,40,41,44,45):continue
         ids=tab.evaluate("""()=>{
-          const wanted=scenes[loc].id, ids=[]
+          const wanted=scenes[loc===45?14:loc].id, ids=[]
           const targets=[[.5,.5],[.46,.47],[.56,.54],[.52,.61],[.4,.4],[.6,.6]]
           if(loc===32){
             // The poles are thinner than the distance between screen probes.
@@ -94,13 +94,24 @@ with serve() as url, sync_playwright() as p:
           for(const [u,v] of targets){
             const id=g.draw(o,land.width,land.height,mode,false,[Math.floor(u*land.width),Math.floor(v*land.height)])
             ids.push(id)
-            if(id===wanted)break
+            if(id===wanted){
+              // Inspect a real pixel. The staff building can be picked from
+              // free view; the lakeside dorm shares group 14 with the campus.
+              if(loc===44||loc===45){
+                if(loc===44)releasePreset()
+                pick((Math.floor(u*land.width)+.5)*innerWidth/land.width,
+                     (land.height-Math.floor(v*land.height)-.5)*innerHeight/land.height)
+              }
+              break
+            }
           }
           draw()
           return [wanted,...ids]
         }""")
         print('pick',k,ids,flush=True)
         assert ids[0] in ids[1:],(k,ids)
+        if k in (44,45):
+            assert tab.evaluate('loc')==k,('west building pick',k)
     # Keep the new views usable on a narrow portrait display.
     tab.set_viewport_size({'width':390,'height':844})
     for k, name, field in [(25, '百步梯', '梯段与名称推定'), (30, '春涛园', '园址推定'),
@@ -110,7 +121,8 @@ with serve() as url, sync_playwright() as p:
                            (37, '饶园', '塑像为意绘'), (38, '翘苑', '塑像为意绘'),
                            (39, '游泳馆', '泳道推绘'), (40, '体艺馆二楼', '左侧舞台'),
                            (41, '学术报告厅', '座席推绘'), (42, '梦之谷', '石形与植被推绘'),
-                           (43, '日晷', '形制推定')]:
+                           (43, '日晷', '形制推定'), (44, '绍唐楼', '教师公寓 · 位置推定'),
+                           (45, '西区临湖楼', 'K 栋候选 · 楼号待核')]:
         tab.locator('#all').click()
         tab.locator('#menu').get_by_role('button',name=name,exact=True).click()
         tab.wait_for_function('i=>loc===i&&!travel&&!queued',arg=k)

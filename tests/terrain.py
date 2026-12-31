@@ -63,7 +63,7 @@ ROUTES.update(
                  (49.3,54,17.23),(50.1,71.5,17.23),(40.5,86,17.23),(18.5,94.1,17.23)]),
     GATE_STEPS=(12, [(335,285,4.54),(335,271,13.91,15),(335,268.2,14.02)]),
     DRIVE=(12, [(312,302,4.65),(305.13,285.6,7.34),(306.99,275.8,10.1),
-                (314.9,271.3,11.99),(320.6,268.8,13.22),(325.4,267.9,14.01),(335,268.2,14.02)]),
+                (314.9,271.3,11.99),(320.6,268.8,13.22),(323.25,268.29,13.96),(325.4,267.9,14.01),(335,268.2,14.02)]),
     APRON=(1, [(396, 207, 24.58), (403, 205, 24.59), (411, 204, 24.6)]),
     BRIDGE=(7, BRIDGE),
     APRON_TRACK=(1,[(471.13,207.93,3.54),(473.1,209.9,3.54),(476.965,213.765,3.63)]),
@@ -113,7 +113,7 @@ ROUTES.update(
     DORM_FRONT=(1,[(x,z,60.16) for x,z in high_walk.FRONT]),
     DORM_YARD=(1,[(343.17,58.17,60.14),(348,58.68,60.15),(348,61,60.16)]),
     DORM_LOOP=(1,[(x,z,60.16) for x,z in [(310.9,76.1),(315.25,69),(317.6,51),
-                 (321,34.6),(343,32.7),(351,38),(348,61)]]),
+                 (320.1,32.78),(343,32.7),(351,38),(348,61)]]),
     MAY_ENTRY=(1,[(103.64,116.42,33.29),(103.64,119.04,33.39),(105.7,121,33.39),
                   (110,120,33.29),(113.8,120,33.29),(114.54,120,33.13),(116.9,105.3,33.13),
                   (128.6,105.3,33.13),(128.6,102.97,33.16),(128.6,102.52,33.31),(128.6,101.51,33.33)]),
@@ -387,6 +387,52 @@ def check_crossing(surface):
     print(f'Bridge clearance {(soffit-water).min():.3f} on {len(samples)} samples')
 
 
+def check_walk_edges(model):
+    """Check the estimated path widths in drawing units on the final mesh."""
+    # Leave room for stair rails. Use the same three probes per tread as the
+    # centreline profile, including the change in grade on the upper turn.
+    plants = Surface(model, (13,))
+    count = 0
+    for name, width in [('THIRD', 1.55), ('EAST', 1.63), ('EAST_LINK', 1.56),
+                        ('EAST_STEPS', 1.05)]:
+        _, path = ROUTES[name]
+        for a, b in zip(path, path[1:]):
+            dx, dz = np.subtract(a[:2], b[:2])
+            normal = np.array([-dz, dx]) / hypot(dx, dz)
+            pts, _ = sample(a, b)
+            for offset in np.linspace(-width, width, 11):
+                p = pts[:, :2] + normal * offset
+                _, hits = plants.hits(p)
+                dy = hits - pts[:, 2, None]
+                bad = ((dy > .10) & (dy < 3.5)).any(1)
+                assert not bad.any(), ('planting on dining walk', name, p[bad][:2])
+                count += len(p)
+    print('Dining paths:', count, 'planting clearance checks')
+
+    # Reach to within 0.02 of the edges of the 3.56-wide path. Both the
+    # pavement and its supporting bench must exist around the rear corner.
+    loop = Surface(model, (1, 13, 26))
+    group, path = ROUTES['DORM_LOOP']
+    count = 0
+    for a, b in zip(path, path[1:]):
+        dx, dz = np.subtract(a[:2], b[:2])
+        length = hypot(dx, dz)
+        normal = np.array([-dz, dx]) / length
+        p = np.linspace(a[:2], b[:2], 1 + int(length * 25))
+        for offset in np.linspace(-1.76, 1.76, 19):
+            probes = p + normal * offset
+            groups, hits = loop.hits(probes)
+            ground = hits[:, groups == group]
+            for level in (relief.DECEMBER, a[2]):
+                solid = np.isclose(ground, level, atol=.04).any(1)
+                assert solid.all(), ('December Ninth lane', level, probes[~solid][:2])
+            dy = hits[:, groups != group] - a[2]
+            bad = ((dy > .16) & (dy < 3.5)).any(1)
+            assert not bad.any(), ('December Ninth corner', probes[bad][:2])
+            count += len(p)
+    print('December Ninth lane:', count, 'terrace and clearance checks')
+
+
 def check(model, vegetation=False):
     surface = Surface(model)
     plants = Surface(model, (13,)) if vegetation else None
@@ -446,6 +492,7 @@ def check(model, vegetation=False):
         print(f'{name:10s} {count:4d} rays')
     print(f'{len(ROUTES)} routes, {total} samples, {failed} failed intervals')
     assert not failed, 'See the drawing-coordinate intervals above'
+    check_walk_edges(model)
     check_grades(surface)
     check_crossing(surface)
     check_court_and_pond(surface)

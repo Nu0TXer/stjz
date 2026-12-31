@@ -42,7 +42,8 @@ def read_views():
         if len(fields) != 8 or not all(map(math.isfinite, fields)):
             raise ValueError(f'Invalid camera for {name}')
         presets.append((name, *fields))
-    if len(presets) != 44 or [p[1] for p in presets[-5:]] != [40, 41, 42, -6, -7]:
+    if (len(presets) != js.count("scene('") or
+            [p[1] for p in presets[39:46]] != [40, 41, 42, -6, -7, 19, -8]):
         raise ValueError('Incomplete camera presets. Check the scene declarations.')
     return presets
 
@@ -109,6 +110,9 @@ def setup_scene(sc):
 
 
 def add_cameras(sc, presets):
+    sc['original_art'] = 'Nu0TXer · CC BY-NC-SA 4.0 · https://creativecommons.org/licenses/by-nc-sa/4.0/'
+    sc['map_data'] = '© OpenStreetMap contributors · ODbL · https://www.openstreetmap.org/copyright'
+    sc['credits'] = 'https://github.com/Nu0TXer/stjz/blob/main/CREDITS.md'
     # Match the desktop framing in renderer.js camera(), including the small
     # vertical offset. glTF Y-up becomes Blender Z-up via (X,Y,Z) -> (X,-Z,Y).
     views = bpy.data.collections.new('Views')

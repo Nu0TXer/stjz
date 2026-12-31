@@ -564,7 +564,22 @@ def _third(m, letters):
                     _panel(m,3.58*j+(i%2)*1.26,-1.48-i*1.45,.081,.07,1.31,'#9F988A')
             box(0,-.12,.1,17.66,.37,.73,STONE)
 
-def _forecourt(m):
+def _stair_knot(m):
+    """Red diamond markers above the hedge. Small lettering is unresolved."""
+    red = '#BD3031'
+    m.box(0,.65,-.05,.085,1.4,.08,'#86352A')
+    for x in (-.115,.115):
+        m.box(x,.72,0,.108,.62,.036,red)
+    ring = [(0,.8),(.57,1.37),(0,1.94),(-.57,1.37)]
+    for i,(x,y) in enumerate(ring):
+        u,v=ring[i-1]
+        m.quad((u,v,-.02),(x,y,-.02),(x,y,.048),(u,v,.048),'#8C272B')
+    m.quad(*[(x,y,.048) for x,y in ring],red)
+    m.quad(*[(x,y,-.02) for x,y in reversed(ring)],red)
+    m.quad((0,.965,.06),(.405,1.37,.06),(0,1.775,.06),(-.405,1.37,.06),'#F6CB69')
+
+
+def _forecourt(m, letters=None):
     """Upper walk, flag stair and two side branches, in plan coordinates.
 
     Old ways 527044139–143 and 527767731 locate the landings. Rise, number
@@ -612,6 +627,11 @@ def _forecourt(m):
                         box(side+.52*s,(h+21.82)/2,dz,.97,h-21.82,run/8+.015,'#B1A993')
                         box(side+.53*s,h+.21,dz,.92,.68,run/8+.05,
                             ('#628044','#73904C','#62854A')[i%3])
+                        # Both photos show ornaments along the upper hedge.
+                        # Spacing inferred. Keep the lower flag relief clear.
+                        if top==upper and i%2:
+                            with m.at(side+.72*s,h,dz,-s*.17):
+                                _stair_knot(m)
     # Main landing extends past the gables. The former upper shoulder
     # coincided with the facade and omitted the entire cross walk.
     seat(342,362.25,138.1,151.97,upper)
@@ -688,40 +708,84 @@ def _forecourt(m):
     for a,b in [(316.9,327.1),(332,340.9)]:
         box((a+b)/2,upper+.15,140.91,b-a,.31,.82,'#C3B8A5')
         box((a+b)/2,upper+.52,140.91,b-a-.19,.52,.71,'#67904F')
-    # The April 2026 images show painted athletic figures below the
-    # cross walk. Evoke the colours with original geometric silhouettes.
-    _court_wall(m)
+    _court_wall(m, letters)
     for i in range(14):
         box(315.84+1.98*i,32.34,148.56,.054,5.64,.07,'#A49B8C')
     for j in range(6):
         box(328.77,30.04+j*.9,148.56,26.42,.046,.08,'#9F968B')
 
 
-def _court_wall(m):
-    # All artwork is flush to the wall, above the paved apron.
+def _paint(m, letters, text, y, z, size, color, spacing):
+    """Merge adjacent scan strips on long strokes before scaling to the wall."""
+    if not letters:
+        return
+    strips,ends=[],{}
+    def key(a,b):
+        return round(a[1],5),round(a[0],2),round(b[0],2)
+    def collect(a,b,c,d,_):
+        strip=ends.pop(key(a,b),None)
+        if strip:
+            p,q,r,s=strip
+            t=(a[1]-p[1])/(d[1]-p[1])
+            if max(abs(p[0]+t*(d[0]-p[0])-s[0]),
+                   abs(q[0]+t*(c[0]-q[0])-r[0])) < .008:
+                strip[2:]=c,d
+                ends[key(d,c)]=strip
+                return
+        strip=[a,b,c,d]
+        strips.append(strip)
+        ends[key(d,c)]=strip
+    letters(text,0,0,0,1,color,step=spacing,emit=collect)
+    for strip in strips:
+        m.quad(*[(x*size,y+v*size,z) for x,v,_ in strip],color)
+
+
+def _court_wall(m, letters=None):
+    # Seen from the courts in both school galleries. Only the lasting
+    # inscriptions belong here, not the changing slogans on the building.
+    # https://mp.weixin.qq.com/s/bZ3r8hjYoD-xw9dqpO-sZg (June 2025)
+    # https://mp.weixin.qq.com/s/ZbXhWfmxjHr13SdWnaKzBw (May 2026)
     with m.at(328.78,30.11,148.68):
-        m.box(0,2.16,0,25.84,4.35,.11,'#D6D6B9')
+        m.box(0,2.16,0,25.84,4.35,.11,'#EAE7D6')
         def face(points,z,c):
             m.quad(*[(x,y,z) for x,y in points],c)
-        face([(-12.9,0),(-10.6,4.29),(12.9,3.98),(12.9,0)],.07,'#6AB4AD')
-        face([(-12.9,0),(-12.9,.61),(12.9,2.47),(12.9,0)],.078,'#8FC7C1')
-        face([(-12.9,0),(-12.9,1.38),(10.6,.22),(11.87,0)],.086,'#A6CABB')
-        for i,x in enumerate((-10.51,-6.46,-2.35,2.31,6.51,10.57)):
-            with m.at(x,.37,.104):
-                c=('#EBBE65','#D68858','#628D9D','#F0D075','#7289A2','#E8A754')[i]
-                reach=.33*(i%3)
-                def limb(a,b,w,d):
-                    m.beam((*a,.0),(*b,.0),w,c,6,d)
-                limb((.21,2.37),(-.24,1.37),.29,.205)
-                m.beam((.46,2.86,-.08),(.46,2.86,.046),.277,c,10)
-                for knee,foot in [((.65,1.),(1.2-reach,.06)),
-                                   ((-.89,.54+reach),(-1.64,.77+reach))]:
-                    limb((-.24,1.42),knee,.191,.134)
-                    limb(knee,foot,.135,.072)
-                for elbow,hand in [((.83,1.88), (1.34,2.47+reach)),
-                                   ((-.61,2.29+reach),(-1.22,1.71+reach))]:
-                    limb((.16,2.37),elbow,.128,.104)
-                    limb(elbow,hand,.104,.054)
+        # Original painted silhouettes and stepped colour blocks frame the
+        # lettering. All strokes lie in the wall plane, facing the court (+Z).
+        face([(-12.88,0),(12.88,0),(12.25,4.25),(-11.85,4.25)],.07,'#6ABDC4')
+        face([(-10.1,0),(11.2,0),(7.7,4.25),(-8.1,4.25)],.081,'#AFE1DB')
+        face([(-6.2,.26),(4.91,.26),(6.2,4.05),(-4.91,4.05)],.09,'#54B6C1')
+        for sign in (-1,1):
+            for i,c in enumerate(('#DE5742','#F18C42','#3EA78C')):
+                x=sign*(4.73+.81*i)
+                h=(.23+i*.42) if sign>0 else (3.73-i*.42)
+                face([(x-1.28,h),(x+1.56,h),(x+1.71,h+.36),(x-1.13,h+.36)],.10,c)
+        def dot(x,y,r,z,color):
+            for i in range(12):
+                a,b=i*pi/6,(i+1)*pi/6
+                m.tri((x,y,z),(x+r*cos(a),y+r*sin(a),z),(x+r*cos(b),y+r*sin(b),z),color)
+        for sign,c in ((-1,'#235E86'),(1,'#FFCB50')):
+            with m.at(sign*10.76,.33,.12):
+                dot(.16,2.79,.245,0,c)
+                for i,(a,b,r) in enumerate((
+                    ((-.23,1.15),(.16,2.42),.22),((.09,2.22),(-.65,2.53),.107),
+                    ((-.65,2.53),(-1,3.22),.095),((.09,2.22),(.72,2.54),.107),
+                    ((.72,2.54),(1.21,3.39 if sign>0 else 2.13),.092),
+                    ((-.23,1.2),(.58,.91),.151),((.58,.91),(1.13,.18),.105),
+                    ((-.23,1.2),(-.81,.52),.136),((-.81,.52),(-1.49,.86),.102))):
+                    dx,dy=b[0]-a[0],b[1]-a[1]
+                    k=r/(dx*dx+dy*dy)**.5
+                    face([(x+dy*k*s,y-dx*k*s) for (x,y),s in
+                          ((a,1),(b,1),(b,-1),(a,-1))],.002*i,c)
+        dot(8.23,3.43,.42,.125,'#268993')
+        dot(8.12,3.55,.15,.138,'#CEEAE4')
+        for sign in (-1,1):
+            face([(8,1.61),(8+sign*.8,1.89),(8+sign*.8,2.49),(8,2.21)],.127,
+                 '#416EAC' if sign<0 else '#FDF4DA')
+        _paint(m,letters,'一起向未来',2.15,.14,1.69,'#FFD047',1.12)
+        # Red fascia on the existing guardrail, outside the walking surface.
+        m.box(0,5.96,-.12,23.87,1.24,.14,'#BC3542')
+        _paint(m,letters,'富强民主文明和谐自由平等公正法治爱国敬业诚信友善',
+               5.96,-.031,.747,'#FFFAE9',1.235)
 
 
 def _dining(m):
@@ -870,6 +934,6 @@ def build(m, block, tree, steps, letters=None):
     from relief import THIRD_BASE
     with m.at(352, THIRD_BASE, 126):
         _third(m, letters)
-    _forecourt(m)
+    _forecourt(m, letters)
     m.group('24 - Dining halls / waterside')
     _dining(m)

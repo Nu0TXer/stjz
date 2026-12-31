@@ -40,6 +40,8 @@ with sync_playwright() as pw:
             entries.nth(i).click()
             page.evaluate("el('#preview').decode()")
             assert page.locator('h2').inner_text()==feature['name']
+            if feature['way']==527044114:
+                assert page.locator('#open').get_attribute('href').startswith('../dist/index.html#v3/44,1,')
             if feature['way']==527044116:
                 assert feature['name']=='克伦科教楼' and feature['picture']=='36'
                 assert '学生活动中心' in page.locator('#note').inner_text()

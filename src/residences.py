@@ -36,6 +36,10 @@ SAND = '#E9D8BC'
 TILE = '#BD6D50'
 GOLD = '#DC9E4A'
 RAIL = '#586669'
+# June 2025 image, in historical way order. Colour changes need not be changes
+# of material. 99 has a darker short return, modelled separately.
+ROOFS = {95:'#E6C1A5', 96:'#E0BCA4', 97:'#B46D52',
+         98:'#858A85', 99:'#CABFB0'}
 
 # Height above the drawing datum, storeys, parapet, sides with open galleries.
 # Way 527044099 carries a historical building:levels=6 tag.
@@ -103,15 +107,67 @@ def _front(m, key, edge, length):
     elif key == 107:
         for i in range(bays+1):
             b((i-bays/2)*bay,top/2,.19,.44,top,.47,WHITE)
-    # Small tiled returns at each end of the two peach blocks.
-    if key in (95,96) and edge in (0,4):
-        r = length*.45
-        m.quad((-r,top+.91,.25),(r,top+.91,.25),
-               (r,top+1.95,-2.19),(-r,top+1.95,-2.19),TILE)
-        for sign in (-1,1):
-            m.tri((sign*r,top+.91,.25),(sign*r,top+1.95,-2.19),
-                  (sign*r,top+.91,-2.19),SAND)
-        b(0,top+1.95,-2.19,2*r+.17,.19,.27,'#D99C7B')
+
+
+def _roof_grille(m, width, depth, count):
+    """White bands and open slots visible from above. Pitch is inferred."""
+    b = m.box
+    for s in (-1,1):
+        x = s*(width/2-.16)
+        b(x,1.88,-depth/2,.32,.34,depth,WHITE)
+        for z in (-.36,-depth+.36):
+            b(x,.86,z,.29,1.72,.32,STONE)
+    for j in range(count):
+        z = -.22-j*(depth-.44)/(count-1)
+        b(0,2.18,z,width,.27,.39,WHITE)
+
+
+def _east_end(m, key, edge, length):
+    """Roof only. Local -Z points into the block from each short end."""
+    b = m.box
+    if key in (95,96):
+        if edge == 4:
+            # The two long wings terminate at the woods in a dark band
+            # followed by a much lighter comb. Do not span the gap between
+            # these separate roofs or attribute a use to the slatted parts.
+            w = min(length-.82,14.1)
+            with m.at(-1.76 if key==95 else 0,0,-.22):
+                _roof_grille(m,w,5.93,7)
+                b(0,1.01,-8.02,w-.32,2.02,4.14,STONE)
+                b(0,2.107,-8.02,w+.09,.21,4.38,'#905F52')
+                b(0,2.256,-10.11,w+.13,.14,.26,'#C78363')
+                _panel(m,0,1.25,-5.93,w-1.33,.68,RAIL)
+        elif edge == 0:
+            # At the court end the narrow white head and the recessed
+            # darker deck sit side by side, not on the centreline.
+            b(-3.62,1.17,-4.12,5.02,2.34,6.55,WHITE)
+            b(-3.62,2.47,-4.12,5.44,.28,6.89,'#DDCDB9')
+            _panel(m,-3.62,1.49,-.817,3.76,.8,RAIL)
+            b(2.47,.19,-4.07,6.66,.38,6.71,'#80716A')
+            for s in (-1,1):
+                b(2.47+3.39*s,.82,-4.07,.27,1.02,7.15,STONE)
+                b(2.47,.82,-4.07+3.42*s,6.62,1.02,.29,WHITE)
+            b(0,.37,-8.03,length-.84,.74,.31,'#BB7D5C')
+    elif edge == 0:
+        if key==98:
+            # The shorter return reads darker than the adjoining orange wing.
+            b(.15,1.04,-5.65,8.76,2.08,6.33,SHADE)
+            b(.15,2.18,-5.65,9.16,.24,6.68,'#747B79')
+            _panel(m,.15,1.29,-2.45,6.54,.77,RAIL)
+            return
+        # The two narrow ends facing the court have a light, permeable rim.
+        with m.at(0,0,-.32):
+            _roof_grille(m,length-1.18,4.54,4)
+        b(0,.17,-2.86,length-1.8,.34,4.11,'#657278')
+        if key==99:
+            # Break at the inside corner of the C-shaped roof.
+            b(20.96,.15,-27.25,11.64,.3,16.87,'#BD7458')
+            b(14.95,.36,-27.25,.4,.72,17.19,STONE)
+            b(20.96,.42,-21.09,11.55,.24,.23,'#D5906B')
+        else:
+            for x in (2.25,12.3):
+                b(x,.14,-35.33,.21,.28,17.4,'#CF8868')
+            b(11.87,.17,-39.2,19.97,.34,.43,'#CF8868')
 
 
 def _residence(m, plate, key):
@@ -119,13 +175,17 @@ def _residence(m, plate, key):
     vertices = OUTLINES[key]
     top = levels*4.62
     with m.at(y=base):
-        plate(vertices,top,-.27,'#9BA39E',SAND if key<100 else '#E4DDCF')
+        plate(vertices,top,-.27,ROOFS.get(key,'#9BA39E'),SAND if key<100 else '#E4DDCF')
         for i,(x,z) in enumerate(vertices):
             X,Z = vertices[(i+1)%len(vertices)]
             with m.at((x+X)/2,0,(z+Z)/2,atan2(z-Z,X-x)):
                 _front(m,key,i,hypot(X-x,Z-z))
-        # A low stair head on the first straight return. On the red-roofed
-        # buildings it sits behind, clear of the sloped section.
+                if key in ROOFS and i in (0,4):
+                    with m.at(0,top,0):
+                        _east_end(m,key,i,hypot(X-x,Z-z))
+        if key in ROOFS:
+            return
+        # A low stair head on the gym-side and northern blocks.
         x,z = vertices[0]
         X,Z = vertices[1]
         with m.at((x+X)/2,top,(z+Z)/2,atan2(z-Z,X-x)):

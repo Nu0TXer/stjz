@@ -22,11 +22,11 @@ def cross_sections(points):
     return result
 
 
-def lane(m,points,width,color='#D1C4AB',base=3.78,side=1.55,curb=True):
+def lane(m,points,width,color='#D1C4AB',base=3.78,side=1.55,curb=True,*,curb_start=None):
     """Build a continuous crowned strip, a low granite skirt and earth fill."""
     prev=None
-    for x,y,z,nx,nz in cross_sections(points):
-        edge=width*.5
+    for i,(x,y,z,nx,nz) in enumerate(cross_sections(points)):
+        edge=(width[i] if isinstance(width,(tuple,list)) else width)*.5
         def pt(dx,h):return (x+dx*nx,h,z+dx*nz)
         h=min(y-.43,base)
         half=min(3.6,(y-h)*.54)
@@ -34,11 +34,21 @@ def lane(m,points,width,color='#D1C4AB',base=3.78,side=1.55,curb=True):
              pt(-edge,y-.025),pt(0,y),pt(edge,y-.025),pt(edge,y-.15),
              pt(edge+.35,y-half),pt(edge+side,h)]
         if prev:
-            for j,col in enumerate(('#879364','#AAA18B','#DBD1B9',color,color,
+            finish=color[i-1] if isinstance(color,(tuple,list)) else color
+            for j,col in enumerate(('#879364','#AAA18B','#DBD1B9',finish,finish,
                                     '#DBD1B9','#AAA18B','#879364')):
                 m.quad(prev[j],row[j],row[j+1],prev[j+1],col)
             if curb:
-                for j in (3,5):m.beam(prev[j],row[j],.098,'#EBE1CA',4)
+                for j in (3,5):
+                    # End the raised kerb at a side street. Each entry
+                    # specifies a distance to leave open along that edge.
+                    a,b=prev[j],row[j]
+                    gap=(curb_start or {}).get((i,j),0.)
+                    if gap:
+                        length=hypot(b[0]-a[0],b[2]-a[2])
+                        if gap>=length:continue
+                        a=tuple(u+(v-u)*gap/length for u,v in zip(a,b))
+                    m.beam(a,b,.098,'#EBE1CA',4)
         prev=row
 
 
@@ -62,8 +72,8 @@ def slope(m,high,low,colors=('#789656','#849F60','#91A969','#869F61')):
 
 
 # Routes use (x, z, height). Centreline samples include the shared landings.
-GATE=[(335,268.2,14.05),(335,266.3,14.06),(335.26,264,15.15),
-      (338.1,256.55,19.53),(339,254,19.75),
+GATE=[(335,268.2,14.05),(335,266.3,14.06),(335.49,264,15.22),
+      (336.65,260.5,17.19),(338.22,256.24,19.69),(339,254,19.75),
       (344,240,20.77),(349,228,21.68),(353,216,22.5),(352,194,22.52)]
 # The return skirts the outside of Rao Garden. The upper junction and
 # the low gate approach stay put. The intermediate bend is an estimate.
@@ -239,11 +249,20 @@ def build(m,plate,way,steps,edge):
             [(402,220,4),(405,215,3.98),(407.5,211.9,4.02),
              (410.3,206,4.03),(409,202,3.42)])
     # Tower-side turn and rear road around the teaching blocks.
-    lane(m,GATE[:5],6.88,'#585B61',side=3.26)
-    lane(m,GATE[4:],6.88,'#ABA99C',side=3.26)
+    # One strip through the library junction so both kerbs share the
+    # same mitre. Asphalt extends beyond the end of the dashed line.
+    surfaces=['#E3D6B9']+['#53565B']*5+['#ABA99C']*3
+    lane(m,GATE,6.88,surfaces,side=3.26,
+         curb_start={(1,3):1.9,(1,5):1.9,(5,3):2.6,(6,3):2.17})
     # The short upper cross-street between the two junctions is already
     # built by model.py. Avoid a second piece of asphalt at the same level.
-    lane(m,LIBRARY[:-3],4.34,'#DED1B7',side=2.1)
+    # The route begins at the road centre, but only lay new pavement
+    # outside the carriageway. A slight overlap closes both acute corners.
+    a,b=LIBRARY[:2]
+    t=3.27/hypot(b[0]-a[0],b[1]-a[1])
+    mouth=tuple(u+(v-u)*t for u,v in zip(a,b))
+    lane(m,[mouth]+LIBRARY[1:-3],4.34,'#DED1B7',side=2.1,
+         curb_start={(1,3):.2,(1,5):.2})
     lane(m,LIBRARY[-3:],4.34,'#DED1B7',side=2.1)
     lane(m,[(321,248,19.64),(313,252.2,19.58),(304,256,19.51)],4.42,base=15)
     # Low canopy entrance, sloping flank and the landing outside the hall.

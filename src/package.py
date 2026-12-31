@@ -12,6 +12,7 @@ subprocess.run([sys.executable,'src/check.py'],cwd=root,check=True)
 subprocess.run(['node','tests/render.cjs'],cwd=root,check=True)
 public=[root/'dist'/name for name in ('index.html','sw.js')]
 project=[root/name for name in ('.github/workflows/pages.yml','.gitignore','.gitattributes',
+          'LICENSE','LICENSES/CC-BY-NC-SA-4.0.txt',
           'stjz.glb','stjz.blend','README.md','CREDITS.md','requirements.txt')]
 for sub,allowed in [('src',{'.py','.js','.cjs','.css','.html'}),('tests',{'.py','.cjs'}),
                     ('previews',{'.webp','.png','.jpg','.json','.html'}),('docs',{'.md','.json'})]:

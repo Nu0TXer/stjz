@@ -30,18 +30,77 @@ ROUTES = [
     ('residence court', 14, .76, flat(11.98, (72.3, 481), (68.76, 482.86),
                                         (59.1, 486.61), (53.54, 484.85), (51.08, 477.71),
                                         (45.01, 458.95), (43.72, 454.96))),
+    ('north return', 14, .89, flat(11.98,(51.95,480.57),(48.26,481.75))),
     ('old block', 14, 1.5, flat(11.96, apron(-6.3), apron(-5.1))),
     ('hill walk', 14, 1.5, [(82, 436, 11.98), (89, 432, 12.12), (109, 407, 13.54),
                             (120, 381, 14.95), (131, 355, 16.48), (148, 340, 17.13),
                             (155, 334, 17.31)]),
     ('staff link', 19, 1.5, flat(17.30, (155, 334), (157, 324), (161, 309))),
+    ('Shaotang spur', 19, 1.43, flat(17.34, (121,257),(116.14,263.92),
+                                        (113.43,271.1),(110.18,279.63))),
+    ('staff fork', 19, 1.48, flat(17.31, (121,257),(139,276),(161,309))),
+    ('outer walk', 19, 1.48, flat(17.33, (121,257),(105,253),(97,259),(85,256),
+                                     (78,280),(78.2,286.93),(85.5,301.4),(85,317),(90,324))),
     ('arcade', 19, 1.48, flat(17.34, (165, 258), (176, 296), (203.4, 288.6),
                              (204.12, 285.6), (195, 249))),
     ('arcade turn', 19, 1.48, flat(17.32, (203.4, 288.6), (203.28, 291.35), (211, 298))),
 ]
 
 
+def check_shoulder(model):
+    # Ignore crowns overhead. Probe the ground under the staff corner, the
+    # former triangular opening, then the old seam between the two benches.
+    ground = Surface(model, (13, 14))
+    points = np.array([(x,z) for x in range(93,114) for z in range(332,351)] +
+                      [(x,z) for z in range(351,410) for x in range(83,111)])
+    _,hits = ground.hits(points)
+    solid = ((hits >= 10.04) & (hits < 17.5)).any(1)
+    assert solid.all(), ('missing wooded shoulder',points[~solid][:3])
+    _,support = ground.hits(np.array([(99,336),(111.8,333.8),(112,334)]))
+    assert ((support > 15.7) & (support <= 17.1)).any(1).all(), 'unsupported staff corner'
+
+    # The inner edge of the uphill walk and the edge of the lake road
+    # previously touched the low foliage outside the centreline tests.
+    trees = Surface(model, (13,))
+    count = 0
+    for a,b,w in [((120,381,14.95),(131,355,16.48),1.8),
+                  ((166,452,4.63),(184,444,4.63),5.25)]:
+        dx,dz,_ = np.subtract(b,a)
+        normal = np.array([-dz,dx])/np.hypot(dx,dz)
+        line = np.linspace(a,b,301)
+        for offset in np.linspace(-w,w,13):
+            probes = line[:,:2]+normal*offset
+            _,hits = trees.hits(probes)
+            above = hits-line[:,2,None]
+            blocked = ((above>.1)&(above<3.55)).any(1)
+            assert not blocked.any(), ('low canopy',probes[blocked][:3])
+            count += len(probes)
+    print(f'Wooded shoulder: {len(points)+3} ground and {count} clearance probes')
+
+
+
+def check_roofs(model):
+    """Guard relative massing and empty space, not real-world storey heights."""
+    def heights(group, frame, local):
+        x,z,a=frame
+        points=np.array([(x+u*cos(a)+v*sin(a),z-u*sin(a)+v*cos(a)) for u,v in local])
+        return Surface(model,(group,)).hits(points)[1].max(axis=1)
+    # Lake end, elbow, open court and the two taller rebuilt arms.
+    edge, end, court, north, south = heights(14, (46,462,np.pi/2+.31),
+        [(-18,-13),(-29,-7),(-14,0),(1,-12),(1,12)])
+    assert 11.8 < court < 12.1 and 30 < edge < end < min(north,south)-5, (edge,end,court,north,south)
+    # The fork opens toward the drum. A second court opens between the
+    # parallel rear wings in the opposite direction.
+    left, right, drum, apron = heights(19,(107.2,287.5,2.78),
+        [(-19,15),(19,15),(0,0),(0,13)])
+    assert 17 < apron < 18 and 38 < min(left,right) <= max(left,right) < drum-2, (left,right,drum,apron)
+    west, recess, east = heights(19,(117,299,.53), [(-13,19),(3,10),(19,19)])
+    assert 17 < recess < 18 and min(west,east)>38, (west,recess,east)
+    print('West roof offsets, open court, paired wings and gallery orientation passed.')
+
 def check(model):
+    check_roofs(model)
+    check_shoulder(model)
     surface = Surface(model, (1, 13, 14, 17, 18, 19, 27))
     failures = []
     for label, paving, width, route in ROUTES:
@@ -55,7 +114,7 @@ def check(model):
                 points = centre[:, :2] + normal * offset
                 groups, hits = surface.hits(points)
                 surface_hits = hits[:, groups == paving]
-                if label == 'residence court':
+                if label in ('residence court', 'north return'):
                     # The last station is beneath the entrance canopy.
                     # Only ignore overhead faces above the full clearance.
                     surface_hits = np.where(surface_hits < centre[:, 2, None] + 3.2,

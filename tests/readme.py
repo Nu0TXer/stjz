@@ -4,6 +4,7 @@ By default stage a fresh site without accessing the network.
 With --online check the deployed Pages URLs, including the version query.
 """
 import argparse
+import re
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from html.parser import HTMLParser
@@ -28,7 +29,7 @@ class Gallery(HTMLParser):
         if tag == 'img':
             assert attrs['alt'].strip()
             self.images.append(attrs['src'])
-        if tag == 'a' and attrs['href'] not in ('../', '#top'):
+        if tag == 'a' and '?v=' in attrs['href']:
             self.links.append(attrs['href'])
 
 
@@ -50,7 +51,16 @@ def check(stage, online):
     gallery = Gallery()
     gallery.feed(index.decode('utf8'))
     assert gallery.links == gallery.images
-    assert len(set(gallery.images)) == len(gallery.images) == 50
+    readme = (ROOT/'README.md').read_text(encoding='utf8')
+    links = re.findall(r'!\[[^\]]+\]\(([^)]+)\)', readme)
+    sources = (ROOT/'docs'/'校园图集.md').read_text(encoding='utf8')
+    files = re.findall(r'!\[[^\]]+\]\(\.\./previews/([^)]+)\)', sources)
+    assert [src.split('?')[0] for src in gallery.images] == files
+    assert len(set(gallery.images)) == len(gallery.images) == 60
+    assert len(set(links)) == len(links) >= 9
+    assert set(links) <= {urljoin(BASE, src) for src in gallery.images}
+    assert b'CC BY-NC-SA 4.0' in index and b'OpenStreetMap' in index
+    assert {'44.webp','45.webp'} <= {src.split('?')[0] for src in gallery.images}
     expected = {'index.html', 'sw.js', 'previews/index.html'}
 
     def check_one(src):

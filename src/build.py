@@ -2,6 +2,7 @@
 import base64
 import gzip
 import hashlib
+from html import escape
 import json
 from pathlib import Path
 import struct
@@ -19,6 +20,8 @@ pack = lambda b: base64.b64encode(b).decode('ascii')
 out = (folder/'template.html').read_text(encoding='utf8')
 for key, filename in [('CSS','site.css'),('RENDERER','renderer.js'),('CONTROL','control.js')]:
     out = out.replace('/*'+key+'*/',(folder/filename).read_text(encoding='utf8'))
+for key, filename in [('GPL_TEXT','LICENSE'), ('CC_TEXT','LICENSES/CC-BY-NC-SA-4.0.txt')]:
+    out = out.replace('/*'+key+'*/', escape((root/filename).read_text(encoding='utf8')))
 images = []
 count = (folder/'renderer.js').read_text(encoding='utf8').count("scene('")
 for i in range(count):

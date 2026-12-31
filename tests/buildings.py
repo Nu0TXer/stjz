@@ -261,6 +261,19 @@ def check_photo_details(model):
             assert all(mask[v,u] for u,v in ink), (ch,'missing strokes')
             assert not any(mask[v,u] for u,v in space), (ch,'unexpected strokes')
 
+    # The pillars have the width scaling of the facade, the characters
+    # retain their intrinsic aspect ratio. Read the inscription right to left.
+    qiyi = [254.4,46.8,104.8]
+    piers = plane(4,qiyi,-1.386,16.735*.783)
+    check = raster(piers,np.array([-3.99,-3.22,-2.49,0,2.49,3.22,3.99])*1.47,
+                   np.array([2.2,3.8,5.6]))
+    assert check[:,::2].all() and not check[:,1::2].any(), 'Qiyi portico'
+    gold = plane(4,qiyi,-1.386,14.595*.783)
+    glyphs(gold,'樓公辦',[(j*.583*1.48,5.585) for j in (-1,0,1)],.583,[
+        ([(4,6),(23,8),(19,14),(20,16),(14,21)],[(7,9),(23,11),(15,13)]),
+        ([(5,9),(4,12),(8,20),(24,22),(13,24)],[(4,5),(24,7),(8,11)]),
+        ([(3,5),(2,9),(2,12),(22,15),(11,20)],[(10,6),(24,13),(6,23)])])
+
     library = plane(8,[295.5,19.12,236.5],np.pi/4,2.55)
     glyphs(library,'圖書館',[(22.61,18.435-3.85*j) for j in range(3)],3.14,[
         ([(21,10),(19,5),(14,20),(25,25),(7,14)],[(23,16),(17,16),(15,7)]),
@@ -299,7 +312,7 @@ def check_photo_details(model):
     mask = raster(wall,np.array([-5,-3.2,0,3.2,5]),np.array([2.1,5.5,7.78,9.53]))
     assert mask[:,[0,-1]].all() and mask[-1].all()
     assert not mask[:2,1:-1].any() and not mask[2,2] and mask[2,1] and mask[2,3]
-    print('Library, pavilion and Kelun signs, Kelun arch and clear Shuodong path passed.')
+    print('Qiyi piers and plaque, library, pavilion and Kelun signs, Kelun arch and clear Shuodong path passed.')
 
 
 if __name__ == '__main__':

@@ -1,6 +1,8 @@
 """Publish no files externally. Assemble and check two allow-listed zip files."""
 from pathlib import Path
+import base64
 import hashlib
+import json
 import subprocess
 import sys
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -21,6 +23,19 @@ for sub,allowed in [('src',{'.py','.js','.cjs','.css','.html'}),('tests',{'.py',
             project.append(f)
 project.extend(public)
 offline=subprocess.check_output(['node','src/readme_images.cjs','--offline'],cwd=root)
+# A single comparison file can travel separately from the repository.
+# Inside the archive the same gallery reads WebP files next to index.html.
+gallery=root/'previews'/'paths'
+compare=(gallery/'index.html').read_text('utf8')
+photos={f.name:'data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode()
+        for f in sorted(gallery.glob('*.webp'))}
+assert len(photos)==14
+slot='id="embedded">{}</script>'
+assert compare.count(slot)==1
+compare=compare.replace(slot,'id="embedded">'+json.dumps(photos)+'</script>')
+compare=compare.replace('../../dist/', '../dist/').replace('../locations.html','../previews/locations.html')
+compare=compare.replace('../hillside/', '../previews/hillside/')
+(folder/'compare.html').write_text(compare,encoding='utf8')
 hashes=[]
 for name,files,base in [('stjz-pages.zip',public,root/'dist'),('stjz-project.zip',project,root)]:
     target=folder/name

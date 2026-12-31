@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Nu0TXer · https://github.com/Nu0TXer/stjz
 // Each Pages project gets its own cache. Cache only the local viewer document.
 const prefix='ssj-'+self.registration.scope+'-'
-const key=prefix+'e7c7f039c01153'
+const key=prefix+'4f1337e19bfdf6'
 const page=new URL('index.html',self.registration.scope).href
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(key)

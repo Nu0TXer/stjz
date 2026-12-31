@@ -6,8 +6,8 @@ order of the terraces. Neither the grades nor the stair counts are a survey.
 """
 from math import atan2, hypot, pi
 import high_walk
-from relief import (QIYI_UPPER, DECEMBER, THIRD_LEVEL, UPPER, cross_sections,
-                    lane, slope)
+from relief import (QIYI_UPPER, DECEMBER, THIRD_LEVEL, UPPER, UPPER_WIDTH,
+                    cross_sections, lane, slope)
 
 
 def _shoulder(m, start, sign, toes):
@@ -33,7 +33,7 @@ def terrain(m, plate):
     # cut line under the high road. The east end tapers into the old lane.
     _shoulder(m,1,-1,[(232,132,37.8),(264,127,40.2),(280,121,46.6),
                       (280,111,46.6),(278,99,46.6),(279,86,46.5),(299,90,48),
-                      (313,89,52.3),(324,90,48.7),(345,91,40.9),(352,83,41.8),
+                      (313,89,52.3),(324,90,48.7),(332,90.4,45.7),(345,91,40.9),(352,83,41.8),
                       (359,69,39.9),(370,53,38.3),(393,39,38)])
     # Cut a swath slightly wider than each flight, with a constant-depth
     # bench under each landing. The banks return to the road at the foot.
@@ -65,7 +65,7 @@ def terrain(m, plate):
     _shoulder(m,1,1,[(232,151,27.27),(263,149,27.2),(288,146,26.8),
                      (296.56,142.7,27.7),(297.1,139.9,33.7),
                      (306.94,109.67,41.15),(310,109.53,41.06),(316,109.92,41.22),
-                     (323,110,39.73),(355,102.36,35),(362,107,34.8),
+                     (323,110,39.73),(332,102.36,38.28),(355,102.36,35),(362,107,34.8),
                      (373,96,22),(394,73,21.9),(418,62,21.78)])
     # The rise outside the stair and the planted wedge inside the turn.
     # Keep the toe below each tread. At the bottom the soil meets the
@@ -165,15 +165,35 @@ def _ascent(m, steps, edge, points, width):
             steps(x,z,y-.04,X,Z,Y-.04,width,risers=(11,11,17)[i//2] if points is WEST else 13,skirt=.39)
 
 
+def _north_junction(m,steps):
+    # Follow the road's actual camber and interpolate to a level stair.
+    r=UPPER_WIDTH*.5
+    left,right=[(x-r*nx,y-.025,z-r*nz)
+                for x,y,z,nx,nz in cross_sections(UPPER)[11:13]]
+    def rim(t):
+        return tuple(a+t*(b-a) for a,b in zip(left,right))
+    x,z=355.39,93.974
+    dx,dz=x-352.1,z-88.15
+    length=hypot(dx,dz)
+    def toe(s):
+        return (x+s*1.755*dz/length,38.16,z-s*1.755*dx/length)
+    a,b,c,d=rim(.03),rim(.578),toe(1),toe(-1)
+    m.quad(a,b,c,d,'#D1C4AB')
+    for start,end in ((b,c),(d,a)):
+        m.quad(start,end,(end[0],32,end[2]),(start[0],32,start[2]),'#A79C8D')
+    with m.at(x-dx*.5,35.06,z-dz*.5,atan2(dx,dz)):
+        m.box(0,0,0,3.51,6.14,length,'#A79C8D')
+    steps(x,z,38.16,352.1,88.15,43.22,3.51,risers=8)
+
+
 def walks(m, steps, edge):
     lane(m,[(351,86.2,43.26),(354.5,79.6,42.21),(358.7,69.9,40.91),
             (366.8,58,39.23)],3.31,base=33)
     with m.at(366.32,36.61,58.56,-.886):
         m.box(0,0,0,4.31,5.27,2.02,'#D3C5AC')
-    lane(m,[(357.5,97.4,38.14),(356.8,96.47,38.16)],3.66,base=32)
-    with m.at(354.45,35.06,92.31,.514):
-        m.box(0,0,0,3.48,6.14,9.57,'#A79C8D')
-    steps(356.8,96.47,38.16,352.1,88.15,43.22,3.51)
+    # Keep both cheeks and the first riser behind the uphill curb.
+    # The sloping road edge would cut through a level landing.
+    _north_junction(m,steps)
     lane(m,[(352.1,88.15,43.26),(351,86.2,43.26)],3.59,base=36,curb=False)
     lane(m,[(305.69,105.42,44.55),(305.494,102.33,44.56),(305.3535,100.46,44.56)],3.92,base=36,curb=False)
     _ascent(m,steps,edge,WEST,3.8)
@@ -204,4 +224,8 @@ def walks(m, steps, edge):
     m.box(321.25,38.4,109.01,3.31,2*(THIRD_LEVEL-38.4),1.91,'#BEB39C')
     edge((309.55,44.47,104.91),(315.9,44.47,104.45),1.28,'#536957')
     edge((315.9,44.47,104.45),(319.66,44.09,103.73),1.28,'#536957')
-    edge((323.16,43.75,103.04),(354.92,38.31,101.7),1.28,'#536957')
+    # Each post sits on the new road edge, clear of the gable moulding.
+    r=UPPER_WIDTH*.5
+    line=[(x+r*nx,h-.09,z+r*nz) for x,h,z,nx,nz in cross_sections(UPPER)[9:12]]
+    for a,b in zip(line,line[1:]):
+        edge(a,b,1.28,'#536957')

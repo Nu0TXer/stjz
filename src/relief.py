@@ -22,7 +22,7 @@ def cross_sections(points):
     return result
 
 
-def lane(m,points,width,color='#D1C4AB',base=3.78,side=1.55,curb=True,*,curb_start=None):
+def lane(m,points,width,color='#D1C4AB',base=3.78,side=1.55,curb=True,*,curb_start=None,curb_end=None):
     """Build a continuous crowned strip, a low granite skirt and earth fill."""
     prev=None
     for i,(x,y,z,nx,nz) in enumerate(cross_sections(points)):
@@ -44,10 +44,13 @@ def lane(m,points,width,color='#D1C4AB',base=3.78,side=1.55,curb=True,*,curb_sta
                     # specifies a distance to leave open along that edge.
                     a,b=prev[j],row[j]
                     gap=(curb_start or {}).get((i,j),0.)
-                    if gap:
+                    tail=(curb_end or {}).get((i,j),0.)
+                    if gap or tail:
                         length=hypot(b[0]-a[0],b[2]-a[2])
-                        if gap>=length:continue
-                        a=tuple(u+(v-u)*gap/length for u,v in zip(a,b))
+                        if gap+tail>=length:continue
+                        delta=tuple((v-u)/length for u,v in zip(a,b))
+                        a=tuple(u+gap*d for u,d in zip(a,delta))
+                        b=tuple(v-tail*d for v,d in zip(b,delta))
                     m.beam(a,b,.098,'#EBE1CA',4)
         prev=row
 
@@ -116,10 +119,12 @@ THIRD_CREST=43.66  # flat stair junction before the high bend
 QIYI_BASE=46.8
 QIYI_UPPER=QIYI_BASE+6.645
 DECEMBER=60.0
+UPPER_WIDTH=5.19
 UPPER=[(223,136,38.21),(232,138.7,38.31),(263,135.3,40.43),(287,129.75,42.51),
        (291.85,123.97,THIRD_CREST),(296.2,118.78,THIRD_CREST),
        (304.32,106.89,44.51),(308.85,102.18,44.6),(315.7,101.66,44.6),
-       (323,100.3,43.84),(355,99,38.40),
+       # Round the rear wing before the projecting sill begins at x=332.59.
+       (323,100.3,43.84),(332.1,98.67,42.293),(355,98.60,38.40),
        (362.2,94.4,37.6),(365,78,35.6),(389,58.6,31.08),
        (405,47,30.21),(425,59,28.04),(440,73,25.14),(446,85,22.64),
        (446,95,20.64),(441.6,102,18.44),(437.7,107,18.35)]
@@ -293,7 +298,9 @@ def build(m,plate,way,steps,edge):
     lane(m,SPINE[len(COURT_RAMP)-1:],5.22,'#CBBFA7',side=2.62)
     _court_grade(m,steps,edge,plate)
     lane(m,QIYI,4.83,'#CDBE9F',base=16)
-    lane(m,HALL,5.48,'#ABA99C',side=2.21)
+    lane(m,HALL,5.48,'#ABA99C',side=2.21,
+         curb_start={(6,5):5.15,(8,3):2.26,(10,3):2.11},
+         curb_end={(7,3):2.26,(9,3):2.12})
     # Stop the side rails and ease the grade before entering the bend.
     for side in (-1,1):
         last=None
@@ -302,15 +309,16 @@ def build(m,plate,way,steps,edge):
             if last:
                 edge(last,a,1.24,'#63736A')
             last=a
-    lane(m,UPPER,5.19,'#BFB7A5',base=14.83,side=3.42)
+    lane(m,UPPER,UPPER_WIDTH,'#BFB7A5',base=14.83,side=3.42,
+         curb_start={(12,3):4.07})  # open the uphill curb at the December Ninth steps
     lane(m,ACTIVITY,3.52,'#DACEB2',side=1.94)
     lane(m,[(137,190,20.24),(135,193.2,20.1),(126,192.4,19.05),(117.3,194.9,18.24)],
          3.7,base=14)
     lane(m,[(148,208.4,18.18),(154,209.3,19.13),(167,210,21.18)],3.7,base=4.1)
     lane(m,[(352,194,22.57),(352.55,175,22.41)],
          7.6,'#E2D5BA',base=19)
-    lane(m,[(381.52,147.45,22.40),(385,147.5,22.38),(388,149,22.4),
-            (393,152,22.42),(397.2,155,22.47)],4.12,base=11.9)
+    _hall_turn(m,[(381.52,147.45,22.40),(385,147.5,22.38),(388,149,22.4),
+                  (391.56,151.14,22.416)],4.12,7,11.9)
     # Side path to the upper dining hall (527044176, 579250234).
     lane(m,[(388,149,22.4),(388.9,131,22.41),(389,111,22.48),
             (397.1,111.4,22.48),(408.1,99.9,22.47)],3.9,base=15)
@@ -324,8 +332,8 @@ def build(m,plate,way,steps,edge):
     with m.at(396.265,18.72,134.03,-.798):
         m.box(0,0,0,3.70,1.80,8.54,'#A79C8D')
     steps(399.31,131.06,19.65,393.22,137,22.42,3.74)
-    lane(m,[(409.4,120.8,19.44),(401,129.4,19.65),(408,138.5,19.58)],
-         3.89,base=17.5,side=.92)
+    _hall_turn(m,[(409.4,120.8,19.44),(401,129.4,19.65),
+                  (403.32,132.416,19.62)],3.89,9,17.5)
     # North walk from the rear school lane up to the pavilion path
     # (527044171/172). Leave the road below the first riser.
     from third_hill import walks
@@ -357,7 +365,91 @@ def build(m,plate,way,steps,edge):
             m.box(0,h,-.55,52.06,.077,.082,'#3C6556')
         for i in range(19):
             m.box(-25.96+i*2.88,6.35,-.55,.116,1.38,.135,'#476555')
-    lane(m,[(396,207,24.58),(403,205,24.59),(411,204,24.6)],
-         5.65,base=3.26,side=.86)
-    for dx in (-1,1):
-        edge((398,24.66,206.45+dx*2.7),(410.8,24.66,204+dx*2.7),1.3,'#7A807E')
+    _hall_road(m,edge)
+
+
+def _hall_turn(m,branch,width,index,base):
+    """Fan a level branch onto both halves of a sloping road bend."""
+    lane(m,branch,width,base=base,side=.92)
+    x,y,z,nx,nz=cross_sections(branch)[-1]
+    half=width/2
+    start=[(x+nx*d,y-(.025 if d else 0),z+nz*d) for d in (half,0,-half)]
+    a,b,c=[(x-2.74*nx,y-.025,z-2.74*nz)
+           for x,y,z,nx,nz in cross_sections(HALL)[index-1:index+2]]
+    def corner(v):
+        scale=half/hypot(v[0]-b[0],v[2]-b[2])
+        return tuple(p+(q-p)*scale for p,q in zip(b,v))
+    end=(corner(a),b,corner(c))
+    for i in (0,1):
+        m.quad(start[i],start[i+1],end[i+1],end[i],'#D1C4AB')
+    for i in (0,2):
+        p,q=start[i],end[i]
+        m.quad(p,q,(q[0],base,q[2]),(p[0],base,p[2]),'#AAA18B')
+        m.beam(p,q,.084,'#EBE1CA',4)
+
+
+def _hall_road(m,edge):
+    """Tie the high bridge into the hall bend, then descend towards dining.
+
+    The 2025 aerial resolves the roofs, but not the grade under the trees.
+    Both verges follow the lateral edges of the same mitred cross sections
+    as the road. The outer bank falls away to the lower dining terrace.
+    """
+    # Start on the road edge and end on the exact first cross section
+    # of the bridge. Averaged normals here used to leave a triangular gap.
+    nodes=cross_sections(HALL)
+    def rim(i):
+        x,y,z,nx,nz=nodes[i]
+        return (x+2.74*nx,y-.025,z+2.74*nz)
+    p,q=rim(5),rim(6)
+    left=tuple(a+.185*(b-a) for a,b in zip(p,q))
+    join=cross_sections([(410.8,204,24.6),(424.55,205.45,24.6)])[0]
+    def bridge(d):
+        return (join[0]+join[3]*d,join[1],join[2]+join[4]*d)
+    shoulder=[(left,(398.52,24.55,209.39)),
+              ((402.42,24.59,202.34),(403.51,24.59,207.68)),
+              (bridge(-2.53),bridge(2.53))]
+    # The fan opens onto both the front apron and the downhill lane.
+    middle=(401.61,24.575,205.51)
+    fan=(left,p,shoulder[0][1],shoulder[1][1],shoulder[1][0])
+    for i,v in enumerate(fan):
+        m.tri(middle,fan[i-1],v,'#D3C6AD')
+    m.quad(*shoulder[1],*reversed(shoulder[2]),'#D3C6AD')
+    # Close the short exposed lip above the adjacent forecourt slab.
+    tip=shoulder[0][1]
+    m.quad(p,tip,(tip[0],24.36,tip[2]),(p[0],24.36,p[2]),'#BBAE99')
+    for side in (0,1):
+        for u,v in zip(shoulder,shoulder[1:]):
+            a,b=u[side],v[side]
+            m.quad(a,b,(b[0],3.26,b[2]),(a[0],3.26,a[2]),'#A59E8C')
+        # The new first post sits outside the 5.48-wide road.
+        route=[(399.14,24.42,203.13),(402.48,24.58,202.54),bridge(-2.31)] if not side else [
+               (398.72,24.54,209.15),(403.48,24.58,207.48),bridge(2.31)]
+        for a,b in zip(route,route[1:]):
+            edge(a,b,1.31,'#7A807E')
+            m.beam(a,b,.119,'#E2D6B9',4)
+    # Section at each end, each grade break and each shift in the bank.
+    last=None
+    for i,t,reach,foot in ((5,.185,4.4,14.1),(5,.43,5.1,15.6),
+                           (5,.79,5.36,17.28),(6,0,5.17,17.71),
+                           (6,.41,4.51,17.91),(6,.65,2.12,17.94),
+                           (6,.88,1.37,17.98),(6,1,1.48,17.94)):
+        x,y,z,nx,nz=(a+(b-a)*t for a,b in zip(nodes[i],nodes[i+1]))
+        def side_pt(d,h):
+            return (x+nx*d,h,z+nz*d)
+        # From the hall plinth across the planted bed to the inner kerb.
+        # The two outer lips on the downhill side hold the graded bank.
+        if last is None:
+            m.quad((391.24,24.02,207.58),(393.30,24.43,205.78),
+                   side_pt(-2.73,y-.15),(391.23,y-.21,z),'#809354')
+        row=[(391.23,y-.21,z),side_pt(-2.73,y-.15),side_pt(2.73,y-.15),
+             side_pt(3.05,y-.16),side_pt(3.57,y-.36),
+             side_pt(3.71+reach*.24,y-1.24),side_pt(2.82+reach,foot)]
+        if last:
+            for j,colour in ((0,'#809354'),(2,'#CEBFA7'),(3,'#97AA62'),
+                             (4,'#829C51'),(5,'#749354')):
+                m.quad(last[j],last[j+1],row[j+1],row[j],colour)
+            # Small, flush joints interrupt the long ribbon in close view.
+            for j in (1,3):
+                m.beam(last[j],row[j],.074,'#DCCEB3',4)
+        last=row

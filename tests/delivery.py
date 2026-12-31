@@ -1,4 +1,5 @@
 from pathlib import Path
+from base64 import b64decode
 import json,hashlib,zipfile,tempfile,re
 from playwright.sync_api import sync_playwright
 from common import ROOT,browser,listen
@@ -6,6 +7,13 @@ delivery=ROOT/'delivery'
 cameras=json.loads((ROOT/'previews/cameras.json').read_text(encoding='utf8'))
 assert len(cameras)>=46
 (ROOT/'work').mkdir(exist_ok=True)
+# Compare each embedded image to the local renders, with no network request.
+portable=(delivery/'compare.html').read_text('utf8')
+photos=json.loads(portable.split('id="embedded">',1)[1].split('</script>',1)[0])
+for i in range(1,8):
+ for side in ('before','after'):
+  file=f'{side}-{i:02}.webp'
+  assert b64decode(photos[file].split(',',1)[1],validate=True)==(ROOT/'previews'/'paths'/file).read_bytes()
 targets=(delivery/'SHA256SUMS.txt').read_text().splitlines()
 assert len(targets)==2
 for line in targets:
@@ -20,6 +28,8 @@ for line in targets:
                     'previews/exercise/third-lane.webp','previews/exercise/third-door.webp',
                     'src/shaotang.py','previews/west/index.html','src/square_hill.py','src/high_walk.py','src/motto_bank.py','previews/hillside/index.html','previews/exercise/third-hill.webp','tests/exercise.py','tests/court_views.py','docs/公告栏与单双杠.md',
                     'tests/court_wall.py','tests/east_roofs.py','docs/校门与东区.md','previews/court-mural.webp',
+                    'tests/upper_clearance.py','tests/hall_walk.py','tests/lower_walk.py','docs/坡路与门廊.md',
+                    'previews/paths/index.html','previews/paths/after-07.webp','previews/paths/before-01.webp',
                     'src/gym_court.py','src/main_gate.py','docs/一教与体艺馆.md','previews/gym/index.html',
                     'tests/gym_walk.py','tests/gate_walk.py','tests/west_walk.py','src/forecourt.py','tests/forecourt.py','tests/library_walk.py',
                     'docs/球场到守素亭.md','docs/观海平台近景.md',

@@ -313,13 +313,29 @@ with m.at(523,2.75,247,pi/4):
 # Preserve the seed position of the woods when removing the old overlapping
 # channel, 19 contour samples and 52 random strokes. See trackside.promenade.
 for _ in range(19+52*4):random.random()
-relief.lane(m,[(229,292,4.32),(231.45,291.21,4.32),(248,280,4.35),(266,274,4.38),(277,273,4.47)],4.06,base=2.41)
+# Lower paths from the September Third steps past the foot of the hillside
+# stair to the street below the library. Keep a lowered crossing at each end.
+def lower_lane(points,width,base,edges,color='#D1C4AB'):
+ relief.lane(m,points,width,color,base=base,curb=False)
+ # Trim both granite kerbs to the intersections of the mitred road edges.
+ # Intervals are fractions of a segment, listed in increasing station order.
+ for side in (-1,1):
+  edge=[(x+side*nx*width/2,y-.025,z+side*nz*width/2)
+        for x,y,z,nx,nz in relief.cross_sections(points)]
+  for i,(a,d) in enumerate(zip(edge,edge[1:])):
+   def pt(t):return tuple(v+t*(w-v) for v,w in zip(a,d))
+   for start,stop in edges.get((i,side),[(0,1)]):
+    ln(pt(start),pt(stop),.098,'#EBE1CA',4)
+lower_lane([(229,292,4.32),(231.45,291.21,4.32),(248,280,4.35),
+            (266,272.63,4.38),(276.15,271.77,4.48)],4.06,2.41,
+           {(0,-1):[],(0,1):[],(1,-1):[(.154,1)],(1,1):[(.135,1)],
+            (3,-1):[(0,.434)],(3,1):[(0,.651)]})
 m.group('02 - Running track')
 sport=Model();sports.build(sport)
 with m.at(523,3.11,247,pi+pi/4):
  def sv(p):return(p[0]*5.22,p[1]*4,(p[2]-1.18)*5.22)
  for a,c,d,col in sport.items:tri(sv(a),sv(c),sv(d),col)
-academy.build(m)
+academy.build(m,letters)
 courts.build(m,letters)
 trackside.field_end(m,plate)
 trackside.track_return(m)
@@ -661,12 +677,12 @@ m.group('12 - Main gate')
 for x in [323.1,347]:
  for i in range(7):
   b(x,4.33+.615*(i+1),284-i*2,1.42,1.23*(i+1),2.05,'#A19786')
-for x,z in ((286,274),(296,273),(319,276),(352.37,270),(355.2,267.4)):
+for x,z in ((290.65,272),(296,273),(319,276),(352.37,270),(355.2,267.4)):
  blob(x,9,z,4 if x==319 else 7,3.25 if x==319 else 7,3.1,'#588442',8,.23)
 main_gate.boundary(m)
 m.group('13 - Green terraces')
-for x,z in [(301,279),(286,282),(297,277),(349,276.6),(287,269),(352,269),(288,286)]:
- palm(x,4.28,z,R(19,28))
+for x,z in [(301,279),(289.9,280.2),(297,277),(349,276.6),(287,269),(352,269),(294,284)]:
+ palm(x,3.99 if x in (289.9,294) else 4.28,z,R(19,28))
 for k in range(32):
  a=k*.1;blob(317.51+6.91*cos(a),5.86,285.66+5.65*sin(a),.79,.79,.85,C(['#75932e','#95ae33','#55842f']),5)
 m.group('13 - Green terraces')
@@ -694,7 +710,10 @@ for x,z in [(355,252),(377,236),(405,198),(414,191),(470,156)]:
  tree(x,2.94 if x==470 else 4,z,R(13,22))
 for i in range(4):palm(263+6*i,4,313-i*2,R(12,17))
 for x,z in [(224,139),(239,139),(266,135),(274,133),(284,135),(402,169),(402,175)]:
- blob(x,24,z,4,4,3,C(['#7ba651','#668f43','#a6b34c']),6)
+ # At the narrow end of the bank the canteen foundation is close to
+ # the street. Keep the two shrubs on the slope, off the road crown.
+ size=(1.14,1.41,2.07) if x==402 else (4,4,3)
+ blob(400.96 if x==402 else x,22.81 if x==402 else 24,z,*size,C(['#7ba651','#668f43','#a6b34c']),6)
 # Pavilion location suggested by the historic garden plan and way 527767779.
 m.group('01 - Terrain')
 plate([(371,51),(380,30),(405,22),(414,35),(398,49),(384,61),
@@ -733,6 +752,10 @@ def planting(x,z,X,Z,y,n,r,kind=0):
   if 189.5<=pz<=204.01 and 304<=px<=346 and x in (306,324,326):
    top=relief.ramp_height(px)-.21
    ground=top if pz<194 else 22.17+(top-22.17)*max(0,(206.8-pz)/10.2)
+  if x==392.48:
+   # Let the low clipped planting rise with the hall wall.
+   ground=23.37+(pz-181)*1.13/26
+   r=1.06
   blob(px,ground+r*.31,pz,r,R(.6,1.03)*r,r*.95,color,5)
 m.group('01 - Terrain')
 relief.lane(m,[(322,209.5,22.38),(346,209,22.44),(352,200,22.5)],3.87,base=18.1)
@@ -847,7 +870,7 @@ for x,z,xx,zz,y,n,lo,hi in [
  (277,117,279,120,46.5,2,9,12),(281,77,295,80.21,53.6,6,8,14),
  (255,172,260,178,22,0,4,7),(402,190,409,203,18,4,12,17),
  (249,236,251,241,19,2,8,12),(323,211.96,331.75,212.14,22.1,3,8,14),(350,249,351,257,10,3,8,14),
- (265,259,267,270,4,3,12,17),
+ (255,263,259,269,4,3,12,17),
  (49,240,62,291,17.34,6,12,28),(201,321,218,340,4,6,12,19),
  (346,371,361,377,1.39,6,11,15),(365,386,372,394,1.35,7,9,14),(567,143.4,578,142.1,2.4,4,13,18),
  (468,101,473,118,4,3,14,19),(468,114,472,119,4,5,12,15),(359,223,362,227,19.76,2,9,12)]:
@@ -855,7 +878,9 @@ for x,z,xx,zz,y,n,lo,hi in [
 # Narrow stairs on the tree-lined western hillside and two low stone landings.
 
 m.group('01 - Terrain')
-relief.lane(m,[(238,341,4.64),(241,309,4.34),(231.45,291.21,4.33),(229,283,4.32)],5.2,base=2.21)
+lower_lane([(238,341,4.64),(241,309,4.34),(231.45,291.21,4.33),(229,283,4.32)],
+           5.2,2.21,{(1,-1):[(0,.906)],(1,1):[(0,.927)],
+                     (2,-1):[(.253,1)],(2,1):[(.323,1)]})
 way([(301,150),(297,160),(296,179),(296,192)],2.5,22.14)
 relief.lane(m,[(238,341,4.64),(257,364,4.64)],4.8,'#A2A598',base=1.2,side=.9)
 m.group('18 - Hillside stairs')
@@ -901,6 +926,8 @@ for sign in (-1,1):
  for i in range(34):
   z=R(252,283);x=(232 if z<262 else 229)+sign*R(7.5,13.2)
   r=R(1.12,2.86);h=5.26+.29*(283-z)
+  # Set the low shrubs back uphill, outside the transverse walk.
+  if sign>0:z=min(z,291.21-(x-231.45)*(11.21/16.55)-1.21*(2.24+1.22*r))
   blob(x,h,z,r,r*1.25,r,C(['#698E47','#618245','#739961','#567B3B']),6,.22,.64)
 for x,z,y,w,h in [(235.8,280,5.4,2.3,3.4),(236,278,5.6,2.7,4.3),(222,265,9.4,2.8,5.4),(223.1,270,8.6,1.6,2.5)]:
  blob(x,y,z,w,h,w*1.1,'#B5ADA1',8,.16)
@@ -909,8 +936,8 @@ for a,e in [((225,9.51,271),(225,9.51,263)),((233,9.51,271),(233,9.51,264)),
             ((237,13.51,254),(237,13.51,246)),((237,13.51,246),(229,13.51,246))]:
  edge(a,e,2,'#30464a')
 # The lower road enters the slope beside the library.
-relief.lane(m,[(300,305,4.63),(293,293,4.55),(280,277,4.51),(266,258,4.49),(253,242,4.43)],
-             8,'#8B928A',base=2.65)
+lower_lane([(300,305,4.63),(293,293,4.55),(280,277,4.51),(266,258,4.49),(253,242,4.43)],
+           8,2.65,{(2,-1):[(0,.282),(.484,1)]},'#8B928A')
 with m.at(258.3,4.21,248.8,.64):
  b(0,4.63,-.98,13.2,9.26,4.8,'#ADA99B')
  b(0,3.26,1.48,8.74,6.54,.08,'#253438')
@@ -950,10 +977,10 @@ planting(346.76,178.4,346.76,189,22.19,9,.97)
 random.setstate(state)
 # Small layered crowns break up the silhouette without changing the seeded layout.
 m.group('13 - Green terraces')
-for x,z,y,r in [(272,273,4,7),(248,291,4,5),(224,240,4,5),(285,277,6,6),
- (354,272,5,9),(300,268,5,7),(267,257,4,6),(275,250,6,8),(367,248,4,6),
+for x,z,y,r in [(263.2,268.15,4,7),(248,291,4,5),(224,240,4,5),(287.9,272.5,7.6,6),
+ (354,272,5,9),(300,268,5,7),(280.58,266.05,10.7,6),(275,250,6,8),(367,248,4,6),
  (362.8,253,7.81,7),(218,212,22,4.35),(238,198,22,4),(289,204,22,5),
- (365,179,22,5),(392,192,22,5),(282.8,97.94,46.53,4.62),
+ (365,179,22,5),(392.37,192,23.83,.78),(282.8,97.94,46.53,4.62),
  (284.63,144.4,28,2.85),(217.8,228.9,22,3.85),(188.5,191.8,22,3.25),(187,197,17,5),
  (232.71,148.9,32.32,2.14),(375,247,4,7),(287.36,142.4,30.14,3.39)]:
  tree(x,y,z,2.15*r)
@@ -961,7 +988,7 @@ for x,z,y,r in [(272,273,4,7),(248,291,4,5),(224,240,4,5),(285,277,6,6),
   angle=j*D/5
   blob(x+.69*r*cos(angle),y+r*R(1.03,1.85),z+.69*r*sin(angle),r*.73,r*.71,r*.72,C(['#699844','#5f9a4c','#7c9c45','#438055']),6,.23,.71)
 # Pink flowering hedges on the square and by the two stair landings.
-for x,z,y in [(244,151,22.8),(273,152,22.8),(285,203,22.3),(318,280,8.8),(285,287,6.7),(350.15,280,4.51),(355,262,4.5)]:
+for x,z,y in [(244,151,22.8),(273,152,22.8),(285,203,22.3),(318,280,8.8),(282,290.5,3.97),(350.15,280,4.51),(355,262,4.5)]:
  for i in range(7):
   blob(x+R(-2,2),y+R(.4,1.1),z+R(-1,1),.82,.82,.83,C(['#d76d58','#f09e67','#ba5250']),5)
 # More irregular crowns along the west slope and the exposed retaining walls.

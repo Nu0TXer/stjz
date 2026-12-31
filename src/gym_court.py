@@ -225,8 +225,8 @@ def entrance(m,letters):
     """Gym's curved frieze and stairs, in the ellipse's local frame."""
     b=m.box
     stone,cream,iron='#D4C7B6','#EAE2D5','#586A71'
-    # The sunshades pass in front of three recessed door bays. The two
-    # main piers interrupt them and rise to the fascia below the lettering.
+    # September 2025 training photos: upper glass ribbon, inscription,
+    # four pale blades interrupted by the two intermediate piers.
     def face(x):
         return 20.87-.0114*x*x
 
@@ -247,41 +247,82 @@ def entrance(m,letters):
     for i in range(21):
         x=(i-10)*1.72
         b(x,12.32,face(x)+.05,.027,3.47,.036,'#B9AC9E')
-    for j in range(4):
-        fascia(8.71+j*.471,.178,.126,1.23,'#F2EDE0')
+    fascia(14.36,.91,-.52,2.94,'#607C80')
+    for j in range(-10,11):
+        x=j*1.72
+        b(x,14.81,face(x)-.49,.084,.91,.099,'#B9C3BD')
+    fascia(15.26,.18,-.34,3.17,cream)
+    # Shorter curved runs between the piers leave the outer name strip clear.
+    for left,right in [(-18.92,-15.01),(-13.55,-5.47),(-4.01,4.01),
+                       (5.47,13.55),(15.01,18.92)]:
+        for j in range(5):
+            x0=left+(right-left)*j/5
+            x1=left+(right-left)*(j+1)/5
+            for i in range(4):
+                y=8.94+.433*i
+                z0,z1=face(x0)-.98,face(x1)-.98
+                m.quad((x0,y,z0),(x1,y,z1),(x1,y+.148,z1),(x0,y+.148,z0),cream)
+                for h in (y,y+.148):
+                    m.quad((x0,h,z0),(x1,h,z1),(x1,h,z1-.95),(x0,h,z0-.95),
+                           '#D6D2C5' if h==y else '#F5F1E4')
+            if j in (1,4):
+                b(x0,9.76,face(x0)-1.29,.082,1.65,.13,'#ABB2A7')
     for i,ch in enumerate('强健体魄报效祖国'):
         x=3.34*(i-3.5)+(.71 if i>=4 else -.71)
         with m.at(x,12.38,face(x)+.105,.0228*x):
             letters(ch,0,0,0,1.94,'#596761')
     # A full-width slab spans the glass doors, set back from the stair head.
-    b(0,2.25,18.78,28.75,4.49,3.09,'#9A958A')
-    b(0,4.42,18.69,28.86,.16,3.29,'#B6AFA0')
-    for x in (-9.56,0,9.56):
-        b(x,7.35,17.63,9.19,5.77,1.51,'#31474C')
-        for j in range(-3,4):
-            b(x+1.34*j,6.78,18.42,.09,4.63,.131,iron)
-        for h in (4.57,8.33,8.88):
-            b(x,h,18.41,8.65,.116,.124,'#809298')
-        b(x,6.37,18.466,4.53,3.61,.043,'#273638')
-        b(x,6.4,18.518,.089,3.69,.077,iron)
+    b(0,2.19,18.78,28.75,4.38,3.09,'#9A958A')
+    b(0,4.42,18.68,28.86,.16,3.28,'#B6AFA0')
+    # Deep tiled reveal around three sets of glazed doors. The silver return
+    # marks the central doors. Keep the landing continuous across the facade.
+    b(0,7.51,16.37,28.52,6.04,2.69,'#BDB6A9')
+    b(0,9.65,17.82,27.06,1.78,.32,'#B4A99A')
+    for y in (9.22,10.01):
+        b(0,y,17.99,26.85,.035,.046,'#928F86')
+    for j in range(-7,8):
+        b(1.72*j,9.65,18,.035,1.72,.036,'#928F86')
+    for x in (-8.61,0,8.61):
+        w=7.82 if x==0 else 6.25
+        b(x,6.66,18.06,w,4.32,.66,'#344C50')
+        for i in range(7):
+            b(x+w*(i/6-.5),8.23,18.42,.075,1.17,.105,iron)
+        for h in (4.54,7.65,8.81):
+            b(x,h,18.42,w+.11,.093,.117,'#687D7C')
+        b(x,6.07,18.435,4.46,3.09,.05,'#24383B')
+        metal='#D2CFC1' if x==0 else '#728482'
+        b(x,7.65,18.55,4.73,.205,.29,metal)
+        b(x,6.07,18.485,.066,3.13,.077,iron)
         for side in (-1,1):
-            b(x+side*.18,6.04,18.6,.078,1.05,.087,cream)
-            b(x+side*1.13,6.22,18.575,2.18,.097,.086,'#9C4F41')
+            b(x+side*2.29,6.06,18.54,.144,3.13,.286,metal)
+            b(x+side*w/2,6.07,18.437,.082,3.14,.103,iron)
+            b(x+side*.18,5.87,18.621,.066,1.05,.075,cream)
+            b(x+side*1.13,5.96,18.524,2.18,.081,.06,'#AC5947')
     for x in (-14.28,-4.74,4.74,14.28):
-        # Set the two inner door piers on the landing, clear of the last tread.
-        d=face(x)-(.62 if abs(x)<6 else 0)
-        b(x,7.51,d-1.32,1.46,6.23,3.02,cream)
-        for j in range(7):
-            b(x,5.04+.76*j,d+.203,1.45,.028,.045,'#B6B1A6')
+        d=19.67 if abs(x)<6 else 18.59
+        b(x,7.51,d-1.17,1.46,6.23,2.34,cream)
+        for j in range(8):
+            b(x,5.04+.76*j,d+.012,1.45,.028,.034,'#B6B1A6')
+    # Side guards only turn along the landing. No rails across the stairs.
+    for sign in (-1,1):
+        x=sign*13.98
+        for y in (4.69,5.61):
+            b(x,y,19.427,.082,.073,1.795,iron)
+        for j in range(8):
+            b(x,5.05,18.62+j*.237,.056,1.11,.054,iron)
     for j,ch in enumerate('体艺馆'):
-        letters(ch,-14.28,9.22-1.09*j,face(-14.28)+.26,.93,'#3E4741')
-    # The flight is much wider than the doors and ends on a level sill.
-    for j in range(15):
-        length=6.72/15
+        letters(ch,-14.28,9.22-1.09*j,18.653,.93,'#3E4741')
+    # Approximate count from the unobstructed right margin of the side view.
+    # Keep the existing rise and run between the gym loop and upper deck.
+    count=19
+    length=6.72/count
+    for j in range(count):
         z=27.04-(j+.5)*length
-        h=.112+(4.50-.112)*(j+1)/15
-        b(0,h/2,z,27.19,h,length+.007,'#978E84')
-        b(0,h-.043,z+.016,27.22,.086,length+.019,
+        h=.112+(4.50-.112)*(j+1)/count
+        # Recess each riser below its lighter granite cap. Overlapping
+        # coplanar faces formerly produced diagonal streaks in oblique views.
+        b(0,(h-.07)/2,z,27.19,h-.07,length+.007,'#978E84')
+        b(0,h-.043,z+.011,27.22,.086,length+.022,
           ('#BEB6AB','#C6BBAD','#C3B8AA')[j%3])
         for x in (-8.82,-2.97,2.97,8.82):
             b(x,h+.005,z,.036,.011,length-.02,'#938E88')

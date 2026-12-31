@@ -135,10 +135,12 @@ def _screen(m,a,b,bays,low=4.64):
 def boundary(m):
     # The return behind the inscription is obscured by the banyan. Follow
     # the inner edge of the driveway, allowing for the full width of its bend.
-    line=[(275.7,277,9.23),(300.86,277,9.23),(302.7,272.83,9.93),
+    # Turn back along the library bank, leaving the tunnel street clear.
+    line=[(286.58,277,9.23),(300.86,277,9.23),(302.7,272.83,9.93),
           (312.87,267.52,11.69),(319.43,264.26,13.12),(324.4,264.70,14.02)]
-    for a,b,n in zip(line,line[1:],(8,2,4,3,2)):
-        _screen(m,a,b,n)
+    _screen(m,(280.65,269,9.23),line[0],3,low=3.98)
+    for a,b,n in zip(line,line[1:],(5,2,4,3,2)):
+        _screen(m,a,b,n,low=3.98 if a==line[0] else 4.64)
     _screen(m,(324.4,264.7,14.02),(324.4,265.37,14.02),1,low=8.08)
     _screen(m,(346.2,277,9.23),(355.8,277,9.23),3)
 

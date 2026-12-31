@@ -72,9 +72,20 @@ def check(model):
         stop = 20.28 if abs(abs(x)-4.74)<.73 else 19.36
         y = floor(plan(x,np.linspace(30.2,stop,520),gym=True))
         rise = np.diff(y)
-        assert .26<rise.max()<.32 and rise.min()>-.16 and (rise>.25).sum()==15, ('stairs',x)
+        steps = rise[rise>.16]
+        assert len(steps)==19 and np.allclose(steps,.231,atol=.023), ('stairs',x,steps)
+        assert rise.min()>-.16, ('approach',x,rise.min())
         assert abs(y[-1]-21.5)<.025 and abs(y[0]-17.23)<.15, ('landing',x)
-    print(f'Left basketball, right volleyball, 15 rises, {probes} ground probes passed')
+    # The upper landing runs in front of both inner piers and between
+    # the two short railings. Catch low barriers as well as missing paving.
+    for z in np.linspace(19.79,20.48,5):
+        y = floor(plan(np.linspace(-13.36,13.36,419),z,gym=True),24.05)
+        assert np.allclose(y,21.50,atol=.026), ('crosswalk',z,y.min(),y.max())
+    hall = Surface(model,(20,))
+    for x in (-13.98,13.98):
+        rail = hall.hits(plan(x,np.linspace(18.69,20.25,59),gym=True))[1]
+        assert np.allclose(np.where(rail<23,rail,-np.inf).max(1),22.6465,atol=.018), ('side guard',x)
+    print(f'Left basketball, right volleyball, 19 rises, {probes} ground probes passed')
 
 
 if __name__ == '__main__':

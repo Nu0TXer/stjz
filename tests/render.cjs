@@ -100,7 +100,7 @@ assert.equal(new Set(ids).size,32)
 for(const id of ids){
  for(const sign of ['before','after'])image('compare/'+sign+'-'+id+'.webp')
 }
-const sets={terrain:4,access:10,coast:10,grade:6,track:9,gym:5,hillside:5,west:5}
+const sets={terrain:4,access:10,coast:10,grade:6,track:9,gym:5,hillside:5,west:5,paths:7}
 for(const [folder,count] of Object.entries(sets)){
  if(folder!=='terrain'){
   const html=fs.readFileSync('previews/'+folder+'/index.html','utf8')
@@ -116,6 +116,7 @@ for(const [folder,count] of Object.entries(sets)){
     assert.equal(closeUps[index][2],'0,1,'+pose.join(','))
    }
   }
+  if(folder==='paths')assert(html.includes('/commit/23dfb7484694499953c3031c9803c015584af601'))
   if(folder==='west')assert(html.includes('/commit/93a6dc8887d9d20dd131c006e66706156224aadf'))
   if(folder==='gym')assert(html.includes('/commit/e3e78c51a08e0c86ac537e60103a0dbf176dc433'))
   if(folder==='track')assert(html.includes('/commit/f650c79c90642e64ecbb6006f4975e29f82b5951'))
@@ -132,4 +133,4 @@ for(let i=0;i<scenes.length;i++){
  image(name);image('fallback/'+name)
 }
 for(let i=0;i<4;i++)image('light-'+i+'.webp')
-console.log(`Checked ${scenes.length} view pairs, 13 court and hillside views, 4 light studies, ${ids.length} gallery pairs, ${sets.terrain} terrain pairs, ${sets.access} access pairs, ${sets.coast} coast pairs, ${sets.track} track pairs, ${sets.gym} gym pairs, ${sets.hillside} hillside pairs, ${sets.west} west pairs and ${sets.grade} grade pairs.`)
+console.log(`Checked ${scenes.length} view pairs, 13 court and hillside views, 4 light studies, ${ids.length} gallery pairs, ${sets.terrain} terrain pairs, ${sets.access} access pairs, ${sets.coast} coast pairs, ${sets.track} track pairs, ${sets.gym} gym pairs, ${sets.hillside} hillside pairs, ${sets.west} west pairs, ${sets.paths} path pairs and ${sets.grade} grade pairs.`)

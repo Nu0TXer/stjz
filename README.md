@@ -6,7 +6,7 @@
 
 《海关顶41号》是一座可以自由漫游的数字校园。我们把校园实拍、航拍影像和校友记忆放在一起，让离开学校的人能再走一遍熟悉的路，也让第一次来的人认识这座山。
 
-[![午后的礐石校园全景，左下是西校区，右侧是田径场](https://nu0txer.github.io/stjz/previews/desktop.png?v=c1426777a6c0)](https://nu0txer.github.io/stjz/)
+[![午后的礐石校园全景，左下是西校区，右侧是田径场](https://nu0txer.github.io/stjz/previews/desktop.png?v=4e35d680e1f9)](https://nu0txer.github.io/stjz/)
 
 ## 在山上走走
 
@@ -14,19 +14,19 @@
 
 | 校门内坡 | 三教前的篮球场 |
 |:---:|:---:|
-| [![黄瓦门柱之间，沿棕榈树旁的坡路进校](https://nu0txer.github.io/stjz/previews/gym/after-03.webp?v=f24776304ccc)](https://nu0txer.github.io/stjz/#v3/0,1,3.170833,3.725,16.666667,-0.235,0.124,4.17,2.60625) | [![三教球场边的「一起向未来」墙绘与白帆水池](https://nu0txer.github.io/stjz/previews/court-mural.webp?v=753e58a5bbfe)](https://nu0txer.github.io/stjz/#v3/0,1,2.5,7.166667,-7.291667,-0.083,0.172,9.35,5.84375) |
+| [![黄瓦门柱之间，沿棕榈树旁的坡路进校](https://nu0txer.github.io/stjz/previews/gym/after-03.webp?v=bdfc2c700786)](https://nu0txer.github.io/stjz/#v3/0,1,3.170833,3.725,16.666667,-0.235,0.124,4.17,2.60625) | [![三教球场边的「一起向未来」墙绘与白帆水池](https://nu0txer.github.io/stjz/previews/court-mural.webp?v=753e58a5bbfe)](https://nu0txer.github.io/stjz/#v3/0,1,2.5,7.166667,-7.291667,-0.083,0.172,9.35,5.84375) |
 
 | 观海平台与梦之谷 | 西校区湖岸 |
 |:---:|:---:|
-| [![透过红色金中雕塑看体艺馆白顶和海湾](https://nu0txer.github.io/stjz/previews/17.webp?v=b4b64d6a668b)](https://nu0txer.github.io/stjz/#v3/17,1,-51.077083,7.683333,-16.727083,0.975,0.166,6.46,4.0375) | [![西区浅色新楼、红顶宿舍与湖岸](https://nu0txer.github.io/stjz/previews/14.webp?v=288dfb4df48b)](https://nu0txer.github.io/stjz/#v3/14,1,-47.916667,4.791667,54.791667,0.91,0.56,42,26) |
+| [![透过红色金中雕塑看体艺馆白顶和海湾](https://nu0txer.github.io/stjz/previews/17.webp?v=0f3cde69cd41)](https://nu0txer.github.io/stjz/#v3/17,1,-51.077083,7.683333,-16.727083,0.975,0.166,6.46,4.0375) | [![西区浅色新楼、红顶宿舍与湖岸](https://nu0txer.github.io/stjz/previews/14.webp?v=288dfb4df48b)](https://nu0txer.github.io/stjz/#v3/14,1,-47.916667,4.791667,54.791667,0.91,0.56,42,26) |
 
 | 体艺馆二楼 | 运动场与景观天桥 |
 |:---:|:---:|
-| [![二楼入口正对篮球场，左侧是舞台，右侧是两片羽毛球场](https://nu0txer.github.io/stjz/previews/40.webp?v=c5f2092f9239)](https://nu0txer.github.io/stjz/#v3/40,1,-64.166667,4.210417,-26.25,-0.066,0.714,16.64,10.4) | [![从看台上方望向两端球场、景观天桥与山脚水塘](https://nu0txer.github.io/stjz/previews/track/after-01.webp?v=284723c4ca35)](https://nu0txer.github.io/stjz/#v3/0,1,40.625,1.25,10,0.804,0.696,65.6,41) |
+| [![二楼入口正对篮球场，左侧是舞台，右侧是两片羽毛球场](https://nu0txer.github.io/stjz/previews/40.webp?v=c5f2092f9239)](https://nu0txer.github.io/stjz/#v3/40,1,-64.166667,4.210417,-26.25,-0.066,0.714,16.64,10.4) | [![从看台上方望向两端球场、景观天桥与山脚水塘](https://nu0txer.github.io/stjz/previews/track/after-01.webp?v=c85638da2cd1)](https://nu0txer.github.io/stjz/#v3/0,1,40.625,1.25,10,0.804,0.696,65.6,41) |
 
 | 黄昏的山坡 | 入夜的校园 |
 |:---:|:---:|
-| [![黄昏的礐石校园](https://nu0txer.github.io/stjz/previews/light-2.webp?v=3cc837111f43)](https://nu0txer.github.io/stjz/#v3/0,2,-9.166667,4.583333,11.666667,-0.122,0.544,160,94) | [![入夜的礐石校园](https://nu0txer.github.io/stjz/previews/light-3.webp?v=549c2182cb8d)](https://nu0txer.github.io/stjz/#v3/0,3,-9.166667,4.583333,11.666667,-0.122,0.544,160,94) |
+| [![黄昏的礐石校园](https://nu0txer.github.io/stjz/previews/light-2.webp?v=93bf03df1973)](https://nu0txer.github.io/stjz/#v3/0,2,-9.166667,4.583333,11.666667,-0.122,0.544,160,94) | [![入夜的礐石校园](https://nu0txer.github.io/stjz/previews/light-3.webp?v=0c673bcf546a)](https://nu0txer.github.io/stjz/#v3/0,3,-9.166667,4.583333,11.666667,-0.122,0.544,160,94) |
 
 ## 漫游指南
 

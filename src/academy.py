@@ -255,10 +255,10 @@ def _school(m):
     box(0, 33.57, 108.52, 44.41, .22, .76, WHITE)
 
 
-def _qiyi(m):
+def _qiyi(m, letters):
     """Three storeys of pale masonry, pale stone quoins, and a taller central bay."""
     box = m.box
-    accent, cornice = '#CED8D4', '#9EAFAA'
+    accent, cornice = '#A8C9D0', '#93ACA9'
     glass = ('#435C62', '#54696B', '#334F59', '#5E7273')
     box(0, .9, 0, 28.7, 1.8, 23.46, SHADE)
     box(0, 9.08, 0, 28, 14.77, 23, '#F1F1E9')
@@ -343,18 +343,56 @@ def _qiyi(m):
                     _window(m, 4.24*side, y+.27, 1.41, 2.73, 2, k, DARK, glass)
                 _window(m, 0, y-.11, 4.49, 2.56, 4, k, DARK, glass)
 
-    # Recessed timber doors and balcony on two square columns.
-    _panel(m, 0, 4.01, 14.065, 6.43, 4.38, '#3F4444')
+    # The 2026 front and oblique views show four banded piers and a
+    # three-panel parapet. Keep the two outside pairs clear of the door.
+    limestone, seam = '#E1D5C4', '#B9AFA2'
     for side in (-1, 1):
-        _panel(m, side*1.14, 3.63, 14.116, 2.19, 3.54, '#875644')
-        _panel(m, side*1.14, 4.11, 14.15, 1.82, 1.93, '#594639')
-        box(3.39*side, 4.2, 16.18, .86, 4.78, .82, TRIM)
-        box(3.39*side, 2.21, 16.18, 1.14, .8, 1.14, STONE)
-        box(3.39*side, 6.05, 16.18, 1.18, .54, 1.18, STONE)
-        box(3.98*side, 7.16, 15.44, .35, 1.24, 3.25, STONE)
-    box(0, 6.39, 15.47, 8.48, .51, 3.44, WHITE)
-    box(0, 7.08, 16.92, 8.42, 1.18, .42, STONE)
-    box(0, 7.77, 16.95, 8.6, .23, .51, accent)
+        with m.at(side*4.57, 0, 14.01):
+            _window(m, 0, 3.94, 1.18, 2.58, 2, 1, '#553F37', glass)
+        for x in (2.49*side, 3.99*side):
+            box(x, 4.0, 16.18, .67, 4.4, 1.11, limestone)
+            for j in range(1, 9):
+                box(x, 1.83+j*.48, 16.18, .678, .024, 1.12, seam)
+            for y, w, depth in ((5.88,.73,1.18), (6.07,.82,1.31)):
+                box(x, y, 16.18, w, .18, depth, TRIM)
+        # Slim rail follows the seven short upper steps. Its run ends
+        # on the intermediate landing, not beneath the longer flight.
+        x=6.79*side
+        for j in (0,3,6):
+            y=1.795*(7-j)/7
+            box(x,y+.45,17.05+(j+.5)*6.1/7,.056,1.02,.102,'#636568')
+        m.beam((x,2.85,17.25),(x,1.19,22.88),.066,'#624D41',6)
+        # Low timber troughs occupy the ends of the top landing.
+        x=3.37*side
+        box(x,2.066,16.86,2.83,.485,.37,'#684837')
+        for j in range(-8,9):
+            box(x+j*.162,2.068,17.063,.138,.455,.053,'#A46D4B')
+            box(x+j*.162,2.34,16.92,.158,.14+.032*(j%4),.277,
+                ('#9B3244','#C33C46','#803445','#BF545B')[j%4])
+    box(0, 6.39, 15.47, 9.14, .51, 3.44, WHITE)
+    box(0, 7.08, 16.92, 9.08, 1.18, .32, STONE)
+    box(0, 7.77, 16.95, 9.24, .23, .51, accent)
+    box(0, 6.66, 16.95, 9.24, .13, .53, '#DBD8CD')
+    for x in (-4.43,-1.47,1.47,4.43):
+        box(x,7.17,17.118,.134,1.06,.148,WHITE)
+    for side in (-1,1):
+        box(4.43*side,7.16,15.44,.23,1.24,3.25,STONE)
+    # Fine tile joints and a brown transom frame sit behind the plaque.
+    for i in range(-30,31):
+        _panel(m,i*.181,4.28,14.027,.009,4.91,'#D0CDC2')
+    for j in range(18):
+        _panel(m,0,1.92+j*.27,14.028,11.11,.014,'#D0CDC2')
+    _panel(m,0,3.45,14.065,4.48,3.32,'#573A33')
+    for i in (-1,0,1):
+        _panel(m,i*1.564,4.673,14.105,1.178 if i else 1.79,.665,'#53636A')
+    for side in (-1,1):
+        _panel(m,side*.74,3.032,14.116,1.42,2.396,'#895340')
+        _panel(m,side*.74,3.47,14.15,1.198,1.327,'#453C37')
+        _panel(m,side*1.88,3.06,14.12,.503,2.27,'#465462')
+        box(side*.17,3.01,14.215,.046,.559,.075,'#BBA275')
+    box(0,5.618,14.28,2.08,.848,.566,'#282526')
+    with m.scaled(1/1.47,1,1):
+        letters('樓公辦',0,5.585,14.595,.583,'#FFCA62',1.48,band=6)
     box(0, 10.95, 15.04, 6.15, .55, 2.76, WHITE)
     box(0, 11.51, 16.2, 6.12, .78, .4, STONE)
     box(0, 11.98, 16.17, 6.22, .16, .5, accent)
@@ -416,16 +454,31 @@ def _auditorium(m):
         x = 2+s*10.46
         z = s*25.08
         m.quad((x, 13.84, z), (x, 13.84, -z), (2, 16.36, -z), (2, 16.36, z), '#A0ABAF')
-        for i in range(-13, 14):
-            z1 = 1.81*i
-            m.quad((x, 13.884, z1), (x, 13.884, z1-s*.112),
-                   (2, 16.404, z1-s*.112), (2, 16.404, z1), '#C4C9C9')
+        # Grey tiled pitches, with fine rows parallel to the ridge.
+        for i in range(-26,27):
+            z1=.934*i
+            m.quad((x,13.877,z1),(x,13.877,z1-s*.049),
+                   (2,16.397,z1-s*.049),(2,16.397,z1),'#AAB4B6')
+        for j in range(1,14):
+            def line(u,w):
+                return (2+s*10.46*u,16.391-2.52*u,w)
+            t=j/14
+            m.quad(line(t,25.03),line(t,-25.03),line(t+.012,-25.03),
+                   line(t+.012,25.03),'#8B999F')
         with m.at(2+9.85*s, 0, 0, s*pi/2):
             for i in range(-4, 5):
                 x = i*5.09
-                for j in range(-2, 3):
-                    for k in (0, 1):
-                        _panel(m, x+j*.63, 11.37+k*.53, .064, .42, .31, '#879796')
+                # The court view shows open chevron bands above the low aisle.
+                # Continue the same rhythm onto the partly hidden return.
+                for k in (0,1):
+                    y=11.18+.57*k
+                    _panel(m,x,y,.061,4.06,.493,'#657575')
+                    for j in range(12):
+                        a=x-2.03+4.06*j/12
+                        h=.229 if j%2 else -.229
+                        m.quad((a,y+h,.086),(a+.104,y+h,.086),
+                               (a+.441,y-h,.086),(a+.337,y-h,.086),ivory)
+                    box(x,y+.259,.095,4.29,.098,.195,ivory)
                 if s > 0:
                     _window(m, x, 5.84, 3.86, 7.63, 4, 4-i, DARK, dark)
                     for j in (-1, 0, 1):
@@ -450,11 +503,17 @@ def _auditorium(m):
                 box(x, 1.69, .15, 5.02, .29, .48, ivory)
         for i in range(8):
             box((i-3.5)*6.24, 4.85, .15, .51, 7.97, .47, WHITE)
+    with m.at(-9.64, 0, -24.28, pi):
+        # Narrow high lights over the side passage at the Third stairs.
+        for i in range(-2,3):
+            _panel(m,i*.79,6.85,.057,.62,.63,'#495962')
+            _panel(m,i*.79,6.84,.069,.046,.63,ivory)
+        box(0,6.47,.081,4.13,.098,.19,TRIM)
     with m.at(-9.64, 0, 21.28):
         _window(m, 0, 5.61, 3.42, 1.31, 3, 0, DARK, dark)
 
 
-def build(m):
+def build(m, letters):
     m.group('03 - First teaching block')
     # This U faces the staggered basketball and volleyball courts by the gym.
     # Keep it distinct from the block by the auditorium.
@@ -464,7 +523,7 @@ def build(m):
                 _school(m)
     m.group('04 - Qiyi building')
     with m.at(254.4,QIYI_BASE,104.8,-1.386), m.scaled(1.47,1,.783):
-        _qiyi(m)
+        _qiyi(m, letters)
     m.group('05 - Zhonghe Hall')
     with m.at(379, 24.05, 182):
         _auditorium(m)

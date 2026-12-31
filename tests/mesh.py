@@ -52,6 +52,9 @@ assert centre(3)[0]<centre(33)[0]<centre(32)[0]<centre(25)[0]
 assert centre(33)[0]<centre(34)[0]<centre(25)[0]
 assert centre(32)[2]<centre(34)[2]<centre(22)[2]
 assert hulls[34][1,1]>33 and hulls[34][0,1]<18.3
+# Highest trees grow above the dormitory terrace. Swapped Y/Z in a planting
+# tuple would silently put a canopy high above the entire campus.
+assert hulls[13][1,1] < 100, ('tree height', hulls[13])
 assert abs(third_axis-352)<1.0
 assert centre(6)[0]<centre(35)[0]<third_axis
 assert hulls[35][1,0]<third_axis-3

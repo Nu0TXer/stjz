@@ -39,7 +39,14 @@ def old_wing(m,width,depth,bays,*,entrance=None,return_wing=False,split_roof=Fal
             shade=choice(('#3D626A','#486D74','#445E68'))
             y=k*h
             if not (return_wing and side==1):
-                m.box(0,y+.22,z+side*.11,width+.23,.38,.65,CREAM)
+                # Do not continue a window sill across the lakeside door.
+                if entrance is not None and side==1 and k==0:
+                    centre=width*((entrance+.5)/bays-.5)
+                    edges=width/2+.115
+                    for left,right in ((-edges,centre-1.67),(centre+1.67,edges)):
+                        m.box((left+right)/2,.22,z+.11,right-left,.38,.65,CREAM)
+                else:
+                    m.box(0,y+.22,z+side*.11,width+.23,.38,.65,CREAM)
                 m.box(0,y+4.59,z+side*.13,width+.13,.16,.41,'#C58B69')
                 for j in range(bays):
                     x=width*((j+.5)/bays-.5)
@@ -47,7 +54,15 @@ def old_wing(m,width,depth,bays,*,entrance=None,return_wing=False,split_roof=Fal
                     span=width/bays-.86
                     m.box(x,y+(1.97 if door else 2.78),z+side*.06,span,
                           3.74 if door else 2.84,.141,shade)
-                    m.box(x,y+2.71,z+side*.14,.102,3.04,.085,'#9AACA7')
+                    if door:
+                        m.box(x,.165,z+.23,3.34,.126,.53,'#DED3BD')
+                        for s in (-1,1):
+                            m.box(x+s*1.56,1.9,z+.185,.105,3.45,.15,CREAM)
+                            m.box(x+s*.18,1.85,z+.22,.054,1.07,.089,'#CAB892')
+                        m.box(x,1.85,z+.156,.073,3.32,.07,'#90A5A5')
+                        m.box(x,3.54,z+.17,3.1,.12,.14,CREAM)
+                    else:
+                        m.box(x,y+2.71,z+side*.14,.102,3.04,.085,'#9AACA7')
                 m.box(0,y+3.58,z+side*.128,width,.097,.12,'#A1ADA4')
                 if side==1 and k:
                     m.box(0,y+1.12,z+.38,width,.72,.26,'#CEB598')
@@ -99,10 +114,29 @@ def older_blocks(m):
             old_wing(m,48.02,11.71,12,entrance=4,split_roof=True)
         with m.at(14,0,-2.04):
             old_wing(m,19.63,8.27,5,return_wing=True)
-        m.box(.15,.089,14.95,48.13,.253,2.43,'#D3C7AD')
-        m.box(-5.86,.16,17.41,2.85,.21,3.02,'#D3C7AD')
-        for x in (-21,-18,-15,-12,-9,-3,0,3,6,9,12,15,18,21):
-            m.box(x,.45,16.35,3.03,.95,.66,'#77934C')
+        # Meet the lane rounding the retaining wall. The red roof and tree
+        # strip are visible in the 2025 view, but not the exact paving joints.
+        m.box(-.43,.089,14.95,49.29,.253,2.43,'#D3C7AD')
+        for x in range(-23,24,2):
+            if -8<x<-4:continue
+            m.box(x,.216,15.22,.038,.011,1.89,'#BAAD98')
+        # A flush crossing slopes gently over the verge to the road crown.
+        with m.at(-5.86,0,0):
+            m.box(0,.165,15.22,3.03,.117,2.02,'#DDD1BA')
+            for a,b,c,d in [(16.21,.223,17.21,.277),(17.21,.277,17.77,.277)]:
+                m.quad((-1.51,b,a),(1.51,b,a),(1.51,d,c),(-1.51,d,c),'#DDD1BA')
+                for x in (-1.51,1.51):
+                    m.quad((x,.04,a),(x,b,a),(x,d,c),(x,.04,c),'#B1A493')
+        # Keep the existing trees in the planting strip, clear of the walk.
+        for a,b in [(-22.5,-10.93),(-9.11,-7.49),(-4.23,15.56),(17.64,22.5)]:
+            m.box((a+b)/2,.172,16.56,b-a,.25,.87,'#ADA68B')
+            count=max(1,round((b-a)/1.5))
+            for i in range(count):
+                m.box(a+(i+.5)*(b-a)/count,.577,16.56,(b-a)/count+.008,
+                      .68+.025*(i%3),.73,('#77934C','#809B53','#708D4B')[i%3])
+        for x in (-10.02,16.61):
+            m.box(x,.176,16.62,1.81,.24,1.06,'#C7BDA6')
+            m.box(x,.296,16.62,1.52,.022,.78,'#796849')
 
 
 def court_walk(way):

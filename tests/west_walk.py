@@ -104,6 +104,32 @@ def check_roofs(model):
     print('West roof offsets, open court, paired wings and gallery orientation passed.')
 
 
+def check_lake_front(model):
+    """Walk between the lakeside dormitory, the low lane and the street."""
+    def local(u,v):
+        return (152+u*cos(.43)+v*sin(.43),433-u*sin(.43)+v*cos(.43))
+    surface=Surface(model,(1,13,14,17))
+    count=0
+    for name,a,b,width,stations,height in [
+        ('threshold',local(-5.86,13.973),local(-5.86,19),1.32,251,3.2),
+        ('paving',local(-25.9,15.18),local(23.25,15.18),.78,980,3.2),
+        ('bend',(184,444),(203,430),5.25,512,3.55),
+    ]:
+        dx,dz=np.subtract(b,a)
+        normal=np.array([-dz,dx])/np.hypot(dx,dz)
+        for offset in np.linspace(-width,width,11):
+            points=np.linspace(a,b,stations)+normal*offset
+            groups,hits=surface.hits(points)
+            # Do not let the lawn mask a break in the paving.
+            paving=np.where((hits<4.71)&np.isin(groups,(1,14)),hits,-np.inf).max(axis=1)
+            clear=~((hits>=4.71)&(hits<4.6+height)).any(axis=1)
+            ok=clear & (paving>=4.48)
+            assert ok.all(), (name,points[~ok][:3])
+            assert np.abs(np.diff(paving)).max()<.10, (name,'abrupt rise')
+            count+=len(points)
+    print(f'Lakeside block: {count} threshold, lane and bend probes')
+
+
 def check_bridge_span(model):
     # Every probe through the central span should reach open water, with no
     # embankment, footing or solid fill between the lake and the deck.
@@ -123,6 +149,7 @@ def check_bridge_span(model):
 
 def check(model):
     check_bridge_span(model)
+    check_lake_front(model)
     check_roofs(model)
     check_shoulder(model)
     surface = Surface(model, (1, 13, 14, 17, 18, 19, 27))

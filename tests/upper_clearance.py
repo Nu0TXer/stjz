@@ -3,6 +3,9 @@
 The anchors are in model coordinates. They test the exported geometry, not
 a survey of the hillside. Run python tests/upper_clearance.py.
 """
+import argparse
+from pathlib import Path
+
 import numpy as np
 
 from terrain import ROOT, Surface, meshes, relief
@@ -52,6 +55,36 @@ def check(model):
         assert np.ptp(y[-60:]) < .04, ('upper fork', offset)
     print('December Ninth approach: 7 profiles, 8 clear rises, level fork')
 
+    # Between the fence and the July First footpath, the old crest and
+    # terrace diverged by a narrow strip, exposing the y=35 subgrade.
+    bank = Surface(model, (1,))
+    patch = np.array([(x, z) for x in np.linspace(283.8, 305, 94)
+                      for z in np.linspace(73.55, 75.98, 59)])
+    for line in np.array_split(patch, 94):
+        top = bank.hits(line)[1].max(1)
+        assert top.min() > 58.6, ('upper bank', line[top.argmin()], top.min())
+
+    # A centreline check misses both the crown at the east stair turn
+    # and the globe on the lower path. Check the inner and outer edges.
+    count = 0
+    for points, level, width in (
+        ([(309.25, 83.82), (309.6, 79.58), (310.9, 76.1)], 60.16, 1.21),
+        ([(290, 86.94), (299.6, 84.96), (302.31, 84.79)], 53.445, 1.12),
+    ):
+        for a, b in zip(points, points[1:]):
+            dx, dz = np.subtract(b, a)
+            normal = np.array([-dz, dx])/np.hypot(dx, dz)
+            for offset in np.linspace(-width, width, 11):
+                line = np.linspace(a, b, 101) + offset * normal
+                _, heights = surface.hits(line)
+                y = np.where(heights < level+3.5, heights, -np.inf).max(1)
+                k = np.argmax(abs(y-level))
+                assert abs(y[k]-level) < .05, ('turn clearance', line[k], y[k])
+                count += len(line)
+    print('Upper bank:', len(patch), 'points. East turn and July First walk:', count, 'points')
+
 
 if __name__ == '__main__':
-    check(meshes(ROOT / 'stjz.glb'))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('model', nargs='?', type=Path, default=ROOT/'stjz.glb')
+    check(meshes(parser.parse_args().model))

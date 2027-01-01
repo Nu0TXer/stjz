@@ -449,13 +449,13 @@ def _west(m, tree, plate, way, steps):
             m.quad(u[j],v[j],v[j+1],u[j+1],colour)
     for x,z,y,h in [(24,489,11.72,10),(17,475,11.72,10),(81,474,11.72,9),
                     (12,455,11.72,18),(73,439,11.72,10),(22,434,11.72,10),
-                    (80,465,11.72,7),(93.65,445.13,11.72,10),(149.8,452.25,4.34,9),
-                    (185,436,4.34,15),(138,420,4.34,9),(188,399,4.34,9),
+                    (80,465,11.72,7),(93.65,445.13,11.72,10),(149.86,452.38,4.34,9),
+                    (184.3,435.1,4.34,15),(138,420,4.34,9),(188,399,4.34,9),
                     (220,429,4.34,11),(239,397,4.34,12),(225,369,4.34,13),
                     (262,375,4.34,10),(268,334,4.34,13),(99,396,11.54,17),
                     (155,387,4.34,15),(171,360,4.34,16),(215,366,4.34,18),
                     (230,359,4.34,11),(127,393,11.54,14),(144,363,11.54,14),
-                    (196,417,4.34,12),(174.2,441.56,4.34,11.2),(90.12,438,11.72,7)]:
+                    (196,417,4.34,12),(174.03,441.18,4.34,11.2),(90.12,438,11.72,7)]:
         tree(x,y,z,h)
     # A belt of trees separates the two courtyards in the 2025 pan.
     # Isolate the extra canopy geometry from other seeded scenery.
@@ -511,8 +511,21 @@ def _quarters(m,block,way,plate,steps,letters,palm):
     """Staff housing, old two-storey colonnade, and the activity centre."""
     box=m.box
     m.group('19 - Staff housing / curved gallery')
-    plate([(73,251),(136,223),(152,219),(166,210),(175,208),(203,238),
-           (213.6,302),(158,336),(75,330)],17.04,1,'#90AE69','#90866F')
+    # Carry the lower lawn under both sides of the fork behind the
+    # Kelun forecourt. Stop at the older cut slope on the west side.
+    plate([(73,251),(136,223),(151.1,219),(151,210),(145.75,195),
+           (169.75,199),(186.7,206.25),(203,238),(213.6,302),(158,336),
+           (75,330)],17.04,1,'#90AE69','#90866F',shade_edges=9)
+    # Splayed shoulders descend from the upper road. Bury each end in
+    # the road fill or the lawn without changing the descending lane.
+    bank=[((147.9,19.64,195.2),(149.5,16.98,207.26)),
+          ((156.8,20.41,197.49),(155.65,17.68,208.61)),
+          ((165.4,21.1,199.5),(164.98,18.94,209.36)),
+          ((170.3,21.4,200.85),(169.4,16.98,210.3)),
+          ((177.1,21.38,203.79),(174.62,16.98,209.73)),
+          ((184.1,21.3,206.46),(180.93,16.98,210.64))]
+    for i,((a,b),(c,d)) in enumerate(zip(bank,bank[1:])):
+        m.quad(a,b,d,c,('#86A461','#809D5C','#8DA866')[i%3])
     # Mapped footways 527044159/161 run round the projecting staff flats.
     # The service road is below these terraces, near the tunnel mouth.
     steps(124,239,17.23,134,237,17.99,3.5,False)

@@ -398,6 +398,35 @@ def _qiyi(m, letters):
     box(0, 11.98, 16.17, 6.22, .16, .5, accent)
 
 
+def _hall_return(m, ivory, ledge):
+    """Lower projection below the plain gable, facing the Third block.
+
+    The long parapet, relief strips and high openings are visible behind
+    the sail in the 2025 examination album. Depth and sill levels are fitted
+    between the main roof and the lane behind the hall.
+    """
+    b=m.box
+    b(2,-1.54,-25.29,20.21,5.03,2.46,ledge)
+    b(2,6.31,-25.26,19.71,11.05,2.27,'#E1DACC')
+    b(2,11.96,-25.47,20.29,.32,2.74,ivory)
+    b(2,12.16,-25.43,20.41,.13,2.91,ledge)
+    b(2,12.25,-25.29,19.94,.07,2.45,'#929595')
+    b(2,12.32,-26.81,20.42,.28,.14,ivory)
+    for sign in (-1,1):
+        b(2+sign*10.14,12.32,-25.43,.14,.28,2.73,ivory)
+    with m.at(2,0,-26.4,pi):
+        for j in range(-3,4):
+            b(j*3.05,6.25,.075,.27,11.04,.23,'#D0C6B6')
+        for j in (-2,2):
+            x=3.05*j
+            _panel(m,x,9.65,.21,1.42,1.98,'#DDCFB9')
+            _panel(m,x,9.65,.225,1.22,1.74,'#414B47')
+            b(x,8.745,.232,1.48,.109,.31,ivory)
+            b(x,9.65,.241,.073,1.73,.072,'#8F9286')
+        b(0,3.31,.087,19.76,.19,.196,ledge)
+        b(0,.99,.091,19.79,.27,.204,'#BBC0B4')
+
+
 def _auditorium(m):
     """Shallow pitched hall, clerestory vents and a lower side aisle."""
     box = m.box
@@ -412,6 +441,7 @@ def _auditorium(m):
     box(2, 13.18, 0, 20.32, .55, 49, ivory)
     box(2, 13.64, 0, 20.92, .41, 49.68, '#88999E')
     box(2, 16.35, 0, .58, .35, 49.97, '#C9C9C2')
+    _hall_return(m,ivory,ledge)
     for s in (-1, 1):
         # Gabled ends, deep framing and a raised verge on each rake.
         with m.at(2, 0, 24.2*s, 0 if s > 0 else pi):
@@ -419,20 +449,21 @@ def _auditorium(m):
             m.tri((-9.81, 13.89, .872), (9.81, 13.89, .872), (0, 16.3, .872), ivory)
             for e in (-1, 1):
                 m.beam((0, 16.36, .9), (e*10.46, 13.85, .9), .26, ledge, n=4)
-                for j in range(3):
-                    _panel(m, e*(j+.5)*.86, 14.54, .92, .58, .32, '#9A9F9A')
-            for i in range(-2, 3):
-                x = i*3.61
-                _window(m, x, 8.68, 2.26, 3.41, 3, i, DARK, dark)
-                box(x, 6.95, .15, 2.62, .22, .47, ivory)
-                for u in (-1, 0, 1):
-                    for v in (0, 1):
-                        p, q = x+.64*u, 11.3+v*.64
-                        m.quad((p-.24, q, .06), (p, q-.25, .06),
-                               (p+.24, q, .06), (p, q+.25, .06), '#88948F')
-            for i in range(6):
-                box((i-2.5)*3.61, 6.99, .14, .55, 12.11, .46, WHITE)
+                if s > 0:
+                    for j in range(3):
+                        _panel(m, e*(j+.5)*.86, 14.54, .92, .58, .32, '#9A9F9A')
             if s > 0:
+                for i in range(-2, 3):
+                    x = i*3.61
+                    _window(m, x, 8.68, 2.26, 3.41, 3, i, DARK, dark)
+                    box(x, 6.95, .15, 2.62, .22, .47, ivory)
+                    for u in (-1, 0, 1):
+                        for v in (0, 1):
+                            p, q = x+.64*u, 11.3+v*.64
+                            m.quad((p-.24, q, .06), (p, q-.25, .06),
+                                   (p+.24, q, .06), (p, q+.25, .06), '#88948F')
+                for i in range(6):
+                    box((i-2.5)*3.61, 6.99, .14, .55, 12.11, .46, WHITE)
                 for i in (-1, 0, 1):
                     x = i*3.61
                     _panel(m, x, 3.08, .06, 2.88, 4.34, '#513E35')
@@ -447,24 +478,21 @@ def _auditorium(m):
                     _stairs(m, 2.1, 12.48, .545, 1.6, 3)
                 for e in (-1, 1):
                     box(5.41*e, 3.08, 1.69, .58, 4.57, .65, ivory)
-            else:
-                for i in (-1, 1):
-                    _window(m, i*7.22, 3.45, 2.37, 2.39, 3, 1, DARK, dark)
 
         x = 2+s*10.46
         z = s*25.08
-        m.quad((x, 13.84, z), (x, 13.84, -z), (2, 16.36, -z), (2, 16.36, z), '#A0ABAF')
+        m.quad((x, 13.84, z), (x, 13.84, -z), (2, 16.36, -z), (2, 16.36, z), '#737F89')
         # Grey tiled pitches, with fine rows parallel to the ridge.
         for i in range(-26,27):
             z1=.934*i
             m.quad((x,13.877,z1),(x,13.877,z1-s*.049),
-                   (2,16.397,z1-s*.049),(2,16.397,z1),'#AAB4B6')
+                   (2,16.397,z1-s*.049),(2,16.397,z1),'#919DA5')
         for j in range(1,14):
             def line(u,w):
                 return (2+s*10.46*u,16.391-2.52*u,w)
             t=j/14
             m.quad(line(t,25.03),line(t,-25.03),line(t+.012,-25.03),
-                   line(t+.012,25.03),'#8B999F')
+                   line(t+.012,25.03),'#596870')
         with m.at(2+9.85*s, 0, 0, s*pi/2):
             for i in range(-4, 5):
                 x = i*5.09
@@ -491,7 +519,17 @@ def _auditorium(m):
     with m.at(-12.115, 0, -1.5, -pi/2):
         for i in range(-3, 4):
             x = i*6.24
-            if abs(i) == 2:
+            if i == -3:
+                # Side clerestory visible below the Third building in the
+                # 2026 admissions image. The next bay contains the door.
+                for k in range(1,9):
+                    box(x,k*.985+.89,.029,5.75,.042,.062,'#C5C4BB')
+                for k in (-1,0,1):
+                    u=x+k*1.28
+                    _panel(m,u,6.69,.073,1.026,1.167,'#435051')
+                    box(u,6.69,.096,.066,1.164,.078,'#A2ADA7')
+                    box(u,6.05,.1,1.176,.095,.24,ledge)
+            elif abs(i) == 2:
                 _panel(m, x, 3.45, .07, 3.44, 5.09, '#4C4139')
                 for e in (-1, 1):
                     _panel(m, x+e*.75, 3.32, .1, 1.4, 4.81, '#92583E')

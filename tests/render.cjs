@@ -102,7 +102,7 @@ assert.equal(new Set(ids).size,32)
 for(const id of ids){
  for(const sign of ['before','after'])image('compare/'+sign+'-'+id+'.webp')
 }
-const sets={terrain:4,access:10,coast:10,grade:6,track:9,gym:5,hillside:5,west:5,paths:7,links:9,terrace:9}
+const sets={terrain:4,access:10,coast:10,grade:6,track:9,gym:5,hillside:5,west:5,paths:7,links:9,terrace:9,steps:9}
 for(const [folder,count] of Object.entries(sets)){
  if(folder!=='terrain'){
   const html=fs.readFileSync('previews/'+folder+'/index.html','utf8')
@@ -118,6 +118,7 @@ for(const [folder,count] of Object.entries(sets)){
     assert.equal(closeUps[index][2],'0,1,'+pose.join(','))
    }
   }
+  if(folder==='steps')assert(html.includes('/commit/116ab2b858e575d9278e05125f073b2f7cd86814'))
   if(folder==='terrace')assert(html.includes('/commit/420888f70ea98b0e6d541e744c832b3d34f02875'))
   if(folder==='links')assert(html.includes('/commit/79f7440a9e0e33564dcbff6c98b0d3a69402f616'))
   if(folder==='paths')assert(html.includes('/commit/23dfb7484694499953c3031c9803c015584af601'))
@@ -137,4 +138,4 @@ for(let i=0;i<scenes.length;i++){
  image(name);image('fallback/'+name)
 }
 for(let i=0;i<4;i++)image('light-'+i+'.webp')
-console.log(`Checked ${scenes.length} view pairs, 13 court and hillside views, 4 light studies, ${ids.length} gallery pairs, ${sets.terrain} terrain pairs, ${sets.access} access pairs, ${sets.coast} coast pairs, ${sets.track} track pairs, ${sets.gym} gym pairs, ${sets.hillside} hillside pairs, ${sets.west} west pairs, ${sets.paths} path pairs, ${sets.links} junction pairs, ${sets.terrace} terrace pairs and ${sets.grade} grade pairs.`)
+console.log(`Checked ${scenes.length} view pairs, 13 court and hillside views, 4 light studies, ${ids.length} gallery pairs, ${sets.terrain} terrain pairs, ${sets.access} access pairs, ${sets.coast} coast pairs, ${sets.track} track pairs, ${sets.gym} gym pairs, ${sets.hillside} hillside pairs, ${sets.west} west pairs, ${sets.paths} path pairs, ${sets.links} junction pairs, ${sets.terrace} terrace pairs, ${sets.steps} steps pairs and ${sets.grade} grade pairs.`)

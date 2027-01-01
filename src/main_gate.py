@@ -152,7 +152,38 @@ def entrance(m,letters):
         _screen(m,(335+sign*5.93,265.37,14.02),
                 (335+sign*10.60,265.37,14.02),2,low=8.08)
     b=m.box
-    b(335,14.078,266.32,7.87,.045,.137,'#80776A')
+    # The May 2026 view shows two fine lines set into a continuous granite
+    # sill. Raise the rail heads just to the lowest point of the rollers.
+    b(335,14.045,266.44,7.91,.091,.83,'#CAC3B7')
+    for z in (266.233,266.399):
+        b(335,14.093,z,7.93,.014,.086,'#534943')
+        b(335,14.106,z,7.93,.022,.036,'#998477')
+    for i in range(-3,4):
+        b(335+i*1.11,14.091,266.623,.014,.004,.338,'#AEA896')
+    # Paved triangular return behind the left pier, dipping away from the
+    # road. The sloping cap follows the mitre of the next cross section.
+    from relief import GATE,cross_sections
+    left=[]
+    for x,y,z,nx,nz in cross_sections(GATE)[1:3]:
+        left.append((x-3.44*nx,y-.025,z-3.44*nz))
+    a,c=left
+    d=(328.31,14.11,263.11)
+    e=(328.31,14.03,264.69)
+    f=(330.73,14.03,265.19)
+    # Use triangles so the kerb and splayed pavement meet at one edge.
+    for t in [(a,c,f),(f,c,d),(f,d,e)]:
+        m.tri(*t,'#C3BCAA')
+    for start,end in ((c,d),(d,e),(e,f),(f,a)):
+        x,h,z=start
+        u,v,w=end
+        m.quad(start,end,(u,12.5,w),(x,12.5,z),'#AB9D89')
+    for start,end in ((c,d),(d,e)):
+        m.beam(start,end,.083,'#DAD1BD',4)
+    # Retain the narrow bank between the tiled wall and the grove.
+    b(322.75,8.65,264.16,3.36,9.64,1.56,'#819954')
+    for i in range(3):
+        b(328.74,14.192+.226*i,263.04,1.34,.226,.231,'#A39B86')
+    b(328.74,14.806,263.04,1.42,.109,.32,'#D4CAB6')
     # The side building (527767803) is behind the tiled screen.
     # Keep both its sill and the narrow roof clear of the road and gate.
     b(327.2,10.91,262.4,5.93,6.2,5.21,'#B1A38D')

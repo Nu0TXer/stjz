@@ -22,8 +22,9 @@ def terrain(m, plate):
     # complete cross-walk between the final landing and the doorway.
     high_walk.grade(m,plate)
     h=DECEMBER
-    plate([(284.2,73.8),(286.6,45.3),(310,31),(349,30),(355,41),
-           *reversed(high_walk.RIM),(307,76.6),(305.45,74.1),(299,73.87)],
+    plate([high_walk.COURT_LIP[0],(286.6,45.3),(310,31),(349,30),(355,41),
+           *reversed(high_walk.RIM),(307,76.6),(305.45,74.1),
+           *reversed(high_walk.COURT_LIP[1:])],
           h,34.1,'#96AA65','#ACA587',shade_edges=0)
     slope(m,[(284.2,73.8,h),(286.6,45.3,h),(310,31,h),(349,30,h),
              (355,41,h),(350.45,73.26,h),(346,83.61,h)],

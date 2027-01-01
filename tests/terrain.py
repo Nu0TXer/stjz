@@ -317,6 +317,30 @@ def check_kelun(model):
         assert not ((h>y[:,None]+.08)&(h<y[:,None]+3.4)).any(), 'Kelun entry blocked'
     print('Kelun entrance: 3 cross-checks, 1398 samples, five clear rises')
 
+    # At the bend by the short white wall the support used to end at
+    # (175,208), leaving a slot down to y=4 on both sides of the lane.
+    soil=Surface(model,(1,19))
+    count=0
+    for x,z,X,Z in ((170.4,204.2,180.9,210.61),(148.4,197.1,167.1,207.56),
+                    (153,211.97,160,215.1)):
+        for u in np.linspace(x,X,51):
+            line=np.column_stack((np.full(43,u),np.linspace(z,Z,43)))
+            y=soil.hits(line)[1].max(axis=1)
+            assert y.min()>16.9, ('Kelun exposed subgrade',line[y.argmin()],y.min())
+            count+=len(line)
+    # Sample the new grass alone. Keep it clear of the existing road
+    # crown and of its shoulders, even at the off-axis lower junction.
+    bank=Surface(model,(19,))
+    fork=relief.cross_sections(relief.ACTIVITY)[:4]
+    n=0
+    for a,b in zip(fork,fork[1:]):
+        for d in np.linspace(-1.74,1.74,13):
+            p=np.linspace(*[(x+nx*d,z+nz*d,h) for x,h,z,nx,nz in (a,b)],71)
+            _,hits=bank.hits(p)
+            assert (hits<p[:,2,None]-.18).all(), 'Kelun fill above road'
+            n+=len(p)
+    print(f'Kelun bank: {count} ground probes, {n} road clearance probes')
+
 
 def check_pools(model):
     court=Surface(model,(11,))

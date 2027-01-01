@@ -66,13 +66,32 @@ def details(model, gate):
     print('Four globes, two lower inscriptions, two screens, six dashes')
 
 
+def threshold(model):
+    # Ray-test the full travel of the gate, including under the wheel sets.
+    # The apex of a wheel may be higher than the rail so do not use max().
+    x = np.linspace(331.16, 338.84, 385)
+    sill = Surface(model, (1, 12))
+    for z, level in [(266.233,14.117), (266.317,14.0905), (266.399,14.117)]:
+        groups, hits = sill.hits(np.column_stack((x, np.full_like(x, z))))
+        present = np.any(abs(hits[:, groups == 12]-level) < .002, axis=1)
+        asphalt = np.max(hits[:, groups == 1], axis=1)
+        assert present.all(), ('broken gate sill or rail', z, x[~present][:3])
+        assert asphalt.max() < 14.08, ('buried roller', z, asphalt.max())
+    # The two slab edges used to leave a slit all the way to the base.
+    points = [(u, v) for u in np.linspace(322.66,324.52,55)
+              for v in np.linspace(263.5,264.72,41)]
+    _, bank = Surface(model, (1, 12, 13)).hits(np.array(points))
+    assert (bank.max(axis=1) >= 13.4).all(), 'gap at gate wall'
+    print(f'Inner threshold: {len(x)*3} twin rail and sill probes, {len(points)} bank probes')
+
+
 def check(model):
     ground = Surface(model, (1, 12, 13))
     routes = [
         ('drive', 1., [(325.4, 267.9, 14.02), (335, 268.2, 14.02)]),
         ('stair landing', 2.4, [(335, 270.8, 14.02), (335, 268.2, 14.05)]),
-        ('gate', 2.4, [(335, 268.2, 14.05), (335, 266.3, 14.06),
-                       (335.49, 264, 15.22), (336.65, 260.5, 17.19),
+        ('gate', 2.4, [(335, 268.2, 14.05), (335, 265.68, 14.06),
+                       (335.27, 264, 15.06), (336.65, 260.5, 17.19),
                        (338.22, 256.24, 19.69),
                        (339, 254, 19.75), (344, 240, 20.77)]),
     ]
@@ -97,6 +116,7 @@ def check(model):
                 total += len(points)
     drive_edges(ground, routes[-1][2])
     details(model, routes[-1][2])
+    threshold(model)
     # Distinct glazed finials above the two restored piers.
     piers = Surface(model, (12,))
     _, h = piers.hits(np.array([(330.07, 265.55), (339.93, 265.55)]))

@@ -75,7 +75,9 @@ def slope(m,high,low,colors=('#789656','#849F60','#91A969','#869F61')):
 
 
 # Routes use (x, z, height). Centreline samples include the shared landings.
-GATE=[(335,268.2,14.05),(335,266.3,14.06),(335.49,264,15.22),
+# The first rising panel starts beyond the paired gate rails. A mitred
+# turn at the sill previously buried the right motor wheels in asphalt.
+GATE=[(335,268.2,14.05),(335,265.68,14.06),(335.27,264,15.06),
       (336.65,260.5,17.19),(338.22,256.24,19.69),(339,254,19.75),
       (344,240,20.77),(349,228,21.68),(353,216,22.5),(352,194,22.52)]
 # The return skirts the outside of Rao Garden. The upper junction and
@@ -255,7 +257,7 @@ def build(m,plate,way,steps,edge):
     # same mitre. Asphalt extends beyond the end of the dashed line.
     surfaces=['#E3D6B9']+['#53565B']*5+['#ABA99C']*3
     lane(m,GATE,6.88,surfaces,side=3.26,
-         curb_start={(1,3):1.9,(1,5):1.9,(5,3):2.6,(6,3):2.17})
+         curb_start={(1,3):3.25,(1,5):3.25,(5,3):2.6,(6,3):2.17})
     # The short upper cross-street between the two junctions is already
     # built by model.py. Avoid a second piece of asphalt at the same level.
     # The route begins at the road centre, but only lay new pavement

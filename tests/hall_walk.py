@@ -11,7 +11,29 @@ import numpy as np
 from terrain import ROOT, Surface, meshes, relief
 
 
+def check_gable(model):
+    # The low return should remain between the lane and the pitched roof.
+    surface = Surface(model, (5,))
+    probe = np.array([(x,z) for x in np.linspace(371.3,390.7,111)
+                      for z in np.linspace(155.5,156.78,19)])
+    _, h = surface.hits(probe)
+    # Gable trim projects above the flat roof at its last two rows.
+    assert ((h>36.31)&(h<36.54)).any(axis=1).all(), 'rear parapet'
+    # Daylight between the new projecting wing and the street below it.
+    approach = np.array([(x,z) for x in np.linspace(372,390,73)
+                         for z in np.linspace(150.5,154.8,21)])
+    _, h = surface.hits(approach)
+    assert not np.isfinite(h).any(), 'hall projects into rear lane'
+    # Guard against clipping foliage through the court-side aisle roof.
+    walk = np.array([(x,z) for x in np.linspace(366.69,370.9,19)
+                     for z in np.linspace(158.2,202.9,145)])
+    _, h = Surface(model,(13,)).hits(walk)
+    assert not ((h>33.31)&(h<33.72)).any(), 'tree in aisle roof'
+    print(f'Hall return: {len(probe)} roof probes, {len(approach)} rear gap, {len(walk)} aisle')
+
+
 def check(model):
+    check_gable(model)
     surface = Surface(model, (1, 5, 7, 13, 24, 39))
     # Include the points on either side of a bend to reproduce its normal.
     lane = [(378, 216.4, 24.57), (386, 216.5, 24.57), (396, 207, 24.59),

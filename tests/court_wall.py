@@ -39,6 +39,17 @@ def check(model):
                     & (abs(depth-.06852)<.001)]
     assert len(centres)==16, 'expected four pairs of red diamond markers'
     flags = model[35].reshape(-1,3,3)
+
+    # The rail and planting strip face the relief along the lower flight.
+    # Use their horizontal envelopes below the flags, including the foot.
+    def lower_side(faces):
+        x,y,z = faces.reshape(-1,3).T
+        return x[(x>344)&(x<347)&(z>164.45)&(z<176.25)&(y>21.9)&(y<30)]
+
+    edge = lower_side(third).min()
+    relief = lower_side(flags).max()
+    assert .04 < edge-relief < .10, ('hedge to flag relief', edge-relief)
+    print(f'Lower stair and flag relief: {edge-relief:.4f} clear')
     for side in (-1,1):
         row = centres[(centres[:,0,0]-352.55)*side>0]
         assert len(row)==8

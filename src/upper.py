@@ -579,6 +579,97 @@ def _stair_knot(m):
     m.quad((0,.965,.06),(.405,1.37,.06),(0,1.775,.06),(-.405,1.37,.06),'#F6CB69')
 
 
+def _trimmed_ball(m, x, y, z, size, color):
+    # Horizontal sections, slightly flattened at the crown and base.
+    k=(.31,.86,1,.83,.32)
+    for j in range(4):
+        m.beam((x,y+size*(j-2)*.445,z),(x,y+size*(j-1)*.445,z),
+               k[j]*size,color,9,r2=k[j+1]*size)
+
+
+def _stair_border(m, side, sign, run, base, top, crest):
+    """Gently pitched hedge with a granite return, seen from the court."""
+    # The lower left bed is squeezed between the flag relief and the rail.
+    narrow=not crest and sign<0
+    scale=.27 if narrow else 1.
+    x=side+(.271 if narrow else .535)*sign
+    def section(f):
+        z=-run*f
+        h=base+(top-base)*f
+        return [(x+d*sign*scale,h+dy,z) for d,dy in
+                [(-.494,.08),(-.46,.44),(-.32,.56),(.34,.56),(.49,.44),(.49,.08)]]
+    for j in range(12):
+        a,b=section(j/12),section((j+1)/12)
+        for u,colour in enumerate(('#557138','#739142','#809D4A','#608135','#54713C')):
+            if u==2 and j%3==1:
+                colour='#7A9644'
+            m.quad(a[u],a[u+1],b[u+1],b[u],colour)
+        for k in (0,-1):
+            m.quad(a[k],b[k],(b[k][0],21.82,b[k][2]),(a[k][0],21.82,a[k][2]),'#B2A995')
+    for f in (0.,1.):
+        face=section(f)
+        m.quad(face[0],face[1],face[4],face[5],'#53733D')
+        m.quad(face[1],face[2],face[3],face[4],'#6D8D43')
+        m.quad(face[0],face[5],(face[5][0],21.82,face[5][2]),
+               (face[0][0],21.82,face[0][2]),'#B2A995')
+    if not narrow:
+        offsets=(.064,.315,.565,.815) if crest else (.135,.44,.755)
+        for j,f in enumerate(offsets):
+            h=base+(top-base)*f
+            _trimmed_ball(m,x+.052*sign,h+.84,-run*f,.58 if j==1 else .55,
+                          ('#446637','#50783B','#54773A','#50783B')[j])
+    if crest:
+        for i in (1,3,5,7):
+            t=(i+.5)/8
+            with m.at(side+.72*sign,base+(top-base)*t+.39,-run*t,-sign*.17):
+                _stair_knot(m)
+    elif not narrow:
+        for j in range(4):
+            u=x+sign*((j%2-.5)*.449)
+            z=.27+(j//2)*.476
+            m.beam((u,base,z),(u,base+.37,z),.145,'#904C36',7,r2=.218)
+            _trimmed_ball(m,u,base+.47,z,.234,'#355D36')
+            for i in range(3):
+                _trimmed_ball(m,u+.12*cos(i*2.1),base+.63,z+.126*sin(i*2.1),
+                              .117,('#D33733','#BC2733','#EE4532')[i])
+
+
+def _east_corner(m, upper):
+    """Garden beside the turning stair between the sail court and the hall."""
+    # The silver twin lamp stands clear of both flights. Its arms are not
+    # the four spherical lamps on the edge of the pool.
+    x,z=360.69,150.86
+    m.beam((x,upper,z),(x,upper+.47,z),.203,'#7F8780',8,r2=.165)
+    m.beam((x,upper+.42,z),(x,upper+5.4,z),.086,'#CACECB',8,r2=.066)
+    for sign in (-1,1):
+        v=x+sign*.91
+        m.beam((x,upper+5.09,z),(v,upper+5.68,z),.063,'#B1BAB8')
+        m.beam((v,upper+5.68,z),(v+.25*sign,upper+5.68,z),.117,'#BDC4C4')
+        m.box(v+.125*sign,upper+5.595,z,.301,.062,.177,'#FFF0AC')
+    # The two stone walls frame a planted bank, stepped back at the
+    # bottom so the approach to the side door stays open.
+    rows=[(359.44,362.26,151.92,35.28,35.16),
+          (359.44,364.05,154.84,33.26,32.08),
+          (359.44,365.29,159.10,30.48,27.78),
+          (359.44,365.37,163.35,28.29,22.26),
+          (359.44,364.84,165.5,22.23,22.12)]
+    prev=None
+    for x0,x1,z,h0,h1 in rows:
+        row=[(x0,h0,z),(x1,h1,z),(x1,21.73,z),(x0,21.73,z)]
+        if prev:
+            for k in (0,1,3):
+                j=(k+1)%4
+                m.quad(prev[k],prev[j],row[j],row[k],
+                       ('#789953','#AAA089','#9B9584','#AAA089')[k])
+        else:
+            m.quad(*row,'#AAA089')
+        prev=row
+    m.quad(*prev,'#AAA089')
+    for j in range(6):
+        z=152.43+j*1.74
+        _trimmed_ball(m,360.12,35.20-j*1.12,z,.67,('#44773B','#507842')[j%2])
+
+
 def _forecourt(m, letters=None):
     """Upper walk, flag stair and two side branches, in plan coordinates.
 
@@ -592,7 +683,7 @@ def _forecourt(m, letters=None):
         box((x0+x1)/2,(y+foot-.18)/2,(z0+z1)/2,x1-x0,y-foot-.18,z1-z0,'#B2AA9A')
         box((x0+x1)/2,y-.09,(z0+z1)/2,x1-x0,.18,z1-z0,'#E0D6C4')
     def rail(a,b):
-        for h in (.76,1.42):
+        for h in (.42,.76,1.08,1.42):
             m.beam((a[0],upper+h,a[1]),(b[0],upper+h,b[1]),.08,RAIL,5)
         n=max(1,round((abs(a[0]-b[0])+abs(a[1]-b[1]))/2.4))
         for i in range(n+1):
@@ -621,20 +712,11 @@ def _forecourt(m, letters=None):
                     f=i/posts
                     box(side,base+.83+(top-base)*f,-run*f,.12,1.64,.12,RAIL)
                 if green:
-                    for i in range(8):
-                        h=base+(top-base)*(i+.7)/8
-                        dz=-run*(i+.5)/8
-                        box(side+.52*s,(h+21.82)/2,dz,.97,h-21.82,run/8+.015,'#B1A993')
-                        box(side+.53*s,h+.21,dz,.92,.68,run/8+.05,
-                            ('#628044','#73904C','#62854A')[i%3])
-                        # Both photos show ornaments along the upper hedge.
-                        # Spacing inferred. Keep the lower flag relief clear.
-                        if top==upper and i%2:
-                            with m.at(side+.72*s,h,dz,-s*.17):
-                                _stair_knot(m)
+                    _stair_border(m,side,s,run,base,top,top==upper)
     # Main landing extends past the gables. The former upper shoulder
     # coincided with the facade and omitted the entire cross walk.
     seat(342,362.25,138.1,151.97,upper)
+    _east_corner(m,upper)
     seat(315.56,342,140.18,148.5,upper)
     rail((315.7,148.33),(342.12,148.33))
     rail((342.12,148.33),(342.12,151.8))
@@ -649,7 +731,8 @@ def _forecourt(m, letters=None):
     flight((352.55,175),(352.55,164.44),11.75,23,lower,mid,green=True)
     seat(346.675,358.425,162.53,164.44,mid)
     for side in (-1,1):
-        box(352.55+side*6.37,mid+.18,163.485,1,.64,1.96,'#769550')
+        box(352.55+side*6.50,(mid+21.82)/2,163.485,.988,mid-21.82,1.91,'#B2A995')
+        box(352.55+side*6.50,mid+.274,163.485,.984,.55,1.91,'#72904B')
         for dy in (.87,1.49):
             box(352.55+side*5.965,mid+dy,163.485,.13,.129,1.94,RAIL)
     flight((352.55,162.53),(352.55,151.97),11.75,22,mid,upper,green=True)

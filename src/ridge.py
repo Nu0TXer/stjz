@@ -614,7 +614,7 @@ def _pavilion(m,plate,way,steps,blob,letters):
     _pavilion_court(m,blob)
     import forecourt
     with m.at(32,0,-6):
-        forecourt.build(m,plate,blob)
+        forecourt.build(m,plate,blob,letters)
     with m.at(228,26.4,226,.655+pi/2),m.scaled(.81,1,.81):
         m.beam((0,-18,0),(0,0,0),6.91,'#847D6B',32)
         m.beam((0,0,0),(0,.47,0),7.13,'#D6C7AC',32)

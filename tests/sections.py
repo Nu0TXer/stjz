@@ -18,6 +18,16 @@ xs = np.linspace(-2.1,2.1,19)
 for section in (shell,court):
     hits = heights(section,xs,19.46)
     assert np.allclose(np.where(hits<22,hits,-np.inf).max(1),21.50,atol=.026)
+# Changing views at the door must not move the top four treads.
+# Straddle each tread centre to catch a different run in the cutaway.
+for i in range(4):
+    z=20.32+(i+np.array([.18,.50,.82]))*6.72/19
+    for x in (-12.,0.,12.):
+        for section in (shell,court):
+            hits=heights(section,x,z)
+            top=np.where(hits<22,hits,-np.inf).max(1)
+            assert np.allclose(top,21.50-i*.224,atol=.013), ('upper treads',i,x,top)
+
 # Follow each side of the near stanchion, not through the post.
 for x in (-1.63,1.63):
     walk=heights(court,x,np.linspace(0,19.46,201)).max(1)

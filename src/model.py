@@ -377,7 +377,8 @@ def library():
   # Each plate retains a 27-edge shade sequence for the surrounding trees.
   plate(shape(1.1),.51,-.2,'#e7d5b3','#968870')
   plate(shape(0),23,.45,'#d9dddd','#e9e0cf')
-  b(-17.65,11.52,-21.25,9.75,23.5,42.7,'#EAE4D6')
+  import library_court
+  library_court.service_wing(m)
   b(2.4,11.5,-2,53.5,23.6,7.6,'#EDE7DD')
   ln((29,-.25,-2),(29,24.62,-2),4.04,'#eae3d8',24)
   for j in range(4):
@@ -445,7 +446,6 @@ def library():
     b(0,1.49,-43.0,5.87,3.21,10.5,'#b6a693')
     b(0,3.052,-47.60,5.9,.15,1.43,ivory)
     b(0,6.17,-37.98,6.02,.57,1.78,'#d2c9ba')
-  import library_court
   library_court.build(m,letters)
 library()
 # The reading terrace and two gate-side approaches meet on a low apron.

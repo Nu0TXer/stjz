@@ -14,6 +14,7 @@ VIEW_IDS=(15,1,4,11,12,8,13,2,7,14,16,17,18,19,20,21,22,23,24,3,9,25,26,27,28,29
 
 parser=argparse.ArgumentParser(description=__doc__)
 series=parser.add_mutually_exclusive_group()
+series.add_argument('--approach',action='store_true',help='compare nine views from the sports hall to the west court to e5fa7c8')
 series.add_argument('--steps',action='store_true',help='compare the inner gate, hall, hillside and west lane to 116ab2b')
 series.add_argument('--walkways',dest='terrace', action='store_true',help='compare nine courtyard, slope and stand details to 420888f')
 series.add_argument('--links',action='store_true',help='compare the library, west bridge and hill junctions with 79f7440')
@@ -65,7 +66,7 @@ elif args.access:
         9: [166,26,382,.655,.93,73,43],        # Staff residence to west campus
         10: [78,15,471,.25,.67,22,12],         # Lakeside steps
     }
-elif args.steps or args.terrace or args.coast or args.grade or args.track or args.gym or args.west or args.links or args.paths or args.hillside:
+elif args.approach or args.steps or args.terrace or args.coast or args.grade or args.track or args.gym or args.west or args.links or args.paths or args.hillside:
     BASE='e7e549ccc802b15f480b33d64913a2c660ca647c'
     BASE_SHA256='3ebbd2fe10d04b5500588fb69b6b2157e3de0184fa58831033312c481b97ea1b'
     # Use the same camera data as the offline "start here" links.
@@ -90,13 +91,16 @@ elif args.steps or args.terrace or args.coast or args.grade or args.track or arg
     if args.links:
         BASE='79f7440a9e0e33564dcbff6c98b0d3a69402f616'
         BASE_SHA256='b55249a2b1d7cb787ef8fde28d098e2b566898d49ffb11410309166af6e676a8'
-    if args.steps:
+    if args.approach:
+        BASE='e5fa7c8ea6cd6d79bf9ad2c37f0c56103d89ea9c'
+        BASE_SHA256='bebb6bf0dce247ed31c78e9aaa3cea1dd9db6ff3250ec02fc10506b6019ced65'
+    elif args.steps:
         BASE='116ab2b858e575d9278e05125f073b2f7cd86814'
         BASE_SHA256='52b50ad5fabfe33e59f27c9210a0a3b26ca9f6ec39736efdff37f7cf7b7df25c'
     elif args.terrace:
         BASE='420888f70ea98b0e6d541e744c832b3d34f02875'
         BASE_SHA256='6320cf807426c97d31fbbacd1369443a75a6647cbd1a3ac242a7367f8b879609'
-    counts = dict(steps=9,terrace=9,links=9,paths=7,west=5,hillside=5,grade=6,track=9,coast=10,gym=5)
+    counts = dict(approach=9,steps=9,terrace=9,links=9,paths=7,west=5,hillside=5,grade=6,track=9,coast=10,gym=5)
     gallery = next(name for name in counts if getattr(args,name))
     html=(ROOT/'previews'/gallery/'index.html').read_text('utf8')
     data=html.split('<script type="application/json" id="views">')[1].split('</script>')[0]
@@ -138,7 +142,7 @@ def previous_model():
             data=cached.read_bytes()
             if hashlib.sha256(data).hexdigest()==BASE_SHA256:
                 return data
-    if (args.steps or args.terrace or args.track or args.terraces or args.gym or args.west or args.links or args.paths or args.hillside) and not (ROOT/'.git').exists():
+    if (args.approach or args.steps or args.terrace or args.track or args.terraces or args.gym or args.west or args.links or args.paths or args.hillside) and not (ROOT/'.git').exists():
         # An unpacked archive may sit inside another repo. Never read the
         # enclosing history. Keep the bundled baseline and retake the new views.
         return None
@@ -177,6 +181,7 @@ if args.paths:folder='paths'
 if args.links:folder='links'
 if args.terrace:folder='terrace'
 if args.steps:folder='steps'
+if args.approach:folder='approach'
 if args.coast:folder='coast'
 if args.grade:folder='grade'
 if args.track:folder='track'

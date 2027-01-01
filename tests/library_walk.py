@@ -123,7 +123,26 @@ def check_court_steps(model):
     print('Library court stairs: 26 profiles,',count,'probes, both flights clear')
 
 
+def check_service_end(model):
+    # Resolve the two short-window bands, the pair of returns around
+    # the corner and both fan hoods in the exported library mesh.
+    x,y,z=(model[8]-[295.5,19.12,236.5]).T
+    u,v=(x-z)/2**.5,(x+z)/2**.5
+    for h in (13.74,19.22):
+        pane=(abs(v+42.3425)<.002)&(abs(y-h)<.46)&(abs(u+18.75)<2.13)
+        assert len(np.unique(u[pane].round(2)))==8, ('ribbon',h)
+    for h in (8.55,14.03):
+        for mask in [(abs(v+42.69)<.002)&(abs(u+14.435)<1.03),
+                     (abs(u+12.522)<.002)&(abs(v+40.89)<1.08)]:
+            blades=y[mask&(abs(y-h)<1.33)]
+            assert len(np.unique(blades.round(2)))==10, ('corner louvres',h)
+    for center in (-17.638,-15.202):
+        assert np.any((abs(u-center)<.23)&(abs(v+39.28)<.24)&(abs(y-27.54)<.002))
+    print('Library: 2 ribbon windows, 4 banks of louvres, 2 roof fans')
+
+
 def check(model):
+    check_service_end(model)
     check_court_steps(model)
     check_kelun_junction(model)
     check_reading_court(model)

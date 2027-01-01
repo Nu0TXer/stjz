@@ -8,6 +8,11 @@ from math import pi, sin, cos
 from random import getstate, setstate
 from relief import lane
 
+STEP_COUNT = 19
+STEP_RUN = 6.72/STEP_COUNT
+STAIR_BASE = .244
+STEP_RISE = (4.50-STAIR_BASE)/STEP_COUNT
+
 FLOOR = '#B47763'
 JOINT = '#D1BDA8'
 COURT_EDGE = [(7.2,49.22),(7.2,71.54),(7.93,72.78)]
@@ -110,19 +115,41 @@ def wall(m,tree,blob):
     # shelf back to the wooded slope rather than blocking the junction.
     b=m.box
     b(22.12,2.21,40.8,1.09,4.72,22.8,'#908675')
-    for j in range(10):
-        for i in range(15):
-            z=29.4+(i-.5*(j%2))*1.64
-            left,right=max(29.4,z),min(52.2,z+1.64)
-            if right-left>.04:
-                b(21.543,.35+j*.334,(left+right)/2,.109,.308,right-left-.035,
-                  ('#A39681','#988B79','#B9AB93','#B3A38B')[(i*3+j+i//3)%4])
+    # Exposed rubble beneath the white wall, as seen across the net.
+    # Stagger and taper the courses without disturbing the tree RNG.
+    levels=(.18,.56,1.03,1.35,1.91,2.28,2.76,3.15,3.54)
+    palette=('#978D7D','#9F978A','#ACA392','#B6AC99','#8E887E')
+    for j,(low,high) in enumerate(zip(levels,levels[1:])):
+        z=29.4
+        for i in range(32):
+            r=(13*i+7*j+i*j)%19
+            end=min(52.2,z+.74+.058*r)
+            if end>51.75:
+                end=52.2
+            x=21.52-.015*(r%5)
+            a,bottom=z+.02,low+.018
+            c,top=end-.02,high-.016
+            cut=.05+.018*(r%4)
+            rim=[(a,bottom+cut),(a+cut,bottom),(c-.07,bottom),(c,bottom+.08),
+                 (c,top-cut),(c-cut,top),(a+.08,top),(a,top-.07)]
+            for (u,y),(v,h) in zip(rim,rim[1:]+rim[:1]):
+                m.tri((x-.028,(low+high)/2,(z+end)/2),(x,y,u),(x,h,v),palette[r%5])
+                m.quad((x,y,u),(x,h,v),(21.59,h,v),(21.59,y,u),'#817A6D')
+            z=end
+            if z>=52.2:
+                break
     b(21.5,4.15,40.8,.42,1.28,22.84,'#EBE6D7')
     b(21.54,4.86,40.8,.73,.18,22.93,'#FAF6E8')
     for h in (5.18,5.92):
         b(21.49,h,40.8,.087,.073,22.82,'#D2D8D1')
-    for j in range(59):
-        b(21.49,5.49,29.46+.39*j,.087,1.29,.074,'#D8D9CF')
+    for j in range(61):
+        z=29.4+.38*j
+        if j%12==0:
+            b(21.38,4.15,z,.63,1.37,.37,'#FAF6E8')
+            b(21.49,5.48,z,.15,1.28,.15,'#B7BDB4')
+        else:
+            b(21.49,5.49,z,.069,1.25,.067,'#E4E5DE')
+        m.beam((21.49,6.10,z),(21.49,6.29,z),.088,'#E0DED3',4,.009)
     for z in (29.4,52.2):
         b(22.15,2.31,z,1.24,4.76,.28,'#C0B59F')
     # Surface closes right up to the cap. The high ground is inferred.
@@ -207,6 +234,9 @@ def approach(m,tree,blob):
         m.box(-2.14,-.801,34.94,47.14,2,28.14,FLOOR)
         m.box(-27.06,.017,34.25,4.53,.377,25.5,'#B9836B')
         m.box(-30.52,.013,32.65,2.62,.369,21.34,'#BC876F')
+        # Carry the narrow side walk around the corner. The diagonal lane
+        # ends here, leaving the two pale stripes overhanging the old scarp.
+        m.box(-30.52,.009,45.14,2.62,.38,3.68,FLOOR)
         for x in (-29.6,-22.02,14.56,16.49,17.8):
             patch(m,x,34.14,.186,25.13,.213,JOINT)
         for z in (21.83,24.95,47.61,48.74):
@@ -226,9 +256,9 @@ def approach(m,tree,blob):
         # little flights over a bare scarp. The ring stays at y=17.23.
         # Build the joints as shared edges of the paving. A floating line
         # would sink into one of the two triangles of the tapered apron.
-        xs=(-28.95,-25.37,-21,-15,-9,-3,1.31,3)
+        xs=(-31.83,-28.95,-25.37,-21,-15,-9,-3,1.31,3)
         for i,x in enumerate(xs):
-            end=66.24+.395*x
+            end=56.22-.142*(x+25.37) if x<-25.37 else 66.24+.395*x
             section=[(x,.207,46.96)]
             colours=[FLOOR]
             run=end-1.95-49.03
@@ -356,11 +386,10 @@ def entrance(m,letters):
         letters(ch,-14.28,9.22-1.09*j,18.653,.93,'#3E4741')
     # Approximate count from the unobstructed right margin of the side view.
     # Keep the existing rise and run between the gym loop and upper deck.
-    count=19
-    length=6.72/count
-    for j in range(count):
+    length=STEP_RUN
+    for j in range(STEP_COUNT):
         z=27.04-(j+.5)*length
-        h=.112+(4.50-.112)*(j+1)/count
+        h=STAIR_BASE+STEP_RISE*(j+1)
         # Recess each riser below its lighter granite cap. Overlapping
         # coplanar faces formerly produced diagonal streaks in oblique views.
         b(0,(h-.07)/2,z,27.19,h-.07,length+.007,'#978E84')
@@ -368,12 +397,77 @@ def entrance(m,letters):
           ('#BEB6AB','#C6BBAD','#C3B8AA')[j%3])
         for x in (-8.82,-2.97,2.97,8.82):
             b(x,h+.005,z,.036,.011,length-.02,'#938E88')
-    for sign in (-1,1):
-        x=sign*13.82
-        m.beam((x,.8,27.05),(x,5.16,20.31),.28,cream,4)
-        for j in range(7):
-            h=.88+j*.665
-            b(x,h/2,26.49-j*.957,.46,h,.97,stone)
-            b(x+sign*.625,h-.12,26.42-j*.957,.85,1.13,1.05,'#628043')
-    m.quad((-13.75,.101,27.04),(13.75,.101,27.04),
-           (13.75,.225,31.21),(-13.75,.225,30.31),'#BB836C')
+    _stair_garden(m)
+
+
+def _globes(m,x,y,z):
+    """One high globe and two lower ones on curved metal arms."""
+    metal='#34474A'
+    def shaft(a,b,r,s):
+        m.beam((x,y+a,z),(x,y+b,z),r,metal,8,s)
+    shaft(0,.12,.275,.25)
+    shaft(.12,.69,.177,.118)
+    shaft(.69,3.15,.092,.077)
+    for h in (.71,2.31,2.53):
+        shaft(h-.04,h+.04,.126,.13)
+    for side in (-1,0,1):
+        u=x+.65*side
+        h=y+(3.15 if side==0 else 2.57)
+        if side:
+            points=[(x,y+2.29,z),(x+side*.47,y+2.34,z),(u,h-.12,z),(u,h,z)]
+            for a,b in zip(points,points[1:]):
+                m.beam(a,b,.048,metal)
+        m.beam((u,h-.05,z),(u,h+.09,z),.085,metal,8,.188)
+        profile=((.07,.13),(.16,.243),(.31,.28),(.47,.231),(.57,.127),(.60,.018))
+        for (a,r),(b,s) in zip(profile,profile[1:]):
+            m.beam((u,h+a,z),(u,h+b,z),r,'#FFF6DB',9,s)
+
+
+def _stair_garden(m):
+    # Bed the whole stair foot on paving just above the oblique ring.
+    # The previous tapered sheet fell below the road at one end.
+    m.box(0,.11,28.22,32.44,.268,2.4,'#AD6957')
+    with m.at(0,.041,0):
+        paving(m,-16,27.02,80,6)
+    for z in (27.68,29.27):
+        patch(m,0,z,32.38,.078,.259,JOINT)
+    patch(m,0,27.38,27.24,.263,.262,'#645C54')
+    for j in range(128):
+        patch(m,(j-63.5)*.212,27.38,.062,.26,.269,'#ACA597')
+    # Keep the casting and both arms out of the bend's clear width.
+    m.box(-15.61,.108,26.18,1.17,.272,1.69,'#B39279')
+    _globes(m,-15.69,STAIR_BASE,26.07)
+    # Sloping granite cheeks with a separate continuous clipped hedge.
+    # Sweep the cross section to keep both the bank and its end faces closed.
+    for side in (-1,1):
+        def point(t,x,h):
+            return side*x,h,27.04-6.72*t
+        for i in range(25):
+            t=i/24
+            h=.82+4.34*t
+            crown=h+.42+.022*sin(i*2.1)
+            profile=[(13.6,0),(13.6,h-.12),(13.55,h-.12),(13.55,h),
+                     (14.08,h),(14.08,h-.24),(14.16,crown-.11),
+                     (14.29,crown),(14.91,crown-.016),(15.04,crown-.18),
+                     (15.04,h-.29),(15.01,h-.29),(15.01,0)]
+            green=('#75984D','#72934B','#7A9B4C','#729349')[i%4]
+            colors=('#BBAE9C','#A89F90','#D9D3C4','#EAE1D1','#AFA48F',
+                    '#567B3A','#688E41',green,'#698546','#50703E',
+                    '#958F79','#BDB19C','#9A957F')
+            row=[point(t,x,y) for x,y in profile]
+            if i:
+                for k,col in enumerate(colors):
+                    j=(k+1)%len(row)
+                    m.quad(prev[k],prev[j],row[j],row[k],col)
+            if i in (0,24):
+                for k in (0,5):
+                    u,a=(13.6,h) if k==0 else (14.08,h-.24)
+                    v=14.08 if k==0 else 15.01
+                    m.quad(point(t,u,0),point(t,v,0),point(t,v,a),point(t,u,a),'#C9BDAB')
+                for k in range(5,10):
+                    m.tri(row[k],row[k+1],point(t,14.58,h-.27),'#60823F')
+                m.tri(row[10],row[5],point(t,14.58,h-.27),'#60823F')
+            if i%2==1:
+                m.quad(point(t,13.55,h+.008),point(t,14.08,h+.008),
+                       point(t+.005,14.08,h+.03),point(t+.005,13.55,h+.03),'#BDB5A8')
+            prev=row

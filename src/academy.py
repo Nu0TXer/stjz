@@ -193,16 +193,18 @@ def _school(m):
                     for j in range(6):
                         _panel(m, x, 7.25+j*2.01, .079, .86, 1.88,
                                PANES[(i+j) % len(PANES)])
-                    for h in (21.69, 25.63, 29.57):
-                        for y in (h, h+1.48):
-                            _panel(m, x, y, .049, .93, .83, '#465D63')
-                            _panel(m, x, y-.32, .085, .96, .17, '#788F93')
-                for y in (10.52, 14.69, 18.84, 23.76, 27.78):
+                    # Two groups of openings facing the gym, 3 rows then 2.
+                    for y in (21.45, 22.84, 24.23, 28.47, 29.86):
+                        _panel(m, x, y, .049, .93, .83, '#465D63')
+                        _panel(m, x, y-.32, .085, .96, .17, '#788F93')
+                for y in (10.52, 14.69, 18.84, 25.46, 27.52):
                     _panel(m, 0, y, .104, 9.89, .08, '#C5C7C1')
             for k in range(1, 6):
                 x = -side*5.01
-                _panel(m, x, k*floor+2.9, .06, 2.88, 4.49, '#354E56')
-                _panel(m, x-side*.94, k*floor+2.9, .108, .31, 4.15, '#657D80')
+                _panel(m, x, k*floor+2.9, .06, 2.88, 4.49, '#676760')
+                _panel(m, x+side*.29, k*floor+2.71, .079, 1.98, 3.11, '#505754')
+                box(x, k*floor+5.02, .28, 2.86, .25, .55, '#CAC7BC')
+                _panel(m, x-side*.94, k*floor+2.9, .108, .31, 4.15, '#A8A89D')
                 box(x, k*floor+.71, .39, 2.86, 1.32, .66, WHITE)
                 box(x,k*floor+1.47,.39,2.81,.18,.72,'#B5C0BD')
             for sign in (3.7, 6.42):

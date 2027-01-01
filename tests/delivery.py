@@ -13,9 +13,11 @@ def check_comparison(b):
     errors=listen(tab)
     tab.set_default_timeout(7000)
     urls=[]
-    for gallery in (ROOT/'previews/steps/index.html', delivery/'compare.html'):
+    for gallery in (ROOT/'previews/approach/index.html', delivery/'compare.html'):
         tab.goto(gallery.as_uri()+'#05')
         assert tab.locator('#count').inner_text()=='05 / 09'
+        assert (ROOT/'previews/steps/index.html').as_uri() in tab.locator('a').evaluate_all(
+            'links=>links.map(a=>a.href)')
         for width,height in ((1280,910),(390,844),(320,568)):
             tab.set_viewport_size(dict(width=width,height=height))
             for i in range(9):
@@ -48,7 +50,7 @@ assert len(photos)==18
 for i in range(1,10):
  for side in ('before','after'):
   file=f'{side}-{i:02}.webp'
-  assert b64decode(photos[file].split(',',1)[1],validate=True)==(ROOT/'previews'/'steps'/file).read_bytes()
+  assert b64decode(photos[file].split(',',1)[1],validate=True)==(ROOT/'previews'/'approach'/file).read_bytes()
 targets=(delivery/'SHA256SUMS.txt').read_text().splitlines()
 assert len(targets)==2
 for line in targets:
@@ -64,6 +66,7 @@ for line in targets:
                     'src/shaotang.py','previews/west/index.html','src/square_hill.py','src/high_walk.py','src/motto_bank.py','previews/hillside/index.html','previews/exercise/third-hill.webp','tests/exercise.py','tests/court_views.py','docs/公告栏与单双杠.md',
                     'tests/court_wall.py','tests/east_roofs.py','docs/校门与东区.md','previews/court-mural.webp',
                     'tests/upper_clearance.py','tests/hall_walk.py','tests/lower_walk.py','docs/坡路与门廊.md',
+                    'previews/approach/index.html','docs/从体艺馆到西区内院.md','previews/approach/after-09.webp',
                     'previews/steps/index.html','docs/从校门到白帆台阶.md','previews/steps/after-09.webp',
                     'previews/terrace/index.html','tests/west_roofs.py','docs/沿山路到看台.md','previews/terrace/after-09.webp',
                     'previews/links/index.html','previews/links/after-09.webp','previews/links/before-01.webp',
@@ -109,7 +112,7 @@ for line in targets:
       assert z.read(filename)==(ROOT/filename).read_bytes(),filename
    for idx in range(1,10):
     for side in ('before','after'):
-     for gallery in ('track','links','terrace','steps'):
+     for gallery in ('track','links','terrace','steps','approach'):
       filename=f'previews/{gallery}/{side}-{idx:02}.webp'
       assert z.read(filename)==(ROOT/filename).read_bytes(),filename
    assert len(json.loads(z.read('docs/tour.json'))['route'])==36

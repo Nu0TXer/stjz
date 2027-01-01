@@ -209,3 +209,81 @@ def build(m, letters):
         _west_steps(m)
     with m.at(-13,0,0,-pi/4-.41):
         _east_steps(m)
+
+
+def service_wing(m):
+    """Court end above the stair, registered to the existing straight wing.
+
+    The two slots and paired returns follow the April 2026 shots towards
+    友善. Thickness, blade pitch and rooftop plant dimensions are estimates.
+    """
+    box=m.box
+    plaster,trim='#EAE4D6','#F6F2E9'
+    box(-17.65,11.52,-21.075,9.75,23.5,42.35,plaster)
+
+    # Split the outer skin around the openings. Glazing is set back from
+    # the reveals so the jambs remain visible even from the side stairs.
+    def screen(x,h,w):
+        box(x,h,0,w,2.72,.06,'#354547')
+        for i in range(10):
+            y=h-1.18+.263*i
+            m.quad((x-w/2,y,-.06),(x+w/2,y,-.06),
+                   (x+w/2,y-.113,-.229),(x-w/2,y-.113,-.229),'#C6C6B8')
+            box(x,y-.12,-.228,w,.053,.024,trim)
+        for sign in (-1,1):
+            box(x+w*.5*sign,h,-.13,.066,2.81,.24,trim)
+            box(x,h+1.37*sign,-.13,w+.09,.078,.26,trim)
+
+    def skin(a,b,low=-.23,high=23.27):
+        box((a+b)/2,(low+high)/2,-42.425,b-a,high-low,.35,plaster)
+
+    skin(-22.525,-20.86)
+    skin(-16.64,-15.46)
+    skin(-13.41,-12.775)
+    low=-.23
+    for h in (13.74,19.22):
+        skin(-20.86,-16.64,low,h-.53)
+        low=h+.53
+        box(-18.75,h,-42.29,4.22,1.06,.044,'#31494F')
+        for j in range(4):
+            box(-20.32+1.046*j,h,-42.326,.987,.88,.033,
+                ('#56737B','#4D666D','#58727A','#455E67')[j])
+        for j in (-1,0,1):
+            box(-18.75+j*1.045,h,-42.355,.055,1.03,.065,'#ADBCB9')
+        box(-18.75,h-.528,-42.488,4.35,.089,.425,trim)
+    skin(-20.86,-16.64,low)
+    low=-.23
+    for h in (8.55,14.03):
+        skin(-15.46,-13.41,low,h-1.36)
+        low=h+1.36
+        with m.at(-14.435,h,-42.461):
+            screen(0,0,2.05)
+        with m.at(-12.751,h,-40.89,-pi/2):
+            screen(0,0,2.15)
+    skin(-15.46,-13.41,low)
+
+    # The box stands behind the parapet, separate from the stair roof.
+    with m.at(-16.42,23.87,-39.28):
+        box(0,.13,0,5.47,.29,4.65,'#8C8980')
+        box(0,1.58,0,5.13,2.67,4.39,'#566163')
+        box(0,2.97,0,5.26,.18,4.46,'#B4B9B5')
+        for side in (-1,1):
+            for at in (-2.52,0,2.52):
+                box(at,1.57,side*2.21,.125,2.68,.128,'#BDC1BD')
+            for j in range(14):
+                h=.41+j*.177
+                box(0,h,side*2.218,5.11,.078,.123,'#929B9B')
+                box(side*2.58,h,0,.099,.078,4.38,'#959E9D')
+            u=side*1.218
+            m.beam((u,3.04,0),(u,3.51,0),1.029,'#989E9F',16,.933)
+            m.beam((u,3.51,0),(u,3.6,0),.96,'#C5CAC5',16)
+            m.beam((u,3.58,0),(u,3.607,0),.831,'#475455',16)
+            for j in range(6):
+                a=pi*j/6
+                dx,dz=.82*cos(a),.82*sin(a)
+                m.beam((u-dx,3.628,-dz),(u+dx,3.628,dz),.021,'#A8B1AF',4)
+            m.beam((u,3.595,0),(u,3.67,0),.185,'#808987',8)
+            x=-3.53+.29*side
+            z=1.43+.37*side
+            m.beam((x,0,z),(x,1.94,z),.106,'#D4D7CA')
+            m.beam((x,1.94,z),(-2.51,1.94,z),.105,'#CBD0C5')

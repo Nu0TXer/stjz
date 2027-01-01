@@ -116,8 +116,16 @@ def junctions(m, street):
                                 (467,81,9.2),(466,96,7.1),(460,107,6.3)])
     bank(hall[11:17],-2.72,[(449,95,14.12),(455,98,10.38),(460,102,7.2),
                              (465,109,5.8),(470,118,4.7),(475,128,4.1)])
-    bank(hall[12:17],2.69,[(439.7,117,17.83),(447,122,17.66),(453,128,16.95),
-                            (456.8,133.3,8.6),(460,137.4,4.26)])
+    # The inside of the elbow is bounded by the first hall's grass
+    # shelf and the start of the downhill verge. Join the two kerbs
+    # here too, or the root plane is exposed directly under the rail.
+    # A single graded strip avoids a crack at the first bend. At the
+    # foot of the long descent the low edge turns under the building.
+    toes=[(436.63,17.97,112.46),(440,18,114),(447,17.66,122),
+          (453,16.95,128),(456.8,8.6,133.3),(460,4.26,137.4)]
+    lip=[offset(node,2.69,-.15) for node in hall[11:17]]
+    for i, (a,b) in enumerate(zip(lip,lip[1:])):
+        m.quad(a,b,toes[i+1],toes[i],('#8FA760','#87A261','#8A9F5A')[i%3])
     # A short apron fills the depression between the projecting end of
     # the upper building and the uphill branch. Keep its top below both.
     m.box(432.91,16.65,97.4,12.64,2.76,12.93,'#859C5B')

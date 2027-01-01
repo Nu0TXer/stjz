@@ -147,10 +147,25 @@ def court_walk(way):
 
 
 def court(m):
-    # Recess and canopy in the return wall. Use the same frame as the wings.
-    m.box(10.92,2.47,0,.26,4.09,5.27,'#304C52')
-    m.box(10.76,2.52,0,.14,3.89,.13,'#B4C0BA')
+    # The lower apron meets the rounded end of court_walk under the canopy.
+    # All dimensions here are local to the scaled new wings. Door and paving
+    # joints are schematic; the aerial view resolves only the open courtyard.
+    m.box(8.91,.176,0,4.18,.29,7.05,'#D8CBB8')
+    for z in (-2.37,-1.19,0,1.19,2.37):
+        m.box(8.66,.322,z,3.61,.009,.029,'#B9AF9E')
+    m.box(10.72,.334,0,.61,.07,5.47,CREAM)
+    m.box(10.92,2.39,0,.26,4.11,5.27,'#304C52')
+    for z in (-2.63,-1.58,0,1.58,2.63):
+        m.box(10.76,2.39,z,.14,4.11,.097,'#B4C0BA')
+    for s in (-1,1):
+        m.box(10.66,1.98,s*.19,.089,1.19,.061,'#CEBB96')
+        for y in (1.46,2.5):
+            m.box(10.73,y,s*.19,.16,.065,.056,'#B8ADA0')
+        for z in (4.28,5.78):
+            m.box(10.92,2.62,z*s,.16,3.14,.12,'#B1B8AE')
+    m.box(10.76,3.68,0,.14,.117,5.29,'#B4C0BA')
     m.box(9.81,4.61,0,2.96,.31,6.95,CREAM)
+    m.box(9.78,4.82,0,3.06,.12,7.05,'#AF6D5A')
     for z in (-3.2,3.2):
         m.box(8.74,2.41,z,.34,4.35,.34,CREAM)
         m.box(-6,.46,z*1.82,22,.42,1.57,'#C3BBA3')
@@ -179,15 +194,25 @@ def lakeside_return(m):
         y=i*h
         for j in range(4):
             x=-23.47+3.98*j
-            box(x,y+2.26,-6.22,3.45,3.74,.17,'#3A5658')
-            box(x+.496,y+2.14,-6.097,.11,3.56,.12,'#93A29B')
-            box(x,y+2.63,-19.86,2.81,2.42,.18,GLASS)
-            box(x,y+2.62,-19.98,.096,2.42,.11,CREAM)
             if i or j!=1:
+                box(x,y+2.26,-6.22,3.45,3.74,.17,'#3A5658')
+                box(x+.496,y+2.14,-6.097,.11,3.56,.12,'#93A29B')
                 box(x,y+.84,-4.61,3.91,1.08,.26,'#D0B08F')
                 box(x,y+1.43,-4.61,4.02,.13,.37,CREAM)
-            for z in (-4.26,-20):
-                box(x,y+.23,z,4.02,.25,.19,'#AD7255')
+                box(x,y+.23,-4.26,4.02,.25,.19,'#AD7255')
+            else:
+                # Continue the court surface through the gap in the rail;
+                # the previous low facing strip crossed this entrance.
+                box(x,.202,-5.17,3.18,.174,2.17,'#DDD3BE')
+                box(x,2.21,-6.22,3.45,3.84,.17,'#364F57')
+                for dx in (-1.69,0,1.69):
+                    box(x+dx,2.21,-6.097,.096,3.84,.12,'#A9ADA1')
+                box(x,3.54,-6.095,3.47,.092,.12,'#A9ADA1')
+                for dx in (-.186,.186):
+                    box(x+dx,1.91,-6.073,.062,1.08,.129,'#CBB797')
+            box(x,y+2.63,-19.86,2.81,2.42,.18,GLASS)
+            box(x,y+2.62,-19.98,.096,2.42,.11,CREAM)
+            box(x,y+.23,-20,4.02,.25,.19,'#AD7255')
         box(-17.33,y+.13,-5.46,16.47,.28,2.4,CREAM)
         box(-17.33,y+4.31,-20.13,16.47,.22,.88,rim)
         for x in (-25.46,-21.48,-17.5,-13.52,-9.54):

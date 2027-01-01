@@ -4,6 +4,7 @@ By default stage a fresh site without accessing the network.
 With --online check the deployed Pages URLs, including the version query.
 """
 import argparse
+import json
 import re
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
@@ -71,6 +72,21 @@ def check(stage, online):
     links = re.findall(r'!\[[^\]]+\]\(([^)]+)\)', readme)
     sources = (ROOT/'docs'/'校园图集.md').read_text(encoding='utf8')
     files = re.findall(r'!\[[^\]]+\]\(\.\./previews/([^)]+)\)', sources)
+    # A refreshed poster can still link to the former viewpoint. Numbered
+    # WebP files use scene indices. Custom close-ups have their own poses.
+    presets = json.loads((ROOT/'previews'/'cameras.json').read_text(encoding='utf8'))
+    for page in (sources, readme):
+        for photo, target in re.findall(r'!\[[^\]]+\]\(([^)]+)\)\]\(([^)]+)\)', page):
+            match = re.search(r'/previews/(\d{2})\.webp(?:\?.*)?$', photo)
+            if not match:
+                continue
+            number = int(match[1])
+            prefix = urljoin(BASE, '../') + '#v3/'
+            assert target.startswith(prefix), photo
+            scene, mode, *pose = map(float, target[len(prefix):].split(','))
+            assert scene == number and mode == 1 and len(pose) == 7, photo
+            assert all(abs(presets[number][key] - value) < 1e-6
+                       for key, value in zip('xyzaewh', pose)), ('stale viewpoint', photo)
     assert [src.split('?')[0] for src in gallery.images] == files
     assert len(set(gallery.images)) == len(gallery.images) == 60
     assert len(set(links)) == len(links) >= 9

@@ -169,6 +169,7 @@ def _badminton(m):
 
 def _landing(m):
     """Cut through the three bays and top four treads of gym_court.entrance."""
+    from gym_court import STEP_RISE, STEP_RUN
     b=m.box
     # The straight sill joins a curved floor. Follow the same eight bays as shell.
     def rim(i):
@@ -194,14 +195,15 @@ def _landing(m):
             for j in (-1,0,1):b(x+j*1.04,.67,18.46,.084,1.36,.17,STEEL)
             b(x,1.34,18.47,2.19,.092,.16,STEEL)
     for i in range(4):
-        y=-i*(4.50-.112)/15
-        b(0,y-.30,20.544+i*.448,27.22,.60,.45,'#C8BDAE')
-        b(0,y-.037,20.77+i*.448,27.22,.075,.02,IVORY)
-    for s in (-1,1):
-        x=s*13.82
-        m.beam((x,.66,20.31),(x,-.505,22.112),.256,IVORY,4)
-        for j in range(4):b(x,.06-j*.2925,20.54+j*.448,.46,.96,.45,'#CCBEAA')
-
+        y=-i*STEP_RISE
+        z=20.32+(i+.5)*STEP_RUN
+        b(0,y-.30,z,27.22,.60,STEP_RUN+.004,'#C8BDAE')
+        b(0,y-.037,z+STEP_RUN/2,27.22,.075,.02,IVORY)
+        for side in (-1,1):
+            b(side*13.82,y+.06,z,.46,.96,STEP_RUN+.004,'#CCBEAA')
+    for side in (-1,1):
+        x=side*13.82
+        m.beam((x,.66,20.32),(x,.66-4*STEP_RISE,20.32+4*STEP_RUN),.206,IVORY,4)
 
 
 def gym(m,letters):

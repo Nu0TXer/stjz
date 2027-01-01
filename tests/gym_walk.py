@@ -95,6 +95,25 @@ def check(model):
         assert len(steps)==19 and np.allclose(steps,.231,atol=.023), ('stairs',x,steps)
         assert rise.min()>-.16, ('approach',x,rise.min())
         assert abs(y[-1]-21.5)<.025 and abs(y[0]-17.23)<.15, ('landing',x)
+    # At the very ends an oblique road once swallowed the bottom riser.
+    # Follow the landing out to the clipped hedges and test the full apron.
+    for side in (-1,1):
+        for x in np.linspace(11.45,13.39,6):
+            z=np.linspace(29.32,20.29,560)
+            y=floor(plan(side*x,z,gym=True))
+            rises=np.diff(y)
+            steps=rises[rises>.09]
+            assert len(steps)==19 and np.allclose(steps,.224,atol=.017), ('edge',x,steps)
+            assert abs(y[0]-17.24)<.04 and y.min()>17.2, ('stair foot',x,y.min())
+        z=np.linspace(27.02,20.34,197)
+        cheek=floor(plan(side*13.85,z,gym=True),23)
+        hedge=floor(plan(side*14.55,z,gym=True),23)
+        assert np.allclose(cheek,17.82+(27.04-z)*4.34/6.72,atol=.015)
+        assert np.allclose(hedge-cheek,.41,atol=.047), 'planter top'
+    for x in np.linspace(-31.6,-28.8,15):
+        y=floor(plan(x,np.linspace(43.11,56.94,393)),19.9)
+        assert y[0]>18.17 and y.min()>17.16, ('outer bend',x,y.min())
+        assert abs(y[-1]-17.23)<.06 and abs(np.diff(y)).max()<.08, ('outer paving',x)
     # The upper landing runs in front of both inner piers and between
     # the two short railings. Catch low barriers as well as missing paving.
     for z in np.linspace(19.79,20.48,5):
@@ -104,6 +123,9 @@ def check(model):
     for x in (-13.98,13.98):
         rail = hall.hits(plan(x,np.linspace(18.69,20.25,59),gym=True))[1]
         assert np.allclose(np.where(rail<23,rail,-np.inf).max(1),22.6465,atol=.018), ('side guard',x)
+    lamps=hall.hits(plan(np.array([-16.34,-15.69,-15.04]),26.07,gym=True))[1]
+    tops=np.where(lamps<21.6,lamps,-np.inf).max(1)
+    assert np.allclose(tops,[20.414,20.994,20.414],atol=.016), ('globe lamps',tops)
     print(f'Left basketball, right volleyball, 19 rises, {probes} ground probes passed')
 
 

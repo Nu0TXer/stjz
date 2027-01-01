@@ -130,6 +130,36 @@ def check_lake_front(model):
     print(f'Lakeside block: {count} threshold, lane and bend probes')
 
 
+def check_court_entrances(model):
+    """Continue both court walks past the previous stops to their door leaves."""
+    a=np.pi/2+.31
+    def local(u,v):
+        return np.array([46+u*cos(a)+v*sin(a),462-u*sin(a)+v*cos(a)])
+    surface=Surface(model,(13,14))
+    count=0
+    for name,start,end,half_width in [
+        ('court canopy', local(5.1,0), local(10.54*.81,0), 1.12),
+        ('lake end', local(-19.49,-.22), local(-19.49,-5.96), 1.38),
+    ]:
+        dx,dz=end-start
+        normal=np.array([-dz,dx])/np.hypot(dx,dz)
+        for offset in np.linspace(-half_width,half_width,13):
+            points=np.linspace(start,end,201)+normal*offset
+            groups,h=surface.hits(points)
+            floor=np.where((groups==14)&(h<15.2),h,-np.inf).max(axis=1)
+            bad=(floor<11.96)|(floor>12.07)|((h>12.07)&(h<15.2)).any(axis=1)
+            assert not bad.any(), (name,points[bad][:3])
+            assert np.abs(np.diff(floor)).max()<.05, (name,'threshold')
+            count+=len(points)
+
+    # The old tree passed through the first balcony on the path-facing side.
+    x,y,z=model[13].T
+    u=(x-46)*cos(a)-(z-462)*sin(a)
+    v=(x-46)*sin(a)+(z-462)*cos(a)
+    assert not ((u>-18.8)&(u<18.8)&(v>6.2)&(v<18.3)&(y>11.75)).any(), 'tree in balcony'
+    print(f'West court: {count} approach and threshold probes, clear balconies')
+
+
 def check_bridge_span(model):
     # Every probe through the central span should reach open water, with no
     # embankment, footing or solid fill between the lake and the deck.
@@ -149,6 +179,7 @@ def check_bridge_span(model):
 
 def check(model):
     check_bridge_span(model)
+    check_court_entrances(model)
     check_lake_front(model)
     check_roofs(model)
     check_shoulder(model)

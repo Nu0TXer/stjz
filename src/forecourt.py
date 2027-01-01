@@ -21,6 +21,87 @@ def railing(m,a,b):
         m.beam((a[0],a[1]+h,a[2]),(b[0],b[1]+h,b[2]),r,METAL,6)
 
 
+def garden_rail(m,y):
+    """The straight rail on the left repeats the pavilion's open metalwork."""
+    x0,x1,z=-8.91,-4.95,2.92
+    metal='#849393'
+    for h,r in ((.31,.044),(1.35,.047),(1.76,.068)):
+        m.beam((x0,y+h,z),(x1,y+h,z),r,metal,6)
+    for x in (x0,(x0+x1)/2,x1):
+        m.beam((x,y-.09,z),(x,y+1.78,z),.066,metal,6)
+
+    # Open straps in the plane of the rail. The centre tie runs from each
+    # rounded end to a horizontal bar, leaving a clear view through the loops.
+    def loop(x,h,r,straight):
+        def rim(w):
+            return [(x+w*cos(j*pi/5),y+h+side*straight+w*sin(j*pi/5),z)
+                    for side,start in ((1,0),(-1,5))
+                    for j in range(start,start+(6 if straight else 5))]
+        outer,inner=rim(r),rim(r-.037)
+        for i in range(len(outer)):
+            m.quad(outer[i-1],outer[i],inner[i],inner[i-1],metal)
+    for i in range(6):
+        x=x0+(x1-x0)*(i+.5)/6
+        loop(x,.83,.161,.18)
+        loop(x,1.55,.174,0)
+        for lo,hi in ((.31,.51),(1.15,1.35)):
+            m.box(x,y+(lo+hi)/2,z,.045,hi-lo,.048,metal)
+
+
+def motto_stone(m,letters):
+    """Low freestanding stone, separate from the letters on the upper bank.
+
+    The April 2026 school festival photos (riddle society and prize desk)
+    show red 朴 and the ending 奋进取. Occluded characters follow the school's
+    published motto at https://www.stjszx.net/Column/Details/1/11.
+    """
+    # The gently broken crest and the pale stone veins are illustrative.
+    # Keep the lettering register flat so no stroke passes into the bevel.
+    xs=(-2.06,-1.9,-1.57,-1.25,-.89,-.48,-.13,.23,.65,1.03,1.43,1.85,2.03)
+    crest=(1.48,1.65,1.67,1.84,1.8,1.93,1.96,1.86,1.9,1.78,1.74,1.63,1.44)
+    front=.205
+    def row(h,depth,scale=1,wave=0):
+        return [(x*scale,(h[i] if isinstance(h,tuple) else h)+wave*sin(4*x),depth)
+                for i,x in enumerate(xs)]
+    bands=[row(-.21,-.19),row(crest,-.19,.979),row(crest,.074,.979),
+           row(tuple(h-.096 for h in crest),front),row(1.24,front,wave=.046),
+           row(1.19,front,wave=.046),row(.57,front,wave=.031),
+           row(.53,front,wave=.031),row(.18,front,wave=.023),row(-.21,front)]
+    shades=('#D0C4A9','#FBF3DB','#F3EAD1','#F7EFD9','#E6D8BF','#F7EED7',
+            '#E7DCC3','#F3E9D0','#E1D5BA')
+    for a,b,col in zip(bands,bands[1:],shades):
+        for i in range(1,len(xs)):
+            m.quad(a[i-1],a[i],b[i],b[i-1],col)
+    for i in (0,-1):
+        for j in range(1,len(bands)-1):
+            m.tri(bands[0][i],bands[j][i],bands[j+1][i],'#D4C6AD')
+    letters('严谨朴实勤奋进取',0,.89,front+.012,.377,'#B13730',1.17,band=16)
+
+
+def garden(m,blob,letters):
+    # The lower return stair comes up on the left. Let the lawn follow the
+    # diagonal edge of the walk, tapering to paving at its court-facing toe.
+    edge=[(-8.96,3.07),(-8.96,3.96),(-8.67,4.40),(-7.37,5.38),
+          (-5.6,6.72),(-5.06,6.91),(-4.39,6.77),(-3.91,5.16),(-4.33,3.07)]
+    centre=(-6.57,.61,4.14)
+    for i,(x,z) in enumerate(edge):
+        u,v=edge[i-1]
+        a,b=(u,.33,v),(x,.33,z)
+        m.tri(centre,a,b,('#8CA254','#94A857','#92A75A')[i%3])
+        m.quad(a,b,(x,.13,z),(u,.13,v),'#777F4F')
+    with m.at(-6.87,.55,4.16,-.209):
+        motto_stone(m,letters)
+
+    # Trailing greenery on the retaining wall, above and behind the stone.
+    for i in range(12):
+        x=-8.72+.345*i
+        drop=2.21+.26*cos(i*2.3)
+        m.box(x,4.12-drop/2,3.22,.349,drop,.25,'#54703C')
+        for j in range(5):
+            y=4.06-drop*j/4
+            blob(x,y,3.31,.28,.43,.21,('#638B48','#73914D','#5B7A39')[(i+j)%3],5)
+
+
 def terrace(m,blob):
     """Stone facing, stair between the wall and the classroom wing, and a
     landing into the unrailed rear of the pavilion. Keep the old path below.
@@ -39,7 +120,7 @@ def terrace(m,blob):
             if right>left:
                 b((left+right)/2,.36+i*.75,3.087,right-left-.026,.723,.09,
                   ('#ACA08D','#AC9780','#B7A78C')[(i+j)%3])
-    railing(m,(-8.91,top,2.92),(-4.95,top,2.92))
+    garden_rail(m,top)
     railing(m,(-8.91,top,2.92),(-8.91,top,-5.21))
     railing(m,(-8.91,top,-5.21),(10.29,top,-5.21))
     # One flight, seen immediately to the right of the pavilion in the
@@ -92,7 +173,7 @@ def shade_tree(m,blob):
     blob(0,15.38,0,5.2,3.73,5.1,'#557E3E',9,.21)
 
 
-def build(m,plate,blob):
+def build(m,plate,blob,letters):
     state=getstate()
     # Origin is on the historical pavilion footprint. +z faces the courts.
     with m.at(196,22.17,232,.655+pi/2):
@@ -109,7 +190,20 @@ def build(m,plate,blob):
             m.beam((0,-.034,0),(0,.029,0),1.76,'#94836F',16)
             m.beam((0,.031,0),(0,.052,0),1.62,'#77774F',16)
             shade_tree(m,blob)
-    m.group('23 - Pavilion and stone steps')
+        m.group('23 - Pavilion and stone steps')
+        garden(m,blob,letters)
+    # Feather the .26 lip between the foot of the lawn and the lower walk.
+    # Follow the slanted edge of the landing in ridge._pavilion and meet the
+    # west edge of its 4.05-wide lane at the same two cross sections.
+    a=(201.66,22.42,230+3.66/11)
+    b=(203.975,22.42,230+5.975/11)
+    c=(203.975,22.386,230)
+    d=(203.975,22.215,226)
+    e=(201.48,22.15,228.27)
+    m.quad(a,b,c,e,PAVING)
+    m.tri(c,d,e,PAVING)
+    m.tri(d,(203.975,22.15,225.8),e,PAVING)
+    m.tri(a,e,(201.66,22.15,a[2]),'#AE9F85')
     setstate(state)
 
 

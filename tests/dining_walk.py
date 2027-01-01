@@ -12,8 +12,40 @@ import trackside
 import upstream
 
 
+def check_hall_doors(ground):
+    # The two mapped footways terminate on different faces of the same
+    # building. Use independent anchors for the finished jambs and lanes.
+    count = 0
+    for start, door, y, normal, angle in [
+        ((408.1,99.9), (408.70307,98.23993), 22.47, (.72264,.69122), -.805),
+        ((409.4,120.8), (410.57232,119.47377), 19.44, (.71538,.69874), -.547),
+    ]:
+        tangent = np.array([np.cos(angle),-np.sin(angle)])
+        outward = np.array([np.sin(angle),np.cos(angle)])
+        for d in np.linspace(-1.4, 1.4, 15):
+            line = np.linspace(start + np.array(normal)*d,
+                               door + outward*.222 + d*tangent, 65)
+            _, h = ground.hits(line)
+            # Stay below the low balcony while checking for blocked walks.
+            top = np.where(h < y+2.31, h, -np.inf).max(1)
+            k = np.argmax(abs(top-y))
+            assert abs(top[k]-y) < .054, ('hall door', line[k], top[k], y)
+            count += len(line)
+
+    # The narrow triangular verge at the first downhill rail used to
+    # expose the root plane through both banks.
+    patch = np.array([(x,z) for x in np.linspace(437.2,441.94,61)
+                      for z in np.linspace(110.3,115.35,75)])
+    for line in np.array_split(patch, 61):
+        groups, h = ground.hits(line)
+        soil = h[:,groups == 1].max(1)
+        assert 17.1 < soil.min() <= soil.max() < 18.6, ('inner verge', line[soil.argmin()])
+    print(f'Dining approaches: {count} threshold and {len(patch)} verge points')
+
+
 def check(model):
     ground = Surface(model, (1, 11, 13, 15, 18, 24, 31, 39))
+    check_hall_doors(ground)
     count = 0
 
     def clear(name, points, tol=.105):

@@ -18,6 +18,8 @@ assert data[:4] == b'glTF' and len(data) == struct.unpack_from('<I',data,8)[0]
 shade = subprocess.check_output(['node', str(folder/'shade.cjs'), str(model)])
 pack = lambda b: base64.b64encode(b).decode('ascii')
 out = (folder/'template.html').read_text(encoding='utf8')
+social = subprocess.check_output(['node', str(folder/'readme_images.cjs'), '--social'])
+out = out.replace('<!--SOCIAL-->', social.decode('utf8'))
 for key, filename in [('CSS','site.css'),('RENDERER','renderer.js'),('CONTROL','control.js')]:
     out = out.replace('/*'+key+'*/',(folder/filename).read_text(encoding='utf8'))
 for key, filename in [('GPL_TEXT','LICENSE'), ('CC_TEXT','LICENSES/CC-BY-NC-SA-4.0.txt')]:

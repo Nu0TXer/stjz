@@ -9,6 +9,7 @@ const root = path.resolve(__dirname, '..')
 const readme = path.join(root, 'README.md')
 const gallery = path.join(root,'docs','校园图集.md')
 const site = 'https://nu0txer.github.io/stjz/'
+const cover = 'previews/cover.jpg'
 const two = n => String(n).padStart(2, '0')
 const after = (section, ids) => ids.map(id => section+'/after-'+two(id)+'.webp')
 const approved = new Set([
@@ -32,14 +33,45 @@ function bytes(file) {
   return data
 }
 
+function assetUrl(file) {
+  const version = createHash('sha256').update(bytes(file)).digest('hex').slice(0,12)
+  return site+file+'?v='+version
+}
+
+// Sharing clients read the initial HTML without starting the WebGL viewer.
+function socialTags(isGallery = false) {
+  const title = isGallery ? '校园图集 · 海关顶41号' : '海关顶41号 · 汕头市金山中学三维校园漫游'
+  const description = isGallery
+    ? '从校门到观海平台，浏览汕头市金山中学礐石校园的三维全景与建筑近景。'
+    : '沿校门宽阶上山，穿过三教前的篮球场，走到观海平台看内海湾。在三维校园里，重走汕头市金山中学的山路。'
+  const image = assetUrl(cover)
+  const alt = '海关顶41号 · 汕头市金山中学三维校园漫游，山林间的教学楼、西校区与田径场全景'
+  return `<meta name="description" content="${description}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="海关顶41号">
+<meta property="og:url" content="${site}${isGallery ? 'previews/' : ''}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${image}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="${alt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${description}">
+<meta name="twitter:image" content="${image}">
+<meta name="twitter:image:alt" content="${alt}">`
+}
+
 function catalogue(markdown, full = false) {
   const items = new Map()
   for (const [, caption, src] of markdown.matchAll(/!\[([^\]\n]+)\]\(([^)\n]+)\)/g)) {
     const file = src.replace(/^\.\.\/previews\//,'previews/').replace(/^https:\/\/nu0txer\.github\.io\/stjz\//,'').split('?')[0]
-    assert(approved.has(file), 'Unapproved README image: '+file)
+    assert(approved.has(file) || (!full && file === cover), 'Unapproved README image: '+file)
     assert(!items.has(file), 'Duplicate README image: '+file)
-    const version = createHash('sha256').update(bytes(file)).digest('hex').slice(0,12)
-    items.set(file, {file, caption, src, url:site+file+'?v='+version})
+    items.set(file, {file, caption, src, url:assetUrl(file)})
   }
   if (full) assert.deepEqual(new Set(items.keys()), approved, 'Missing gallery screenshots')
   else assert.ok(items.size>0, 'README has no images')
@@ -65,7 +97,7 @@ function stage(target, items) {
   for (const name of ['index.html','sw.js']) {
     fs.writeFileSync(path.join(target,name), bytes('dist/'+name))
   }
-  for (const {file} of items) {
+  for (const {file} of [{file:cover}, ...items]) {
     const out = path.join(target,file)
     fs.mkdirSync(path.dirname(out), {recursive:true})
     fs.writeFileSync(out, bytes(file))
@@ -78,18 +110,21 @@ function stage(target, items) {
       '<figcaption><span>'+two(i+1)+'</span>'+alt+'</figcaption></figure>'
   })
   const template = fs.readFileSync(path.join(__dirname,'readme_gallery.html'),'utf8')
-  fs.writeFileSync(path.join(target,'previews/index.html'),template.replace('<!--CARDS-->',()=>cards.join('\n')))
-  console.log('Pages artifact: viewer, screenshot index and '+items.length+' approved images')
+  fs.writeFileSync(path.join(target,'previews/index.html'),template
+    .replace('<!--SOCIAL-->',socialTags(true)).replace('<!--CARDS-->',()=>cards.join('\n')))
+  console.log('Pages artifact: viewer, cover, screenshot index and '+items.length+' approved images')
 }
 
-if (require.main === module) {
+if (require.main === module && process.argv[2] === '--social') {
+  process.stdout.write(socialTags())
+} else if (require.main === module) {
   const original = fs.readFileSync(readme,'utf8')
   const items = catalogue(original)
   switch (process.argv[2]) {
     case '--stage': stage(process.argv[3], fullGallery()); break
     case '--update': fs.writeFileSync(readme, rewrite(original,items,false)); break
     case '--offline': process.stdout.write(rewrite(original,items,true)); break
-    default: throw new Error('Usage: node src/readme_images.cjs --stage NEW_DIRECTORY | --update | --offline')
+    default: throw new Error('Usage: node src/readme_images.cjs --stage NEW_DIRECTORY | --update | --offline | --social')
   }
 }
-module.exports = {catalogue, rewrite, fullGallery}
+module.exports = {catalogue, rewrite, fullGallery, cover}

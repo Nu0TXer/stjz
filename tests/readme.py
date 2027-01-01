@@ -23,9 +23,15 @@ class Gallery(HTMLParser):
     def __init__(self):
         super().__init__()
         self.links, self.images = [], []
+        self.meta = {}
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == 'meta':
+            key = attrs.get('property') or attrs.get('name', '')
+            if key.startswith(('og:', 'twitter:')):
+                assert key not in self.meta, key
+                self.meta[key] = attrs['content']
         if tag == 'img':
             assert attrs['alt'].strip()
             self.images.append(attrs['src'])
@@ -38,6 +44,16 @@ def get(url, expected_type):
         assert response.status == 200 and response.geturl() == url, url
         assert response.headers.get_content_type() == expected_type, url
         return response.read()
+
+
+def check_share(meta, url, cover):
+    assert meta['og:url'] == url
+    assert meta['og:image'] == meta['twitter:image'] == cover
+    assert meta['og:image:type'] == 'image/jpeg'
+    assert (meta['og:image:width'], meta['og:image:height']) == ('1280', '640')
+    assert meta['twitter:card'] == 'summary_large_image'
+    for key in ('title', 'description', 'image:alt'):
+        assert meta['og:'+key] == meta['twitter:'+key] and meta['og:'+key].strip()
 
 
 def check(stage, online):
@@ -58,7 +74,15 @@ def check(stage, online):
     assert [src.split('?')[0] for src in gallery.images] == files
     assert len(set(gallery.images)) == len(gallery.images) == 60
     assert len(set(links)) == len(links) >= 9
-    assert set(links) <= {urljoin(BASE, src) for src in gallery.images}
+    assert set(links[1:]) <= {urljoin(BASE, src) for src in gallery.images}
+    site = urljoin(BASE, '../')
+    cover = links[0]
+    assert cover.startswith(BASE+'cover.jpg?v=') and f']({cover})]({site})' in readme
+    check_share(gallery.meta, BASE, cover)
+    viewer = Gallery()
+    html = get(site, 'text/html') if online else (stage/'index.html').read_bytes()
+    viewer.feed(html.split(b'</head>', 1)[0].decode('utf8'))
+    check_share(viewer.meta, site, cover)
     assert b'CC BY-NC-SA 4.0' in index and b'OpenStreetMap' in index
     assert {'44.webp','45.webp'} <= {src.split('?')[0] for src in gallery.images}
     expected = {'index.html', 'sw.js', 'previews/index.html'}
@@ -75,12 +99,12 @@ def check(stage, online):
         return 'previews/'+rel
 
     with ThreadPoolExecutor(4) as pool:
-        expected.update(pool.map(check_one, gallery.images))
+        expected.update(pool.map(check_one, [cover.removeprefix(BASE), *gallery.images]))
     actual = {p.relative_to(stage).as_posix() for p in stage.rglob('*') if p.is_file()}
     assert expected == actual, expected ^ actual
     for name in ('index.html', 'sw.js'):
         assert (stage/name).read_bytes() == (ROOT/'dist'/name).read_bytes()
-    print(f'Pages gallery and {len(gallery.images)} images match original renders.', 'Online verified.' if online else 'Local stage verified.')
+    print(f'Pages share tags, cover and {len(gallery.images)} gallery images verified.', 'Online.' if online else 'Local stage.')
 
 
 if __name__ == '__main__':

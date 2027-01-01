@@ -42,13 +42,14 @@ for(const [i,[,id,hash]] of closeUps.entries()){
  image('exercise/'+id+'.webp')
 }
 for(const side of ['court','lane','hill','door'])image('exercise/third-'+side+'.webp')
-const {catalogue,rewrite,fullGallery}=require('../src/readme_images.cjs')
+const {catalogue,rewrite,fullGallery,cover}=require('../src/readme_images.cjs')
 const source=fs.readFileSync('README.md','utf8')
 const items=catalogue(source)
 const collection=fullGallery()
 const screenshots=collection.map(item=>item.file)
 assert.equal(screenshots.length,60)
 assert.ok(items.length>=9)
+assert.equal(items[0].file,cover)
 assert.ok(!source.includes('\x60\x60\x60') && !source.includes('修订对照'))
 for(const link of ['LICENSE','LICENSES/CC-BY-NC-SA-4.0.txt','mailto:3851388433@qq.com','docs/开发与维护.md']){
  assert.ok(source.includes(']('+link+')'),link)
@@ -61,7 +62,8 @@ const readme=fs.readFileSync('docs/校园图集.md','utf8').replaceAll('](../pre
 for(const item of items){
  const link=source.split(']('+item.src+')](')[1]?.split(')')[0]
  assert.ok(link && link.startsWith('https://nu0txer.github.io/stjz/'),item.file)
- assert.ok(readme.includes('('+item.file+')]('+link+')'),item.file+' bookmark')
+ if(item.file===cover)assert.equal(link,'https://nu0txer.github.io/stjz/')
+ else assert.ok(readme.includes('('+item.file+')]('+link+')'),item.file+' bookmark')
  assert.ok(offline.includes('('+item.file+')]('+link.replace('https://nu0txer.github.io/stjz/','dist/index.html')+')'))
 }
 for(const angle of ['third-hill','third-court','08','09']){

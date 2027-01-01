@@ -1,12 +1,12 @@
 # 海关顶41号 · 汕头市金山中学
 
+[![海关顶41号 · 汕头市金山中学三维校园漫游，山林间的教学楼、西校区与田径场全景](https://nu0txer.github.io/stjz/previews/cover.jpg?v=6893acb6e0a5)](https://nu0txer.github.io/stjz/)
+
 **[进入三维校园](https://nu0txer.github.io/stjz/)　·　[浏览校园图集](https://nu0txer.github.io/stjz/previews/)　·　[一起开发](#一起开发)**
 
 海关顶41号，是汕头金山中学礐石本部的校址。沿校门的宽阶上山，穿过三教前的篮球场，走到观海平台，红色「金中」两字背后就是内海湾。
 
 《海关顶41号》是一座可以自由漫游的数字校园。我们把校园实拍、航拍影像和校友记忆放在一起，让离开学校的人能再走一遍熟悉的路，也让第一次来的人认识这座山。
-
-[![午后的礐石校园全景，左下是西校区，右侧是田径场](https://nu0txer.github.io/stjz/previews/desktop.png?v=c7e8fc30121d)](https://nu0txer.github.io/stjz/)
 
 ## 在山上走走
 

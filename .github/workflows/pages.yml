@@ -28,7 +28,9 @@ jobs:
       - run: python tests/gym_walk.py && python tests/sections.py && python tests/exercise.py && python tests/gate_walk.py && python tests/west_walk.py && python tests/gardens.py
       - run: python tests/upper_clearance.py && python tests/lower_walk.py && python tests/hall_walk.py
       - run: python tests/library_walk.py && python tests/court_links.py && python tests/dining_walk.py
-      - name: Stage only the viewer and approved README images
+      - name: Check the shared cover and gallery
+        run: python tests/readme.py
+      - name: Stage the viewer, cover and approved gallery images
         run: node src/readme_images.cjs --stage _site
       - if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3

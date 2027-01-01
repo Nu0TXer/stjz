@@ -7,6 +7,40 @@ delivery=ROOT/'delivery'
 cameras=json.loads((ROOT/'previews/cameras.json').read_text(encoding='utf8'))
 assert len(cameras)>=46
 (ROOT/'work').mkdir(exist_ok=True)
+
+def check_comparison(b):
+    tab=b.new_page(offline=True,reduced_motion='reduce')
+    errors=listen(tab)
+    tab.set_default_timeout(7000)
+    urls=[]
+    for gallery in (ROOT/'previews/terrace/index.html', delivery/'compare.html'):
+        tab.goto(gallery.as_uri()+'#05')
+        assert tab.locator('#count').inner_text()=='05 / 09'
+        for width,height in ((1280,910),(390,844),(320,568)):
+            tab.set_viewport_size(dict(width=width,height=height))
+            for i in range(9):
+                tab.locator('nav button').nth(i).click()
+                tab.evaluate('Promise.all([...document.images].map(i=>i.decode()))')
+                assert tab.url.endswith(f'#{i+1:02}')
+                assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                assert tab.evaluate('[...document.images].every(i=>i.naturalWidth===1120 && i.naturalHeight===700)')
+                link=tab.locator('#explore').evaluate("a=>a.href")
+                if len(urls)<=i:
+                    urls.append(link)
+                assert link==urls[i]
+            for key,val in [('End','100'),('Home','0'),('ArrowRight','1')]:
+                tab.locator('input').press(key)
+                assert tab.locator('input').input_value()==val
+    assert len(set(urls))==9
+    for url in urls:
+        target=list(map(float,url.split('#v3/')[1].split(',')[2:]))
+        tab.goto(url)
+        tab.wait_for_function("""v=>typeof g!=='undefined' && !!g && !flat && !travel &&
+            fields.every((key,i)=>Math.abs(o[key]-v[i])<.00001)""",arg=target)
+    assert not errors,errors
+    tab.close()
+    print('Nine gallery pairs, standalone file, keyboard, three widths and nine camera links passed')
+
 # Compare each embedded image to the local renders, with no network request.
 portable=(delivery/'compare.html').read_text('utf8')
 photos=json.loads(portable.split('id="embedded">',1)[1].split('</script>',1)[0])
@@ -14,7 +48,7 @@ assert len(photos)==18
 for i in range(1,10):
  for side in ('before','after'):
   file=f'{side}-{i:02}.webp'
-  assert b64decode(photos[file].split(',',1)[1],validate=True)==(ROOT/'previews'/'links'/file).read_bytes()
+  assert b64decode(photos[file].split(',',1)[1],validate=True)==(ROOT/'previews'/'terrace'/file).read_bytes()
 targets=(delivery/'SHA256SUMS.txt').read_text().splitlines()
 assert len(targets)==2
 for line in targets:
@@ -30,6 +64,7 @@ for line in targets:
                     'src/shaotang.py','previews/west/index.html','src/square_hill.py','src/high_walk.py','src/motto_bank.py','previews/hillside/index.html','previews/exercise/third-hill.webp','tests/exercise.py','tests/court_views.py','docs/公告栏与单双杠.md',
                     'tests/court_wall.py','tests/east_roofs.py','docs/校门与东区.md','previews/court-mural.webp',
                     'tests/upper_clearance.py','tests/hall_walk.py','tests/lower_walk.py','docs/坡路与门廊.md',
+                    'previews/terrace/index.html','tests/west_roofs.py','docs/沿山路到看台.md','previews/terrace/after-09.webp',
                     'previews/links/index.html','previews/links/after-09.webp','previews/links/before-01.webp',
                     'src/east_bend.py','tests/court_links.py','tests/dining_walk.py','docs/食堂与后山.md',
                     'previews/paths/index.html','previews/paths/after-07.webp','previews/paths/before-01.webp',
@@ -73,7 +108,7 @@ for line in targets:
       assert z.read(filename)==(ROOT/filename).read_bytes(),filename
    for idx in range(1,10):
     for side in ('before','after'):
-     for gallery in ('track','links'):
+     for gallery in ('track','links','terrace'):
       filename=f'previews/{gallery}/{side}-{idx:02}.webp'
       assert z.read(filename)==(ROOT/filename).read_bytes(),filename
    assert len(json.loads(z.read('docs/tour.json'))['route'])==36
@@ -107,6 +142,7 @@ for line in targets:
      assert t.evaluate('scenes')==cameras
      assert t.evaluate('g.stats.triangles')==stats['runs'][0]['initial']['triangles']
      assert not errors,errors
+     check_comparison(b)
      b.close()
      # Only the fallback path instantiates the poster array.
      b=browser(p,disable=True)

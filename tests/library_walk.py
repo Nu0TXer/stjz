@@ -102,7 +102,29 @@ def check_reading_court(model):
     print(f'Library court: {total} samples on two approaches, three crossings and two decks')
 
 
+def check_court_steps(model):
+    """Include tree crowns, trunks and braces above the full stair width."""
+    surface=Surface(model,(1,8,9,13))
+    count=0
+    for angle,steps in ((.41,12),(-.46,13)):
+        for offset in np.linspace(-2.28,2.28,13):
+            r=np.linspace(48.56,39.91,173)
+            x=295.5-13/2**.5+np.sin(angle)*r+np.cos(angle)*offset
+            z=236.5+13/2**.5-np.cos(angle)*r+np.sin(angle)*offset
+            groups,hits=surface.hits(np.column_stack((x,z)))
+            y=np.where((groups!=13)&(hits<25.8),hits,-np.inf).max(1)
+            assert np.isfinite(y).all() and y.min()>22.1, ('missing apron',angle,offset)
+            delta=np.diff(y)
+            assert delta.min()>-.1 and delta.max()<.41, ('stair lip',angle,offset,delta.min(),delta.max())
+            assert (delta>.13).sum()>=steps-2, ('missing step',angle,offset)
+            gap=hits-y[:,None]
+            assert not ((gap>.08)&(gap<3.34)).any(), ('stair obstruction',angle,offset)
+            count+=len(r)
+    print('Library court stairs: 26 profiles,',count,'probes, both flights clear')
+
+
 def check(model):
+    check_court_steps(model)
     check_kelun_junction(model)
     check_reading_court(model)
     surface = Surface(model, (1, 8, 13))

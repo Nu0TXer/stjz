@@ -57,6 +57,29 @@ DETAIL = {
 }
 
 
+def _door_apron(m, key, x):
+    """Short infill to the existing walk, in the front wall's local frame.
+
+    Width follows the canopy. Both outside corners overlap the walk edge
+    by a small amount. The easternmost path crosses the wall at an angle.
+    No new route to the recessed block is inferred.
+    """
+    ends={95:(1.76,1.72),96:(1.16,1.18),97:(1.39,1.44),99:(2.96,1.12)}
+    if key not in ends:
+        return
+    left,right=ends[key]
+    height=.218 if key in (95,96) else .209
+    with m.at(x):
+        def point(u,t):
+            return u, .143+(height-.143)*t, .12+t*(left+(right-left)*(u+1.72)/3.44-.12)
+        for a,b,col in ((-1.72,-1.55,'#D7C5A6'),(-1.55,1.55,'#E0D4BB'),(1.55,1.72,'#D7C5A6')):
+            m.quad(point(a,0),point(a,1),point(b,1),point(b,0),col)
+        for u in (-1.72,1.72):
+            a,b=point(u,0),point(u,1)
+            m.quad(a,b,(u,-.04,b[2]),(u,-.04,a[2]),'#A79985')
+        m.box(0,.067,.259,3.08,.17,.385,'#D2C5AF')
+
+
 def _front(m, key, edge, length):
     """Repeated window reveals and slender external galleries, local +Z."""
     _, levels, trim, galleries = DETAIL[key]
@@ -89,6 +112,7 @@ def _front(m, key, edge, length):
                 x += .87
             is_door = (not j and not edge and i==bays//2)
             if is_door:
+                _door_apron(m,key,x)
                 _panel(m,x,1.91,.24,2.75,3.68,'#44585C')
                 _panel(m,x,1.63,.26,.095,3.24,'#D9DFD3')
                 b(x,3.96,.83,3.55,.31,1.84,STONE)
@@ -202,6 +226,19 @@ def _residence(m, plate, key):
                     m.box(5.2,1.71,0,4.65,.21,3.55,STONE)
 
 
+def square_stair(m, steps, edge):
+    """Turn from Qiyi Square onto the east end of the upper dorm walk."""
+    run = hypot(2,6.52)
+    steps(220,98,38.09,222,91.48,42.35,3.89,False,risers=7)
+    # Local +Z points downhill. Stop the left rail on the last tread,
+    # clear of the path that crosses the stair head at an oblique angle.
+    with m.at(222,0,91.48,-atan2(2,6.52)):
+        m.box(0,42.22,-1.08,3.89,.32,2.21,'#C8BDAC')
+        for x,stop in ((-1.68,.87),(1.68,0)):
+            edge((x,38.70,run),(x,42.39,stop),1.5)
+            m.beam((x,38.24,run),(x,42.34,stop),.26,'#B7B3A5',4)
+
+
 def build(m, block, plate, tree, way, steps):
     """Link the two stepped residence terraces and the foot of the gym loop."""
     from ridge import _slope
@@ -238,8 +275,12 @@ def build(m, block, plate, tree, way, steps):
     plate([(166.65,92.31),(168.16,89.29),(171.16,90.26),
            (170.34,93.67),(166.71,93.29)],
           42.355,37.68,'#C8BDAC','#989679',shade_edges=0)
+    # Back the cut in the grassy rim beneath the turn. Keep the toe of
+    # the wedge against the last tread, above the penultimate riser.
+    plate([(217.56,91.57),(220.49,90.46),(219.94,91.80),(217.56,92.30)],
+          42.241,37.64,'#B7AB97','#989679',shade_edges=0)
     way([(168.34,91.03),(171.14,87.49),(181.6,91.45),(196,91.91),
-         (213.54,91.55),(220.7,90.36),(222.42,90.14)],2.39,42.31)
+         (213.54,91.55),(220.7,90.36),(222.32,90.43)],2.39,42.31)
     _slope(m,[(165,42.13,94.5),(166.72,42.08,93.23),(170.29,42.08,93.52),
               (174,39.73,94.36),(176.78,38.02,94.99)],
            [(167,37.91,94.93),(167.75,37.72,94.95),(170.36,37.72,94.98),

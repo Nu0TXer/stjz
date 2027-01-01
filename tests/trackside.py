@@ -159,10 +159,34 @@ def courts(model):
     print('Gate court, 4 rims, two volleyball nets, both bends and all eight lanes')
 
 
+def stand(model, ground):
+    # Independently trace the opening at each end of the rail, across the
+    # apron and up to the last seat. A hidden half-step must fail even if
+    # the next full-height row is present.
+    def coords(x,z):
+        return points(276-7.3821948*x,770-7.3821948*(np.asarray(z)-1.18))
+
+    n=0
+    for side in (-1,1):
+        for x in side*np.linspace(4.07,4.53,7):
+            z=np.r_[np.linspace(-9.36,-9.54,14),
+                    -9.55-.19*(np.arange(12*11)+.5)/11, -11.87]
+            heights=np.r_[np.full(14,3.822),np.repeat(
+                [4.266,4.710,5.202,5.694,6.186,6.678,7.170,7.662,8.154,8.646,9.138,9.630],11),
+                9.63]
+            n+=clearance(ground,coords(x,z),heights,2,.035,3.4,.012)
+    seats=Surface(model,(2,))
+    for row in range(6):
+        y=4.71+.984*row
+        level(seats,coords(np.arange(-18,19)*.214,-9.76-.38*row),y+.228)
+    print('Stand: 222 seats, 12 steps per side,',n,'apron and aisle probes')
+
+
 def run(path):
     model=meshes(path)
     ground=Surface(model,tuple(model))
     courts(model)
+    stand(model,ground)
     basins(model,ground)
     bridge(ground)
     road(ground)

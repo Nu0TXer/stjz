@@ -53,6 +53,25 @@ def check(model):
         assert abs(y[0]-18.21)<.04 and abs(y[-1]-17.23)<.045, ('ends',x,y[[0,-1]])
         assert abs(np.diff(y)).max()<.12 and y.min()>17.14, ('grade',x,y.min(),y.max())
 
+    # A lengthwise walk on each side missed an exposed vertical edge
+    # between the graded brick apron and the level volleyball surround.
+    for z in np.linspace(49.04,66.2,21):
+        x = np.linspace(2.6,6.9,121)
+        y = floor(plan(x,z))
+        assert y.min()>17.17 and abs(y[-1]-18.2)<.03, ('apron edge',z,y[[0,-1]])
+        assert abs(np.diff(y)).max()<.06, ('cross slope',z,abs(np.diff(y)).max())
+
+    # Cross the outside lane edge at the bend, including the narrowest
+    # part beneath the red corner, then the return to the exercise slope.
+    for z in [*np.linspace(66.25,82.45,55),71.54,72.78,77.04]:
+        start=1.30765+(z-66.76361)*.57373
+        x=np.linspace(start+.8,start+4.35,151)
+        y=floor(plan(x,z),20)
+        high=18.198-.967*max(0,z-77.04)/5.41
+        assert abs(y[0]-17.23)<.03 and y.min()>17.17, ('loop shoulder',z,y.min())
+        assert abs(y[-1]-high)<.09, ('court return',z,y[-1],high)
+        assert abs(np.diff(y)).max()<.075, ('corner',z,abs(np.diff(y)).max())
+
     # Walk from the undercroft, past the noticeboard, across the drain and
     # around the bend. A centreline alone missed the old raised corner.
     for offset in np.linspace(-.68,.68,7):

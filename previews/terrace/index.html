@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>海关顶41号 · 沿山路，走到看台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153f35;--muted:#4a645b;--accent:#a54424;--line:#cad1c4;--paper:#f6f4eb}
+body{margin:auto;padding:0 clamp(16px,4.8vw,78px) 22px;max-width:1640px;background:var(--paper);color:var(--ink);font:15px/1.75 "Microsoft YaHei","PingFang SC",sans-serif}
+h1,h2,p,figure{margin:0}
+h1,h2,.name{font-family:"Noto Serif SC","Songti SC",SimSun,serif;font-weight:700;line-height:1.33}
+header,footer,.tools,.turn,.top,.choices,.key{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:clamp(16px,2.6vw,33px) 0 14px;border-bottom:1px solid var(--line)}
+.name{font-size:21px;letter-spacing:.1em}
+.name::before{content:"";display:inline-block;background:#c65732;width:.65em;height:.65em;margin-right:.52em;border-radius:50%}
+header a{text-decoration:none;font-size:14px}
+a{color:var(--ink);text-underline-offset:4px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+button:hover,a:hover{color:var(--accent)}
+:focus-visible,figure:focus-within{outline:3px solid #cc582d;outline-offset:4px}
+.top{margin:clamp(18px,2.5vw,34px) 0 20px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:clamp(25px,3.05vw,44px);letter-spacing:.045em}
+.top p,.tools,.key,footer{font-size:13px;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,24vw,354px);gap:clamp(22px,3.4vw,54px)}
+figure{position:relative;width:100%;aspect-ratio:1.6;background:#d3ddcf;overflow:hidden;border-radius:11px;isolation:isolate}
+figure img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#left{clip-path:inset(0 50% 0 0)}
+#bar{position:absolute;inset:0 auto 0 50%;background:white;width:2px;transform:translateX(-1px);box-shadow:0 0 4px #1e3b3c40}
+#bar svg{position:absolute;width:42px;top:50%;left:1px;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 6px #062d2850)}
+figure b{position:absolute;top:15px;left:15px;border-radius:4px;background:#143a30e6;padding:4px 12px;color:white;font-size:13px;letter-spacing:.08em;font-weight:500}
+figure b+b{left:auto;right:15px}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize;touch-action:pan-y}
+.tools{margin-top:12px;flex-wrap:wrap}
+.choices{gap:0;border:1px solid #95a89a;border-radius:6px;padding:3px}
+.choices button{padding:4px 12px;border-radius:4px}
+.choices button[aria-pressed=true]{background:var(--ink);color:white}
+aside{display:flex;flex-direction:column;min-width:0}
+.turn{font-size:13px;letter-spacing:.16em;color:var(--accent);font-weight:700}
+.turn div{display:flex;gap:8px}
+.turn button{width:38px;height:38px;border-radius:50%;border:1px solid #a8b5aa;line-height:1;font-size:22px;color:var(--ink)}
+.turn button:hover{background:#e2e8dd}
+h2{font-size:clamp(23px,2.3vw,33px);margin:8px 0 13px}
+#note{line-height:1.9;color:#294940;min-height:6.8em}
+.key{margin:16px 0 21px;justify-content:flex-start;flex-wrap:wrap;column-gap:18px}
+.key a{color:var(--accent)}
+#explore{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:white;text-decoration:none;border-radius:7px;padding:10px 18px;font-weight:600}
+#explore:hover{background:#356554}
+#explore span{font-size:20px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);padding-top:22px;margin-top:22px}
+nav button{border-radius:5px;min-height:46px;font-size:14px;background:#e8ecdf}
+nav button[aria-pressed=true]{color:#fff;background:#974223}
+footer{border-top:1px solid var(--line);margin-top:clamp(18px,3vw,34px);padding:16px 0;flex-wrap:wrap;column-gap:32px}
+footer p{max-width:77ch}
+@media(max-width:990px){
+ body{max-width:860px}
+ main{grid-template-columns:minmax(0,1fr);gap:10px}
+ .top{margin:18px 0 14px;gap:5px}
+ #note{min-height:0}
+ .turn{margin-top:6px}
+ h2{margin:3px 0 6px}
+ nav{order:-1;margin-top:6px;padding-top:14px}
+ .key{margin:10px 0 13px}
+ .turn button{width:40px;height:40px}
+}
+@media(max-width:600px){
+ .name{font-size:18px}
+ .tools{margin-top:8px;justify-content:center}
+ .tools p{display:none}
+ .choices{width:100%}
+ .choices button{padding:5px;flex:1;min-height:34px}
+ figure b{font-size:11px;top:7px;left:7px;padding:3px 7px}
+ figure b+b{right:7px}
+ #bar svg{width:34px}
+ nav{padding-top:3px;border:0;gap:5px;margin:0}
+ nav button{font-size:13px;min-height:38px}
+ .turn{margin-top:11px}
+ .top p,footer{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><a class="name" href="../../dist/index.html">海关顶41号</a><a href="../locations.html">校园索引 ↗</a></header>
+<div class="top"><h1>沿山路，走到看台</h1><p>拖动分界线，对照同一机位的两版模型。共九处。</p></div>
+<main>
+<section aria-label="同机位画面对照">
+<figure>
+ <img id="right" alt="本次修订"><img id="left" alt="修订前">
+ <b>修订前</b><b>修订后</b>
+ <div id="bar"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#fffdf6"/><path d="m16 15-6 6 6 6m10-12 6 6-6 6" stroke="#15473a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+ <input type="range" min="0" max="100" value="50" aria-label="修订前画面比例">
+</figure>
+<div class="tools"><p>方向键微调，Home 看新版，End 看旧版。</p>
+<div class="choices" role="group" aria-label="切换画面"><button data-split="100">修订前</button><button data-split="50">左右对照</button><button data-split="0">修订后</button></div></div>
+</section>
+<aside>
+<div class="turn"><span id="count"></span><div><button id="prev" aria-label="上一处">←</button><button id="next" aria-label="下一处">→</button></div></div>
+<section aria-live="polite" aria-atomic="true"><h2></h2><p id="note"></p></section>
+<div class="key"><a id="source" target="_blank" rel="noreferrer"></a><a id="map" target="_blank" rel="noreferrer">位置参考 ↗</a></div>
+<a id="explore">在三维校园中查看<span aria-hidden="true">↗</span></a>
+<nav aria-label="选择对照位置"></nav>
+</aside>
+</main>
+<footer>
+<p>屋顶和场地以影像为依据。台阶数、室外高差和门窗按相邻构件推绘。底图参考 Esri World Imagery 和 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 贡献者</a>。旧版取自 <a target="_blank" rel="noreferrer" href="https://github.com/Nu0TXer/stjz/commit/420888f70ea98b0e6d541e744c832b3d34f02875">420888f</a>。</p>
+<a href="../links/index.html">继续看前庭和湖岸 →</a>
+</footer>
+<script type="application/json" id="views">{"1": [306, 24, 196, 2.44, 0.59, 14.4, 9],
+ "2": [265.5, 24.76, 201.83, -2.69, 0.598, 11.2, 7],
+ "3": [75.73, 24.56, 170.92, -2.74, 0.53, 5.92, 3.7],
+ "4": [138.16, 35.8, 101.51, -0.37, 1.04, 6.56, 4.1],
+ "5": [221, 41.2, 93.6, 0.37, 0.78, 4.96, 3.1],
+ "6": [-12.5, 19, 92.4, 1.19, 0.96, 10.4, 6.5],
+ "7": [83, 13.3, 411, -2.48, 0.87, 13.6, 8.5],
+ "8": [564, 7.4, 288, -2.35619, 0.17, 13.12, 8.2],
+ "9": [548, 6.9, 304, -2.775, 0.512, 5.92, 3.7]}</script>
+<script type="application/json" id="embedded">{}</script>
+<script>
+const el=s=>document.querySelector(s)
+const photos=JSON.parse(el('#embedded').textContent)
+const views=JSON.parse(el('#views').textContent)
+const data=[
+ ['01','图书馆东梯','旧树干从楼梯中间穿出。现在树池在踏步旁，坡路斜接处铺出平整的落脚面。玻璃门的分格参照另一侧梯口推绘。','校方创造节组图','https://mp.weixin.qq.com/s/Cn3_Yql3sqF4C66CsBhWFA', 524896183],
+ ['02','弧廊前的树池','从球场朝「友善」方向看，实拍里有方形树池、斜撑和砖地。这里把树池与楼梯并排，保留沿路进入下层的通道。','校园实拍 02:17','https://www.bilibili.com/video/BV1FrYR6zEjN/?t=137', 524896183],
+ ['03','实验楼侧桥','从百步梯中段沿桥走向实验楼。旧桥接在二楼窗台下，现在末端与门槛齐平。桥的走向有旧图依据，门的式样为推绘。','百步梯支路','https://www.openstreetmap.org/way/527767806', 527044104],
+ ['04','五一楼旁坡道','沿上层两片球场向七一广场走。路旁的树冠原先压到步道边，收拢下缘后让出上坡空间。球场、梯道和另一条上山路的位置没有变化。','礐石航拍 00:47','https://www.bilibili.com/video/BV1p4xt6UEmx/?t=47', 527044093],
+ ['05','七一广场东梯','上完这段短梯，向左接宿舍前的路。原先最后一级部分落在草坡上，现在增加了通宽转角平台，扶手也在转身处提前收住。','教学区航拍','https://www.bilibili.com/video/BV1p4xt6UEmx/?t=47', 527044089],
+ ['06','体艺馆前场','从体艺馆望向一教，右侧排球场的红边贴着砖地。补齐弯道路缘下的低槽，坡肩沿着场边向器械区下降。场地的划线和网柱保持原位。','校园实拍 01:24','https://www.bilibili.com/video/BV1FrYR6zEjN/?t=84', 527044108],
+ ['07','西区林坡','对照相邻的红色和浅色屋顶，补入两座低房。两屋之间仍有空隙，石基分别嵌入斜坡。楼层、屋面细部和开窗为推绘，用途待查。','林坡俯视图','https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/19/227175/432064', 527201455],
+ ['08','运动场看台','创造节合影能数出六排浅杏色座椅。对照后墙柱墩、深绿色立面和前栏杆，还原座区层次。竣工报道记载共 222 座，每排数量为均分估计。','校方创造节组图','https://mp.weixin.qq.com/s/Cn3_Yql3sqF4C66CsBhWFA', 527044175],
+ ['09','看台侧梯','看台前墙原先封住了两侧的第一级。现在扶手和矮墙止于座区，两侧各有一条连续的上行梯。照片未拍全两端，按每排两级安排。','竣工报道','https://www.sohu.com/a/473761957_120574100', 527044175]
+]
+let active=0
+const range=el('input')
+const choices=Array.from(document.querySelectorAll('[data-split]'))
+function slide(v){
+ range.value=v
+ const x=Number(range.value)
+ el('#bar').style.left=x+'%'
+ el('#left').style.clipPath='inset(0 '+(100-x)+'% 0 0)'
+ const labels=document.querySelectorAll('figure b')
+ labels[0].hidden=x<24
+ labels[1].hidden=x>76
+ range.setAttribute('aria-valuetext','修订前 '+x+'%，修订后 '+(100-x)+'%')
+ choices.forEach(b=>b.setAttribute('aria-pressed',String(x===Number(b.dataset.split))))
+}
+range.oninput=()=>slide(range.value)
+choices.forEach(b=>b.onclick=()=>slide(b.dataset.split))
+const buttons=data.map(([id,title],i)=>{
+ const b=document.createElement('button')
+ b.textContent=title
+ b.onclick=()=>choose(i)
+ el('nav').append(b)
+ return b
+})
+function choose(i){
+ active=(i+data.length)%data.length
+ const [id,title,note,label,url,way]=data[active]
+ if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)
+ buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===active)))
+ el('#count').textContent=id+' / 09'
+ el('h2').textContent=title
+ el('#note').textContent=note
+ el('#source').textContent=label+' ↗'
+ el('#source').href=url
+ el('#map').href='https://www.openstreetmap.org/way/'+way
+ for(const [image,side,when] of [['#right','after','修订后'],['#left','before','修订前']]){
+  const file=side+'-'+id+'.webp'
+  el(image).src=photos[file] || file
+  el(image).alt=title+'，'+when
+ }
+ const [x,y,z,a,e,w,h]=views[Number(id)]
+ const params=[(x-320)/4.8,y/4.8,(z-185)/4.8,a,Math.max(.08,e),w,h].map(n=>+n.toFixed(6))
+ el('#explore').href='../../dist/index.html#v3/0,1,'+params.join(',')
+ el('#explore').setAttribute('aria-label','在三维校园中查看'+title)
+ slide(50)
+}
+el('#prev').onclick=()=>choose(active-1)
+el('#next').onclick=()=>choose(active+1)
+function fromHash(){choose(Math.max(0,data.findIndex(d=>d[0]===location.hash.slice(1))))}
+addEventListener('hashchange',fromHash)
+fromHash()
+</script>
+</body>
+</html>

@@ -18,15 +18,15 @@
 
 | 观海平台与梦之谷 | 西校区湖岸 |
 |:---:|:---:|
-| [![透过红色金中雕塑看体艺馆白顶和海湾](https://nu0txer.github.io/stjz/previews/17.webp?v=5af6efc28c95)](https://nu0txer.github.io/stjz/#v3/17,1,-51.077083,7.683333,-16.727083,0.975,0.166,6.46,4.0375) | [![西区浅色新楼、红顶宿舍与湖岸](https://nu0txer.github.io/stjz/previews/14.webp?v=b80591f147c4)](https://nu0txer.github.io/stjz/#v3/14,1,-47.916667,4.791667,54.791667,0.91,0.56,42,26) |
+| [![透过红色金中雕塑看体艺馆白顶和海湾](https://nu0txer.github.io/stjz/previews/17.webp?v=5af6efc28c95)](https://nu0txer.github.io/stjz/#v3/17,1,-51.077083,7.683333,-16.727083,0.975,0.166,6.46,4.0375) | [![西区浅色新楼、红顶宿舍与湖岸](https://nu0txer.github.io/stjz/previews/14.webp?v=245a8c6b870e)](https://nu0txer.github.io/stjz/#v3/14,1,-47.916667,4.791667,54.791667,0.91,0.56,42,26) |
 
 | 体艺馆二楼 | 运动场与景观天桥 |
 |:---:|:---:|
-| [![二楼入口正对篮球场，左侧是舞台，右侧是两片羽毛球场](https://nu0txer.github.io/stjz/previews/40.webp?v=c5f2092f9239)](https://nu0txer.github.io/stjz/#v3/40,1,-64.166667,4.210417,-26.25,-0.066,0.714,16.64,10.4) | [![从看台上方望向两端球场、景观天桥与山脚水塘](https://nu0txer.github.io/stjz/previews/track/after-01.webp?v=e25932cd12f0)](https://nu0txer.github.io/stjz/#v3/0,1,40.625,1.25,10,0.804,0.696,65.6,41) |
+| [![二楼入口正对篮球场，左侧是舞台，右侧是两片羽毛球场](https://nu0txer.github.io/stjz/previews/40.webp?v=c5f2092f9239)](https://nu0txer.github.io/stjz/#v3/40,1,-64.166667,4.210417,-26.25,-0.066,0.714,16.64,10.4) | [![从看台上方望向两端球场、景观天桥与山脚水塘](https://nu0txer.github.io/stjz/previews/track/after-01.webp?v=4e61ffc0356f)](https://nu0txer.github.io/stjz/#v3/0,1,40.625,1.25,10,0.804,0.696,65.6,41) |
 
 | 黄昏的山坡 | 入夜的校园 |
 |:---:|:---:|
-| [![黄昏的礐石校园](https://nu0txer.github.io/stjz/previews/light-2.webp?v=f093a05867f5)](https://nu0txer.github.io/stjz/#v3/0,2,-9.166667,4.583333,11.666667,-0.122,0.544,160,94) | [![入夜的礐石校园](https://nu0txer.github.io/stjz/previews/light-3.webp?v=a3cc3e374a0b)](https://nu0txer.github.io/stjz/#v3/0,3,-9.166667,4.583333,11.666667,-0.122,0.544,160,94) |
+| [![黄昏的礐石校园](https://nu0txer.github.io/stjz/previews/light-2.webp?v=c310b805d899)](https://nu0txer.github.io/stjz/#v3/0,2,-9.166667,4.583333,11.666667,-0.122,0.544,160,94) | [![入夜的礐石校园](https://nu0txer.github.io/stjz/previews/light-3.webp?v=547151ba5ea0)](https://nu0txer.github.io/stjz/#v3/0,3,-9.166667,4.583333,11.666667,-0.122,0.544,160,94) |
 
 ## 漫游指南
 

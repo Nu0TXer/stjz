@@ -207,40 +207,74 @@ def _d_areas(m,z0):
             m.box(0,.628,0,.016,.017,2.402,'#C8C4AE')
 
 
+def _seat(m,x,y,z):
+    """Shallow moulded shell, rounded shoulders and a lip above the terrace."""
+    left,right=x-.091,x+.091
+    a=(left,y+.057,z-.083)
+    b=(right,y+.057,z-.083)
+    c=(right,y+.057,z+.096)
+    d=(left,y+.057,z+.096)
+    m.quad(a,b,c,d,'#F9CD88')
+    m.quad(d,c,(right,y+.035,z+.092),(left,y+.035,z+.092),'#D5995B')
+    # Sloping back with bevelled corners, like the six rows seen in April.
+    top=(x-.081,y+.19,z-.116),(x+.081,y+.19,z-.116)
+    m.quad(a,b,top[1],top[0],'#FED598')
+    m.quad(*top,(x+.068,y+.207,z-.12),(x-.068,y+.207,z-.12),'#FFE2AE')
+    m.quad((x-.054,y,z-.025),(x+.054,y,z-.025),
+           (x+.054,y+.057,z-.025),(x-.054,y+.057,z-.025),'#313D3D')
+
+
 def _grandstand(m):
-    """Small bank of yellow seats with three fabric peaks and two low wings."""
-    cream, shadow, metal = '#F4EEE1', '#666F70', '#B6B8AE'
-    # The 2021 report gives a capacity of 222. Row divisions are indicative.
+    """Six tiers and two independent aisles below the three fabric peaks."""
+    cream, metal = '#F4EEE1', '#B6B8AE'
+    # Capacity from the acceptance report. The two ends are cropped out
+    # in the school photo, so the aisle width and stair count are inferred.
     m.box(0,-.22,-10.84,9.60,.77,2.68,'#C1B69E')
-    m.box(0,1.08,-12.01,9.29,2.08,.17,shadow)
+    m.box(0,1.21,-12.01,9.65,2.32,.17,'#C6CEC9')
+    m.box(0,2.22,-11.922,9.67,.311,.055,'#E1E5DE')
+    m.box(0,1.689,-11.922,9.65,.237,.042,'#344C44')
+    for x in (-4.83,-1.61,1.61,4.83):
+        m.box(x,1.165,-11.984,.343,2.46,.289,'#E4E7DF')
+        m.box(x,2.064,-11.987,.168,.666,.17,cream)
     for row in range(6):
         z=-9.76-.38*row
         ht=.40+.246*row
-        m.box(0,(ht+.10)/2,z,9.13,ht-.10,.38,shadow)
-        for x in (-4.34,4.34):
-            m.box(x,ht-.18,z+.177,.42,.114,.17,cream)
-            m.box(x,ht-.015,z,.42,.04,.32,cream)
-        # Two double-sided faces per chair, all batched into the same mesh.
+        m.box(0,(ht+.10)/2,z,8.04,ht-.10,.38,'#2E4D45')
+        m.box(0,ht-.014,z+.002,8.046,.029,.386,'#44675B')
         for seat in range(37):
-            x=(seat-18)*.214
-            l,r=x-.093,x+.093
-            m.quad((l,ht+.054,z+.103),(r,ht+.054,z+.103),
-                   (r,ht+.054,z-.09),(l,ht+.054,z-.09),'#E6AF63')
-            m.quad((l,ht,z-.09),(r,ht,z-.09),
-                   (r,ht+.24,z-.126),(l,ht+.24,z-.126),'#F8CA7C')
-    m.box(0,.235,-9.53,9.15,.28,.096,cream)
-    # In front of the first row the festival group photo shows a pale
-    # upper rail with slender vertical balusters.
-    for h in (.475,.704):
-        m.box(0,h,-9.522,8.30,.026,.026,'#BCCACB')
-    for i in range(-30,31):
-        m.box(i*.138,.537,-9.522,.016,.331,.018,'#94ACAF')
+            _seat(m,(seat-18)*.214,ht,z)
+    # The top of every other step is level with a seat row. Previously
+    # the full-width seating base occluded most of each intermediate step.
+    for side in (-1,1):
+        x=4.321*side
+        m.box(x,.142,-9.485,.601,.071,.13,'#DAD3BE')
+        for i in range(12):
+            z=-9.55-.19*(i+.5)
+            h=.4+.246*(i//2)
+            if i%2==0:
+                h-=.111 if i==0 else .123
+            m.box(x,(h+.1)/2,z,.601,h-.1,.19,'#B4B6AD')
+            m.box(x,h-.011,z+.002,.601,.024,.194,'#E6E1D2')
+        m.box(x,.865,-11.88,.601,1.53,.1,'#D8D9CF')
+        x=side*4.596
+        for i in (0,3,6,9,11):
+            z=-9.55-.19*(i+.5)
+            h=.277+.123*i
+            m.beam((x,h-.01,z),(x,h+.365,z),.016,metal)
+        for offset,r in ((.116,.009),(.365,.019)):
+            m.beam((x,.277+offset,-9.645),(x,1.63+offset,-11.735),r,cream)
+            m.beam((x,1.63+offset,-11.735),(x,1.63+offset,-11.94),r,cream)
+    # Keep the front wall and rail entirely between the two open aisles.
+    m.box(0,.235,-9.53,8.038,.28,.096,'#E2E7DF')
+    for h,r in ((.432,.009),(.683,.011),(.781,.02)):
+        m.beam((-4.012,h,-9.522),(4.012,h,-9.522),r,'#C6CCCA',8)
+    for i in range(61):
+        x=(i-30)*.133
+        if i%6==0:
+            m.beam((x,.367,-9.522),(x,.781,-9.522),.017,'#A5B1B4')
+        else:
+            m.box(x,.556,-9.522,.009,.259,.011,'#B6C3C2')
     for s in (-1,1):
-        x=4.59*s
-        m.beam((x,.32,-9.57),(x,1.866,-11.93),.079,cream,n=4)
-        for i in range(4):
-            m.box(x,.524+.48*i,-9.60-.742*i,.07,.46,.066,metal)
-        m.beam((x,.75,-9.57),(x,2.28,-11.93),.028,cream,n=4)
         with m.at(7.50*s,0,-10.61):
             # Pale wings remain lower than the last tier of seats.
             m.box(0,.43,0,3.98,1.82,1.80,'#ECE8DE')

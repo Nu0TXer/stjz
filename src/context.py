@@ -238,6 +238,39 @@ def _west_footbridge(m, plate):
                     m.box((start+end)/2,y,z,end-start,.094,.12,'#687B77')
 
 
+def _wooded_roofs(m):
+    """Two small roofs behind the upper court, OSM 527201455 / 527201456.
+
+    The 2025 overhead view shows the gap and change of roof colour. Height,
+    eaves and openings are illustrative. Neither use nor access is known.
+    """
+    box=m.box
+    for x,z,w,d,level,red in [(74.6,415.3,12.4,10.4,11.85,True),
+                              (88.4,407.6,13,10,11.72,False)]:
+        with m.at(x,level,z,.58):
+            # The wooded bank dips below the old terrace at the north end.
+            # Seat both plinths in the slope without flattening the hollow.
+            box(0,-1,0,w+.52,2,d+.52,'#998F7C')
+            box(0,.11,0,w+.65,.25,d+.65,'#D1C4AA')
+            box(0,2.04,0,w,3.72,d,'#D9C9B0' if red else '#D6D3C6')
+            for side in (-1,1):
+                v=side*d/2
+                for u in (-w*.3,0,w*.3):
+                    _facade(m,u,1.17,v+side*.04,2.22,1.84,'#475E60')
+                    box(u,2.09,v+side*.07,.11,1.89,.12,'#B5B5A2')
+                    box(u,1.11,v+side*.1,2.52,.16,.31,LINTEL)
+                for t in (-d*.22,d*.22):
+                    box(side*w/2,2.31,t,.14,1.45,1.92,'#596E71')
+            if red:
+                west_detail.tiled(m,w,d,4.03,1.34,'#AB5746')
+            else:
+                box(0,3.99,0,w+.67,.34,d+.67,'#E4DECE')
+                box(0,4.18,0,w-.14,.15,d-.14,'#A6ABA5')
+                for side in (-1,1):
+                    box(0,4.28,side*d/2,w+.28,.29,.28,'#D3D1C5')
+                    box(side*w/2,4.28,0,.28,.29,d-.28,'#D3D1C5')
+
+
 def _west(m, tree, plate, way, steps):
     """Two shores of the long pond west of the main entrance, in the map frame."""
     m.group('01 - Terrain')
@@ -333,6 +366,7 @@ def _west(m, tree, plate, way, steps):
                 (120,381,14.95),(131,355,16.48),(148,340,17.13),
                 (155,334,17.31)],4.25,11.36,6.3,True,rail_start=2.45)
     m.group('17 - Surrounding buildings')
+    _wooded_roofs(m)
     # Low, broken red roofs on the water side. Their function is unknown.
     def roof(x,z,width,depth,n,ang,*,tile=None,y=4.34):
         with m.at(x,y,z,ang):

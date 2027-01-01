@@ -390,6 +390,54 @@ def check_crossing(surface):
     print(f'Bridge clearance {(soffit-water).min():.3f} on {len(samples)} samples')
 
 
+def check_ridge_links(model):
+    """Probe both margins of the Qiyi return, court path and laboratory bridge."""
+    surface = Surface(model, (1, 9, 13, 17, 22, 28, 33, 34))
+    count = 0
+
+    def clear(name, path, level, tolerance=.04, headroom=3.5):
+        nonlocal count
+        groups, hits = surface.hits(path)
+        dy = hits - np.asarray(level).reshape(-1, 1)
+        missing = np.abs(dy).min(1) > tolerance
+        blocked = (dy > .12) & (dy < headroom)
+        assert not missing.any(), (name, 'missing', path[missing][:2])
+        assert not blocked.any(), (name, 'obstruction', path[blocked.any(1)][:2],
+                                   np.unique(groups[blocked.any(0)]))
+        count += len(path)
+
+    # At the old C block the last tread, the oblique apron and the dorm
+    # path must all meet. The path-side rail used to project into the bend.
+    foot, head = np.array([220.,98.]), np.array([222.,91.48])
+    axis = (head-foot) / np.linalg.norm(head-foot)
+    normal = np.array([-axis[1],axis[0]])
+    t = (np.arange(21)+.5)/21
+    for d in np.linspace(-1.2, 1.2, 9):
+        clear('dorm stair', foot+(head-foot)*t[:,None]+normal*d,
+              38.13+np.ceil(t*7)*4.26/7)
+        clear('dorm landing', np.linspace(head-.6*axis, head+1.89*axis, 51)+normal*d, 42.39)
+    for d in np.linspace(-1, 1, 11):
+        clear('dorm turn', np.linspace([222.32,90.43],[220.7,90.36],38)+[0,d], 42.39)
+        clear('dorm walk', np.linspace([220.7,90.36],[213.54,91.55],111)+[0,d], 42.39)
+    groups, hits = surface.hits(np.linspace([219.4,91.68],[219.93,91.56],21))
+    assert (np.abs(hits[:,groups == 1]-42.24) < .01).any(1).all(), 'unsupported dorm turn'
+
+    # The lower approach passes the trees and stops before the stair cheeks.
+    for z in np.linspace(100.42, 102.59, 11):
+        clear('May approach', np.linspace([128.6,z],[143.87,z],151), 33.335)
+
+    # Trace the true bridge axis through the side-stair junction up to
+    # the glazed door. Check the sill itself, beyond the end of the deck.
+    axis = np.array([np.sin(.212),np.cos(.212)])
+    normal = np.array([axis[1],-axis[0]])
+    for d in np.linspace(-1.3, 1.3, 11):
+        path = [71.67,150.63] + np.linspace(0,24.96,501)[:,None]*axis + d*normal
+        clear('lab bridge', path, 23.711, .014, 2.8)
+        groups, hits = surface.hits(path[-1:])
+        assert np.any(abs(hits[:, groups == 22] - 23.71) < .014), ('lab sill', path[-1])
+    print('Qiyi stairs, May approach and laboratory threshold:', count, 'rays')
+
+
 def check_walk_edges(model):
     """Check the estimated path widths in drawing units on the final mesh."""
     # Leave room for stair rails. Use the same three probes per tread as the
@@ -496,6 +544,7 @@ def check(model, vegetation=False):
     print(f'{len(ROUTES)} routes, {total} samples, {failed} failed intervals')
     assert not failed, 'See the drawing-coordinate intervals above'
     check_walk_edges(model)
+    check_ridge_links(model)
     check_grades(surface)
     check_crossing(surface)
     check_court_and_pond(surface)

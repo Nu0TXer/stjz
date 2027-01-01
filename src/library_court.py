@@ -5,6 +5,7 @@ sections, a white tiled band above the sunshades and blue-grey stair rails.
 https://mp.weixin.qq.com/s/Cn3_Yql3sqF4C66CsBhWFA
 """
 from math import cos, pi, sin
+from random import getstate, setstate
 
 
 _WORDS = "富强民主文明和谐自由平等公正法治爱国敬业诚信友善"
@@ -133,12 +134,78 @@ def _west_steps(m):
         b(i*2.01-1.96,3.137,-47.49,.044,.022,.78,'#817A71')
 
 
+def _east_steps(m):
+    # Level across the whole approach before climbing. The path crosses
+    # the old stair foot obliquely, leaving a notch on its outside corner.
+    b=m.box
+    b(0,1.55,-47.83,5.93,3.34,1.72,'#ACA390')
+    b(0,3.31,-47.83,5.93,.18,1.72,'#CBC4B5')
+    for j in range(12):
+        rise=3.40+(6.35-3.40)*(j+1)/12
+        z=-47+8.12*(j+.5)/12
+        b(0,(rise+3)/2,z,5.83,rise-3,8.12/12,'#AEA99D')
+        b(0,rise-.047,z-.014,5.85,.095,8.12/12+.032,'#E0DCCE')
+    for x in (-2.71,2.71):
+        _rail(m,x,-46.88,3.65,-39.39,6.35,6)
+        _rail(m,x,-39.39,6.35,-38.44,6.35,1)
+    # Recessed glazing inferred from the companion entrance. Stay just
+    # outside the curved blades, which otherwise continue across the door.
+    b(0,8.32,-39.51,5.02,4.0,.18,'#344D51')
+    b(0,6.33,-39.31,5.12,.15,.94,'#D5D4CB')
+    for x in (-2.45,-.92,0,.92,2.45):
+        b(x,8.32,-39.62,.099,4.0,.11,'#AFBDB8')
+    for x in (-2.58,2.58):
+        b(x,8.37,-39.08,.25,4.16,1.32,'#E6E4DB')
+    for x in (-.15,.15):
+        b(x,7.86,-39.72,.063,.7,.104,'#CFCDC0')
+    b(0,9.55,-39.62,4.92,.116,.11,'#99ACAA')
+    b(0,10.26,-39.41,5.52,.26,1.32,'#E4E3DB')
+
+
+def paving(m,plate,tree,blob):
+    """Court trees stand in square pits, clear of both stairs and the low door.
+
+    The 2026 campus film at 02:17 shows braced trunks, reddish hedge tips
+    and a change of paving. Locations and individual tree counts are inferred.
+    """
+    state=getstate()
+    m.group('01 - Terrain')
+    # The east corner dropped to the lawn beneath the library. Fit a planter
+    # between the existing cross-street and the side of the stair.
+    plate([(291,201.95),(302.04,202.14),(302.74,203.6),(300.94,207.51),
+           (291.23,206.56)],22.49,18.98,'#C2B9A9','#A39986',shade_edges=0)
+    plate([(252.45,206.06),(258.55,201.26),(264.73,201.34),
+           (265.17,203.54),(262.48,207.03),(255.07,210.34)],
+          22.21,19.01,'#BCB9AF','#A39A8C',shade_edges=0)
+    m.group('13 - Green terraces')
+    tree(260.39,22.22,204.01,11.86)
+    for x,y,z,a in [(255,22.21,208,-.6),(260.39,22.21,204.01,-.54),
+                    (297.25,22.49,204.38,.04)]:
+        with m.at(x,y,z,a):
+            m.box(0,.039,0,2.21,.105,2.21,'#75654F')
+            for side in (-1,1):
+                m.box(side*1.14,.13,0,.16,.29,2.42,'#DCD7C8')
+                m.box(0,.13,side*1.14,2.13,.29,.16,'#DCD7C8')
+            for j in range(3):
+                dx,dz=cos(j*2*pi/3),sin(j*2*pi/3)
+                m.beam((dx*1.56,-.05,dz*1.56),(.13+dx*.25,3.81,-.11+dz*.25),
+                       .044,'#83634C',5)
+    # Slightly inclined uphill edge, with an uninterrupted paved strip
+    # alongside the planted bed. Its kerb ends before the bottom riser.
+    with m.at(296.15,22.49,206.26,-.094):
+        m.box(0,.26,0,8.64,.57,1.32,'#998C7C')
+        m.box(0,.56,0,8.76,.13,1.38,'#DBD0B9')
+        for j in range(12):
+            x=-3.92+j*.707
+            blob(x,.89,0,.71,.71,.64,('#587442','#59763C','#6E8743')[j%3],5)
+            blob(x,1.34,-.04,.59,.32,.52,('#A7754C','#A66345','#93904D')[j%3],5)
+    setstate(state)
+
+
 def build(m, letters):
     _fascia(m)
     _inscription(m, letters)
     with m.at(-13,0,0,-pi/4+.46):
         _west_steps(m)
     with m.at(-13,0,0,-pi/4-.41):
-        for x in (-2.72,2.72):
-            _rail(m,x,-46.86,3.50125,-39.16,6.31,4)
-            _rail(m,x,-39.16,6.31,-38.29,6.31,1)
+        _east_steps(m)

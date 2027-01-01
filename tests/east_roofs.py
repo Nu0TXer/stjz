@@ -27,7 +27,31 @@ WOODS = {
 }
 
 
+def check_aprons(model):
+    """From four door sills to the two existing cross-slope paths."""
+    surfaces=Surface(model,(1,13,28))
+    total=0
+    # The two endpoints are independent points on the door and path axes.
+    for key,door,walk,base in [(95,(117.427,75.248),(116.444,78.112),44.12),
+                              (96,(144.730,84.838),(143.976,87.173),44.12),
+                              (97,(178.874,87.758),(178.027,90.097),42.18),
+                              (99,(217.701,87.952),(216.617,91.039),42.18)]:
+        axis=np.subtract(walk,door)
+        normal=np.array([axis[1],-axis[0]])/np.linalg.norm(axis)
+        for offset in np.linspace(-1.31,1.31,9):
+            path=np.linspace(door+.096*axis,walk,81)+normal*offset
+            groups,h=surfaces.hits(path)
+            y=np.where(h<base+.4,h,-np.inf).max(axis=1)
+            assert y.min()>base+.125 and y.max()<base+.25, (key,offset,y.min(),y.max())
+            assert np.abs(np.diff(y)).max()<.058, (key,offset)
+            delta=h-y[:,None]
+            assert not ((delta>.06)&(delta<3.38)).any(), ('clearance',key,offset)
+            total+=len(y)
+    print(f'East dormitory aprons: 4 thresholds, {total} points to the paths')
+
+
 def check(model):
+    check_aprons(model)
     roofs = Surface(model, (28,))
 
     def sample(edge, u, v):

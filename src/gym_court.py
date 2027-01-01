@@ -10,6 +10,7 @@ from relief import lane
 
 FLOOR = '#B47763'
 JOINT = '#D1BDA8'
+COURT_EDGE = [(7.2,49.22),(7.2,71.54),(7.93,72.78)]
 
 
 def patch(m,x,z,w,d,y,col):
@@ -23,7 +24,13 @@ def games(m,basketball,volleyball,letters):
         m.box(-3.64,.066,36.37,35.64,.32,21.80,'#BD5749')
         with m.at(-3.64,0,36.37),m.scaled(1.643,1.29,1.265):
             basketball(m,arched=True)
-        m.box(13.87,.068,61.0,13.34,.314,23.56,'#BF574C')
+        # Turn only the red border at the bend, keeping the court lines,
+        # net and green playing surface in place above the brick terrace.
+        for (left,z),(end,u) in zip(COURT_EDGE,COURT_EDGE[1:]):
+            m.quad((left,.225,z),(20.54,.225,z),(20.54,.225,u),(end,.225,u),'#BF574C')
+        rim=COURT_EDGE+[(20.54,72.78),(20.54,49.22)]
+        for (x,z),(end,u) in zip(rim,rim[1:]+rim[:1]):
+            m.quad((x,.225,z),(end,.225,u),(end,.19,u),(x,.19,z),'#A24839')
         with m.at(13.87,0,61.0),m.scaled(1.015,1.23,.956):
             volleyball(m)
         # The board faces the court from the tree line. Keep the broad
@@ -140,6 +147,59 @@ def wall(m,tree,blob):
     tree(24.6,.01,12.52,12.1)
 
 
+def paving(m,x0,z0,nx,nz):
+    """The red brick courses alternate directions in the training photos."""
+    for i in range(nx):
+        for j in range(nz):
+            d=(i-j)%4
+            if d not in (0,3):
+                continue
+            a,b=min(nx-i,2 if d==0 else 1),min(nz-j,2 if d==3 else 1)
+            patch(m,x0+(i+.5*a)*.4,z0+(j+.5*b)*.4,a*.4-.033,b*.4-.033,.21,
+                  ('#BD785F','#AE6953','#BE8068','#B7705C')[(i*5+2*j+i//5+j//7)%4])
+
+
+def court_return(m,apron):
+    """Join the falling apron to the level walk, then follow the gym bend.
+
+    The sloped shoulder and curb widths interpolate the observed surfaces.
+    Only the outside edge of the ring is covered, leaving the lane clear.
+    """
+    sections=[(3,.207,4.84,.198,48.98)]
+    # Share the apron joints up to the point where they meet the ring.
+    for x,y,z in apron[1:-1]:
+        sections.append((x,y,4.84,.198,z))
+    # At the bend the road falls away from the court. The shoulder narrows
+    # by the red corner and continues to the bars in exercise.lower_slope.
+    for edge,height,z in [(4.84,.198,66.22),(4.84,.198,67.06),
+                          (6.99,.198,71.54),(7.72,.198,72.78),
+                          (10.03,.198,77.04),(13,-.769,82.45)]:
+        sections.append((3+.574*(z-66.22),-.787,edge,height,z))
+    for i,(x,y,u,h,z) in enumerate(sections):
+        def pt(t):
+            return x+(u-x)*t,y+(h-y)*t,z
+        # Pitched brick gives way to a short stone batter at the bend.
+        row=[pt(0),pt(.18),pt(.82),pt(1), (21.42,h,z)]
+        if i:
+            cols = ('#C2977D','#B67A64','#D1A78C') if z<=66.22 else (
+                '#C4B49A','#A18E77','#D7CBB2')
+            for j,color in enumerate(cols):
+                m.quad(prev[j],row[j],row[j+1],prev[j+1],color)
+            if z<=77.04:
+                m.quad(prev[3],row[3],row[4],prev[4],FLOOR)
+                a,c=prev[4],row[4]
+                m.quad(a,c,(c[0],-20,z),(a[0],-20,a[2]),'#AD9B81')
+        prev=row
+    # Narrow grass strip and pale kerb at the foot of the stone wall.
+    m.box(20.695,.198,63.4,.19,.05,22.52,'#DDCFB8')
+    m.box(21.19,.05,63.4,.8,.338,22.52,'#83A055')
+    for j in range(22):
+        x=21.01+.17*(j%3)
+        z=52.51+.995*j
+        m.tri((x-.14,.219,z),(x+.07,.32,z+.16),(x+.09,.219,z+.36),'#65894D')
+        m.tri((x,.219,z+.12),(x-.11,.365,z+.23),(x+.09,.219,z+.31),'#98AD57')
+
+
 def approach(m,tree,blob):
     state=getstate()
     with m.at(5.5,18,154.4,-2.93):
@@ -158,22 +218,15 @@ def approach(m,tree,blob):
         for x in (12.2,16.21):
             m.beam((x,.177,48.73),(x,.228,48.73),.687,'#BEBAA9',16)
             m.beam((x,.228,48.73),(x,.242,48.73),.551,'#968E7E',16)
-        # Equal bricks laid at right angles in a repeating herringbone.
-        for x0,z0,nx,nz in [(-25,48.08,113,2),(-23.6,21.86,103,7),(-28,23,8,57)]:
-            for i in range(nx):
-                for j in range(nz):
-                    d=(i-j)%4
-                    if d not in (0,3):
-                        continue
-                    a,b=min(nx-i,2 if d==0 else 1),min(nz-j,2 if d==3 else 1)
-                    patch(m,x0+(i+.5*a)*.4,z0+(j+.5*b)*.4,a*.4-.033,b*.4-.033,.21,
-                          ('#BD785F','#AE6953','#BE8068','#B7705C')[(i*5+2*j)%4])
+        for field in [(-25,48.08,113,2),(-23.6,21.86,103,7),(-28,23,8,57),
+                      (14.26,25.27,17,55),(4.86,49.15,5,44),(10.08,72.88,28,10)]:
+            paving(m,*field)
         # The brick forecourt falls gently onto the gym loop. Reconstruct
         # the complete section across the plaza rather than two isolated
         # little flights over a bare scarp. The ring stays at y=17.23.
         # Build the joints as shared edges of the paving. A floating line
         # would sink into one of the two triangles of the tapered apron.
-        xs=(-28.95,-25.37,-21,-15,-9,-3,1.31,4.19)
+        xs=(-28.95,-25.37,-21,-15,-9,-3,1.31,3)
         for i,x in enumerate(xs):
             end=66.24+.395*x
             section=[(x,.207,46.96)]
@@ -188,26 +241,15 @@ def approach(m,tree,blob):
             if i:
                 for k,col in enumerate(colours):
                     m.quad(prev[k],section[k],section[k+1],prev[k+1],col)
-            if i in (0,len(xs)-1):
+            if not i:
                 for a,c in zip(section,section[1:]):
                     m.quad(a,c,(x,-20,c[2]),(x,-20,a[2]),'#A1927D')
             prev=section
-        # The shorter pitch lies nearer the gym, beyond the near corner
-        # of the basketball court. Stop before the bend in the gym loop.
-        # Chamfer the corner parallel to the bend in the ring, keeping
-        # a walking strip on both sides of the red playing surround.
-        for i,(left,z) in enumerate([(4.19,48.98),(4.19,66.9),(9.96,77.05)]):
-            row=[(left,.198,z),(21.42,.198,z)]
-            if i:
-                m.quad(prev[0],prev[1],row[1],row[0],FLOOR)
-                for a,c in zip(prev,row):
-                    m.quad(a,c,(c[0],-20,c[2]),(a[0],-20,a[2]),'#AD9B81')
-            if i==2:
-                a,c=row
-                m.quad(a,c,(c[0],-20,c[2]),(a[0],-20,a[2]),'#A39681')
-            prev=row
+        court_return(m,section)
         for i in range(5):
-            patch(m,14.68,73.48+i*.71,11.25,.068,.223,JOINT)
+            z=73.48+i*.71
+            left=7.83+(z-72.78)*2.31/4.26
+            patch(m,(left+20.31)/2,z,20.31-left,.068,.223,JOINT)
         for x in (11.68,15.69):
             m.beam((x,.18,74.19),(x,.22,74.19),.59,'#BEBAA9',16)
             m.beam((x,.22,74.19),(x,.23,74.19),.46,'#A49580',16)

@@ -25,7 +25,7 @@ jobs:
       - run: node tests/frames.cjs && node tests/render.cjs
       - run: python -m pip install "numpy>=1.26,<3"
       - run: python tests/mesh.py && python tests/landmarks.py && python tests/buildings.py && python tests/terrain.py && python tests/trackside.py && python tests/entrances.py && python src/build.py && python src/check.py
-      - run: python tests/gym_walk.py && python tests/sections.py && python tests/exercise.py && python tests/gate_walk.py && python tests/west_walk.py && python tests/gardens.py
+      - run: python tests/gym_walk.py && python tests/sections.py && python tests/exercise.py && python tests/gate_walk.py && python tests/west_walk.py && python tests/west_roofs.py && python tests/east_roofs.py && python tests/gardens.py
       - run: python tests/upper_clearance.py && python tests/lower_walk.py && python tests/hall_walk.py
       - run: python tests/library_walk.py && python tests/court_links.py && python tests/dining_walk.py
       - name: Check the shared cover and gallery

@@ -337,6 +337,23 @@ def _lookout(m, plate, blob, tree):
         _deck_furniture(m,blob)
 
 
+def _lab_threshold(m):
+    """Inferred glazed bay at the end of the level Baibu footbridge.
+
+    The bridge is slightly skew to the wall. Its centre projects to 7.56
+    in this (reversed) facade frame. The sill runs under both deck corners.
+    """
+    with m.at(7.56,.96,0):
+        m.box(0,-.081,.31,3.39,.15,.69,'#CAC4B6')
+        _panel(m,0,1.43,.044,3.27,2.86,'#334851')
+        for side in (-1,1):
+            m.box(side*1.64,1.44,.143,.15,2.88,.28,TRIM)
+            _panel(m,side*.78,1.17,.072,1.46,2.19,'#476369')
+            _panel(m,side*.78,2.56,.072,1.46,.38,'#78939B')
+            m.box(side*.134,1.09,.131,.046,.59,.079,STONE)
+        m.box(0,2.88,.14,3.43,.14,.28,TRIM)
+
+
 def _lab(m):
     """Indicative long pavilion. Do not print a building name on inferred facades."""
     m.group('22 - Laboratory / indicative')
@@ -348,7 +365,13 @@ def _lab(m):
             for sign in (1,-1):
                 with m.at(0,y,6.12*sign,pi if sign<0 else 0):
                     for i in range(-3,4):
-                        _window(m,i*4.4,2.54,4.02,2.94,4,i+j)
+                        if sign == -1 and j == 1 and i == 2:
+                            _lab_threshold(m)
+                            _window(m,10.22,2.54,1.34,2.94,1,i+j)
+                        elif sign == -1 and j == 1 and i == 1:
+                            _window(m,4.06,2.54,3.24,2.94,3,i+j)
+                        else:
+                            _window(m,i*4.4,2.54,4.02,2.94,4,i+j)
                     b(0,.46,.12,33.57,.91,.73,TRIM)
                     b(0,4.03,.42,33.4,.26,.97,WHITE)
             for s in (-1,1):
@@ -828,8 +851,11 @@ def _court_trees(m,tree):
                         (30.22,8.29),(36.44,7.36)):
                 with m.at(x,0,-2.12),m.scaled(1,1,.43):
                     tree(0,0,0,h)
+        # Keep the four trunks in the strip between the two paths. Lift
+        # the low branches above the approach to the Qiyi stair.
         for x,h in ((117.61,8.81),(124.31,10.29),(133.32,9.05),(140.76,8.23)):
-            tree(x,33.08,102.93,h)
+            with m.at(x,33.08,102.93),m.scaled(1,1+2.8/h,.64):
+                tree(0,0,0,h)
         # Tall narrow crown at the end of the path from the May portico.
         with m.at(113.56,33.27,115.97):
             m.beam((0,-.23,0),(0,9.1,0),.235,'#635441',6,r2=.069)

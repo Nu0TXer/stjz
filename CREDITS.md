@@ -30,6 +30,8 @@
 
 西校区相对朝向还对照了 Esri World Imagery 的局部影像，核对时标注为 Vantor Vivid Advanced Shantou，影像日期为 2025 年 6 月 10 日。[东区五栋宿舍的屋面](docs/校门与东区.md)在两个取样点的图层日期也为 2025 年 6 月 10 日。其他未核准的北侧图块不沿用这个日期。新版对照了校门车行桥、上游水塘和近岸的 2025 年 6 月图层记录，[山海与水岸](docs/山海与水岸.md)列出分处查询及地图路径编号。影像只作目视参照。[园名石与山路的照片、地图和文字来源](docs/山路与高差.md)另列。详见[建筑清单](docs/建筑清单.md)。参见[西区来源和判读限制](docs/西校区与山海.md)与[全校位置复核](docs/空间复核.md)。
 
+[沿山路，走到看台](docs/沿山路到看台.md)列出图书馆、实验楼、七一广场、体艺馆前场、运动场及西区林坡的图源。对照页的画面均由模型生成。2025 年 2 月礐石航拍按拍摄日期标注，2026 年 9 月校园实拍按发布日期标注，两者均提供视频时间点。
+
 2026 年 12 月复核运动场时参看了 [Esri World Imagery 来源图层](https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/4)所列的 Vantor 影像、[学校第三十一届创造节图文](https://mp.weixin.qq.com/s/Cn3_Yql3sqF4C66CsBhWFA)、[塔山航拍](https://www.bilibili.com/video/BV1ismtBdE7L/?t=263)与[礐石航拍](https://www.bilibili.com/video/BV1p4xt6UEmx/?t=54)。[运动场与影像](docs/运动场与影像.md)分列影像日期、场地反馈和模型推定。九组对照均用工程模型渲染，未收录现场照片、在线地图或视频帧。
 
 [守素亭、图书馆和观海平台复核](docs/球场到守素亭.md)另参照[学校 2025 年护考报道](https://mp.weixin.qq.com/s/bZ3r8hjYoD-xw9dqpO-sZg)、[2026 年创造节图集](https://mp.weixin.qq.com/s/Cn3_Yql3sqF4C66CsBhWFA)与[2026 年 9 月发布的校园视频](https://www.bilibili.com/video/BV1FrYR6zEjN/)。五组对照图由本项目渲染。

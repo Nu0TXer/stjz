@@ -444,7 +444,6 @@ def library():
    with m.at(-13,0,0,-a):
     b(0,1.49,-43.0,5.87,3.21,10.5,'#b6a693')
     b(0,3.052,-47.60,5.9,.15,1.43,ivory)
-    if a>pi/4:steps(0,-47,3.1,0,-38.2,6.31,5.8,rail=False)
     b(0,6.17,-37.98,6.02,.57,1.78,'#d2c9ba')
   import library_court
   library_court.build(m,letters)
@@ -534,7 +533,8 @@ plate([(301,142),(316,136),(317,143),(339,145),(343,147),(343,151),
 # End the lower handrails before the turn into the basketball court.
 steps(299.1,162.7,22.37,299.1,149.58,29.51,4.57,risers=15)
 b(300.2,25.91,147.29,6.17,7.21,4.6,'#C9BFB0')
-steps(220,98,38.09,222,91.48,42.31,3.89)
+from residences import square_stair
+square_stair(m,steps,edge)
 # School blocks. Most window counts, offsets and floor heights are inferred.
 def block(x,z,y,w,d,n,ang=0,crown='#dbb065',body=ivory,wrap=True):
  with m.at(x,y,z,ang):
@@ -685,7 +685,14 @@ for x,z in [(220,150),(235.02,143),(286.2,139.4),(285.7,135.15),(294,155)]:
  else:
   tree(x,base,z,R(10,14)*(.54 if x==235.02 else .73 if x>280 and x<290 else 1))
 for x in range(216,303,13):
- if x not in (268,281):tree(x if x!=294 else 304,22.07,208 if x>=250 else 200,R(9,14))
+ if x in (268,281):continue
+ if x==294:
+  # Formerly at (304,208), right through the east flight of steps.
+  with m.at(297.25,22.52,204.38),m.scaled(.78,1,.78):
+   tree(0,0,0,R(9,14))
+ else:tree(x,22.07,208 if x>=250 else 200,R(9,14))
+import library_court
+library_court.paving(m,plate,tree,blob)
 for z in (158,175,184,200):
  tree(363,22,z,R(6,9))
 # Narrow crown above the wall, clear of the low street and the gate.
